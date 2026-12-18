@@ -19,7 +19,8 @@ permissions:
 
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
+    # Rien n'est publié tant que la préproduction n'est pas configurée dans le dépôt.
+    if: github.event.workflow_run.conclusion == 'success' && vars.STAGING_WEB_URL != ''
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: staging
