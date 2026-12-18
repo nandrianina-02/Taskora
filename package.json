@@ -1,0 +1,61 @@
+{
+  "name": "taskora",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Taskora, plateforme de micro-tâches et de récompenses",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "workers/*"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm run build:backend && npm run build:web",
+    "build:backend": "npm run db:generate && tsc -b tsconfig.json",
+    "build:web": "npm run build -w @taskora/web",
+    "start:api": "node apps/api/dist/main.js",
+    "start:web": "npm run start -w @taskora/web",
+    "start:workers": "node workers/all.mjs",
+    "db:local": "node scripts/pg-local.mjs start",
+    "db:local:stop": "node scripts/pg-local.mjs stop",
+    "db:generate": "npm run generate -w @taskora/database",
+    "db:migrate": "npm run migrate -w @taskora/database",
+    "db:deploy": "npm run deploy -w @taskora/database",
+    "db:seed": "npm run seed -w @taskora/database",
+    "db:backup": "node scripts/backup.mjs",
+    "db:restore-test": "node scripts/restore-test.mjs",
+    "admin:create": "node scripts/create-admin.mjs",
+    "secrets:generate": "node scripts/generate-secrets.mjs",
+    "secrets:rotate": "node scripts/rotate-secrets.mjs",
+    "typecheck": "tsc -b tsconfig.json && npm run typecheck -w @taskora/web && npm run typecheck -w @taskora/ui",
+    "lint": "eslint .",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node scripts/test.mjs unit",
+    "test:integration": "node scripts/test.mjs integration",
+    "test:e2e": "node scripts/e2e.mjs",
+    "check": "npm run typecheck && npm run lint && npm run check:i18n && npm run test",
+    "check:i18n": "node scripts/check-i18n.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "globals": "^17.0.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "typescript": "~6.0.0"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "prisma@7.10.1": true
+  }
+}

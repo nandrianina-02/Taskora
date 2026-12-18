@@ -1,0 +1,11 @@
+{
+  "name": "@taskora/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Types, montants et constantes communs au serveur et au navigateur",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "dependencies": {}
+}

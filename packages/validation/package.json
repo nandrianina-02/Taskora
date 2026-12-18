@@ -1,0 +1,11 @@
+{
+  "name": "@taskora/validation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schémas Zod partagés entre l'API et les formulaires",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "dependencies": { "@taskora/shared": "*", "zod": "^4.6.0" }
+}

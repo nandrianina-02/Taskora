@@ -1,0 +1,1709 @@
+// Schéma de Taskora (CDC 19).
+//
+// Trois conventions valent pour tout le fichier :
+//   - les montants sont des entiers en micro-dollars (1 USD = 1 000 000), pour
+//     représenter des fractions de centime sans jamais arrondir en silence ;
+//   - les tables portent les noms du cahier des charges, en snake_case ;
+//   - les garanties que Prisma ne sait pas exprimer (écritures équilibrées,
+//     soldes non négatifs, registre immuable, un seul paiement actif par
+//     retrait) sont posées en SQL dans la migration « garde_fous ».
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  runtime             = "nodejs"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Utilisateurs et sécurité
+// ---------------------------------------------------------------------------
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  LIMITED
+  SUSPENDED
+  BANNED
+  DELETED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model User {
+  id                     String     @id @default(uuid(7))
+  email                  String     @unique
+  emailVerifiedAt        DateTime?
+  passwordHash           String?
+  passwordChangedAt      DateTime?
+  googleId               String?    @unique
+  status                 UserStatus @default(PENDING)
+  statusReason           String?
+  suspendedUntil         DateTime?
+  country                String
+  locale                 String     @default("fr")
+  timezone               String     @default("Indian/Antananarivo")
+  birthDate              DateTime?  @db.Date
+  approvedAt             DateTime?
+  riskLevel              RiskLevel  @default(LOW)
+  riskScore              Int        @default(0)
+  mfaSecretEnc           String?
+  mfaEnabledAt           DateTime?
+  mfaRecoveryHashes      String[]   @default([])
+  withdrawalsLockedUntil DateTime?
+  xp                     Int        @default(0)
+  lastLoginAt            DateTime?
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+  deletedAt              DateTime?
+
+  profile           UserProfile?
+  sessions          UserSession[]
+  devices           UserDevice[]
+  verifications     UserVerification[]
+  authTokens        AuthToken[]
+  roles             UserRole[]
+  consents          UserConsent[]
+  notes             UserNote[]               @relation("notesAbout")
+  authoredNotes     UserNote[]               @relation("notesBy")
+  partnerRefs       PartnerUser[]
+  userOffers        UserOffer[]
+  clicks            OfferClick[]
+  submissions       ManualSubmission[]
+  conversions       Conversion[]
+  rewards           Reward[]
+  wallet            Wallet?
+  ledgerAccounts    LedgerAccount[]
+  withdrawalMethods WithdrawalMethod[]
+  withdrawals       Withdrawal[]
+  adjustments       FinancialAdjustment[]    @relation("adjustmentUser")
+  fraudEvents       FraudEvent[]
+  riskAssessments   RiskAssessment[]
+  securityEvents    SecurityEvent[]
+  notifications     Notification[]
+  notificationPrefs NotificationPreference[]
+  pushSubscriptions PushSubscription[]
+  tickets           SupportTicket[]          @relation("ticketOwner")
+  assignedTickets   SupportTicket[]          @relation("ticketAgent")
+  messages          SupportMessage[]
+  disputes          Dispute[]
+  referralCode      ReferralCode?
+  referralsMade     Referral[]               @relation("referrer")
+  referredBy        Referral?                @relation("referee")
+  files             StoredFile[]
+  dataRequests      DataRequest[]
+
+  @@index([status])
+  @@index([country])
+  @@index([createdAt])
+  @@index([riskLevel])
+  @@map("users")
+}
+
+model UserProfile {
+  userId          String    @id
+  firstName       String
+  lastName        String
+  phone           String?
+  phoneVerifiedAt DateTime?
+  avatarFileId    String?
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone])
+  @@map("user_profiles")
+}
+
+model UserSession {
+  id            String    @id @default(uuid(7))
+  userId        String
+  tokenHash     String    @unique
+  deviceId      String?
+  ip            String?
+  country       String?
+  userAgent     String?
+  mfaVerifiedAt DateTime?
+  createdAt     DateTime  @default(now())
+  lastSeenAt    DateTime  @default(now())
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  revokedReason String?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("user_sessions")
+}
+
+model UserDevice {
+  id          String    @id @default(uuid(7))
+  userId      String
+  deviceHash  String
+  label       String
+  lastIpHash  String?
+  lastCountry String?
+  trustedAt   DateTime?
+  blockedAt   DateTime?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceHash])
+  @@index([deviceHash])
+  @@index([lastIpHash])
+  @@map("user_devices")
+}
+
+enum VerificationType {
+  EMAIL
+  PHONE
+  IDENTITY
+  ACCOUNT
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  EXPIRED
+}
+
+// Les pièces d'identité restent chez le prestataire : seule la référence du
+// dossier et son issue sont conservées ici (CDC 4.4).
+model UserVerification {
+  id          String             @id @default(uuid(7))
+  userId      String
+  type        VerificationType
+  status      VerificationStatus @default(PENDING)
+  provider    String?
+  providerRef String?
+  reason      String?
+  reviewedBy  String?
+  createdAt   DateTime           @default(now())
+  completedAt DateTime?
+  expiresAt   DateTime?
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerRef])
+  @@index([userId, type])
+  @@index([status])
+  @@map("user_verifications")
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFY
+  EMAIL_CHANGE
+  PASSWORD_RESET
+  MFA_CHALLENGE
+  PHONE_OTP
+}
+
+model AuthToken {
+  id        String        @id @default(uuid(7))
+  userId    String
+  type      AuthTokenType
+  tokenHash String        @unique
+  payload   Json?
+  attempts  Int           @default(0)
+  createdAt DateTime      @default(now())
+  expiresAt DateTime
+  usedAt    DateTime?
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+model Role {
+  code        String           @id
+  nameFr      String
+  nameEn      String
+  description String?
+  system      Boolean          @default(false)
+  permissions RolePermission[]
+  users       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  code        String           @id
+  description String
+  sensitive   Boolean          @default(false)
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleCode       String
+  permissionCode String
+  role           Role       @relation(fields: [roleCode], references: [code], onDelete: Cascade)
+  permission     Permission @relation(fields: [permissionCode], references: [code], onDelete: Cascade)
+
+  @@id([roleCode, permissionCode])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId    String
+  roleCode  String
+  grantedBy String?
+  grantedAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleCode], references: [code])
+
+  @@id([userId, roleCode])
+  @@map("user_roles")
+}
+
+model UserConsent {
+  id         String   @id @default(uuid(7))
+  userId     String
+  document   String
+  version    Int
+  ipHash     String?
+  acceptedAt DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, document])
+  @@map("user_consents")
+}
+
+model UserNote {
+  id        String   @id @default(uuid(7))
+  userId    String
+  authorId  String
+  body      String
+  createdAt DateTime @default(now())
+  user      User     @relation("notesAbout", fields: [userId], references: [id], onDelete: Cascade)
+  author    User     @relation("notesBy", fields: [authorId], references: [id])
+
+  @@index([userId])
+  @@map("user_notes")
+}
+
+enum DataRequestType {
+  EXPORT
+  DELETION
+}
+
+model DataRequest {
+  id          String          @id @default(uuid(7))
+  userId      String
+  type        DataRequestType
+  status      String          @default("PENDING")
+  scheduledAt DateTime?
+  completedAt DateTime?
+  fileId      String?
+  createdAt   DateTime        @default(now())
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledAt])
+  @@map("data_requests")
+}
+
+// ---------------------------------------------------------------------------
+// Partenaires et missions
+// ---------------------------------------------------------------------------
+
+model Country {
+  code          String  @id
+  nameFr        String
+  nameEn        String
+  currency      String
+  enabled       Boolean @default(false)
+  signupAllowed Boolean @default(true)
+  minAge        Int     @default(18)
+  notes         String?
+
+  @@map("countries")
+}
+
+enum PartnerStatus {
+  DRAFT
+  TESTING
+  ACTIVE
+  PAUSED
+  DISABLED
+}
+
+model Partner {
+  id                    String        @id @default(uuid(7))
+  slug                  String        @unique
+  adapter               String
+  name                  String
+  description           String?
+  logoUrl               String?
+  websiteUrl            String?
+  status                PartnerStatus @default(DRAFT)
+  connectionStatus      String        @default("UNKNOWN")
+  connectionCheckedAt   DateTime?
+  lastSyncAt            DateTime?
+  lastSyncError         String?
+  consecutiveFailures   Int           @default(0)
+  syncIntervalMinutes   Int           @default(60)
+  holdDays              Int           @default(7)
+  allCountries          Boolean       @default(false)
+  allowedIps            String[]      @default([])
+  settings              Json          @default("{}")
+  compliance            Json          @default("{}")
+  complianceConfirmedAt DateTime?
+  complianceConfirmedBy String?
+  internal              Boolean       @default(false)
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  credentials    PartnerCredential[]
+  countries      PartnerCountry[]
+  categories     PartnerCategory[]
+  users          PartnerUser[]
+  offers         Offer[]
+  clicks         OfferClick[]
+  conversions    Conversion[]
+  rewards        Reward[]
+  rules          RewardRule[]
+  syncLogs       PartnerSyncLog[]
+  settlements    PartnerSettlement[]
+  webhookEvents  WebhookEvent[]
+  ledgerAccounts LedgerAccount[]
+
+  @@map("partners")
+}
+
+model PartnerCredential {
+  id        String   @id @default(uuid(7))
+  partnerId String
+  key       String
+  valueEnc  String
+  hint      String
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, key])
+  @@map("partner_credentials")
+}
+
+model PartnerCountry {
+  partnerId String
+  country   String
+  enabled   Boolean @default(true)
+  partner   Partner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@id([partnerId, country])
+  @@map("partner_countries")
+}
+
+model PartnerCategory {
+  partnerId    String
+  categoryCode String
+  enabled      Boolean       @default(true)
+  partner      Partner       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  category     OfferCategory @relation(fields: [categoryCode], references: [code])
+
+  @@id([partnerId, categoryCode])
+  @@map("partner_categories")
+}
+
+// Identifiant opaque transmis au partenaire à la place de l'identifiant
+// interne : aucune donnée personnelle ne sort, et deux partenaires ne peuvent
+// pas rapprocher leurs utilisateurs (CDC 6.4).
+model PartnerUser {
+  ref       String   @id
+  partnerId String
+  userId    String
+  createdAt DateTime @default(now())
+  partner   Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, userId])
+  @@map("partner_users")
+}
+
+model PartnerSyncLog {
+  id         String    @id @default(uuid(7))
+  partnerId  String
+  status     String
+  imported   Int       @default(0)
+  updated    Int       @default(0)
+  disabled   Int       @default(0)
+  skipped    Int       @default(0)
+  error      String?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  partner    Partner   @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, startedAt])
+  @@map("partner_sync_logs")
+}
+
+// Versement réellement reçu d'un partenaire : c'est lui, et non l'annonce de
+// la conversion, qui transforme une créance en trésorerie (CDC 8.2).
+model PartnerSettlement {
+  id                  String   @id @default(uuid(7))
+  partnerId           String
+  periodStart         DateTime @db.Date
+  periodEnd           DateTime @db.Date
+  expectedMicros      BigInt
+  receivedMicros      BigInt
+  reference           String
+  note                String?
+  ledgerTransactionId String?  @unique
+  recordedBy          String
+  receivedAt          DateTime
+  createdAt           DateTime @default(now())
+  partner             Partner  @relation(fields: [partnerId], references: [id])
+
+  @@unique([partnerId, reference])
+  @@map("partner_settlements")
+}
+
+model OfferCategory {
+  code          String            @id
+  nameFr        String
+  nameEn        String
+  descriptionFr String
+  descriptionEn String
+  enabled       Boolean           @default(true)
+  sortOrder     Int               @default(0)
+  offers        Offer[]
+  partners      PartnerCategory[]
+  rules         RewardRule[]
+
+  @@map("offer_categories")
+}
+
+enum OfferStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  EXPIRED
+  UNAVAILABLE
+}
+
+enum LaunchMethod {
+  REDIRECT
+  IFRAME
+  INTERNAL
+}
+
+model Offer {
+  id               String       @id @default(uuid(7))
+  partnerId        String
+  externalId       String
+  categoryCode     String
+  title            String
+  description      String
+  requirements     String?
+  translations     Json?
+  imageUrl         String?
+  payoutMicros     BigInt
+  rewardMicros     BigInt
+  variableReward   Boolean      @default(false)
+  currency         String       @default("USD")
+  countries        String[]     @default([])
+  devices          String[]     @default([])
+  estimatedMinutes Int?
+  goals            Json         @default("[]")
+  launchMethod     LaunchMethod @default(REDIRECT)
+  launchUrl        String?
+  status           OfferStatus  @default(ACTIVE)
+  featured         Boolean      @default(false)
+  repeatable       Boolean      @default(false)
+  // Sondage proposé à une seule personne : absent du catalogue commun.
+  personal         Boolean      @default(false)
+  startsAt         DateTime?
+  expiresAt        DateTime?
+  lastSeenAt       DateTime     @default(now())
+  impressions      Int          @default(0)
+  starts           Int          @default(0)
+  completions      Int          @default(0)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  partner     Partner       @relation(fields: [partnerId], references: [id])
+  category    OfferCategory @relation(fields: [categoryCode], references: [code])
+  userOffers  UserOffer[]
+  clicks      OfferClick[]
+  conversions Conversion[]
+  rewards     Reward[]
+  rules       RewardRule[]
+  manualTask  ManualTask?
+
+  @@unique([partnerId, externalId])
+  @@index([status, categoryCode])
+  @@index([status, rewardMicros])
+  @@index([status, createdAt])
+  @@index([expiresAt])
+  @@index([countries], type: Gin)
+  @@map("offers")
+}
+
+enum UserOfferStatus {
+  STARTED
+  SUBMITTED
+  PENDING
+  COMPLETED
+  REJECTED
+  CANCELLED
+  EXPIRED
+  DISPUTED
+}
+
+model UserOffer {
+  id          String          @id @default(uuid(7))
+  userId      String
+  offerId     String
+  status      UserOfferStatus @default(STARTED)
+  progress    Json            @default("{}")
+  startedAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  completedAt DateTime?
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer       Offer           @relation(fields: [offerId], references: [id])
+
+  @@unique([userId, offerId])
+  @@index([userId, status])
+  @@index([userId, startedAt])
+  @@map("user_offers")
+}
+
+model OfferClick {
+  id          String       @id @default(uuid())
+  trackingRef String       @unique
+  userId      String
+  offerId     String?
+  partnerId   String
+  ipHash      String?
+  country     String?
+  deviceHash  String?
+  userAgent   String?
+  vpn         Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  convertedAt DateTime?
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer       Offer?       @relation(fields: [offerId], references: [id])
+  partner     Partner      @relation(fields: [partnerId], references: [id])
+  conversions Conversion[]
+
+  @@index([userId, createdAt])
+  @@index([offerId])
+  @@index([partnerId, createdAt])
+  @@map("offer_clicks")
+}
+
+enum TaskValidation {
+  MANUAL
+  AUTOMATIC
+}
+
+model ManualTask {
+  id            String             @id @default(uuid(7))
+  offerId       String             @unique
+  instructions  String
+  fields        Json
+  validation    TaskValidation     @default(MANUAL)
+  expected      Json?
+  maxPlaces     Int
+  placesTaken   Int                @default(0)
+  proofRequired Boolean            @default(false)
+  reviewHours   Int                @default(72)
+  createdBy     String
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  offer         Offer              @relation(fields: [offerId], references: [id])
+  submissions   ManualSubmission[]
+
+  @@map("manual_tasks")
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CONTESTED
+}
+
+model ManualSubmission {
+  id              String           @id @default(uuid(7))
+  taskId          String
+  userId          String
+  clickId         String?
+  answers         Json
+  fileIds         String[]         @default([])
+  status          SubmissionStatus @default(SUBMITTED)
+  rejectionReason String?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  conversionId    String?          @unique
+  createdAt       DateTime         @default(now())
+  task            ManualTask       @relation(fields: [taskId], references: [id])
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([status, createdAt])
+  @@map("manual_submissions")
+}
+
+// ---------------------------------------------------------------------------
+// Conversions et récompenses
+// ---------------------------------------------------------------------------
+
+enum ConversionType {
+  COMPLETE
+  GOAL
+  SCREENOUT
+  BONUS
+}
+
+enum ConversionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVERSED
+}
+
+model Conversion {
+  id          String            @id @default(uuid(7))
+  reference   String            @unique
+  partnerId   String
+  externalId  String
+  offerId     String?
+  offerTitle  String
+  clickId     String?
+  userId      String
+  type        ConversionType    @default(COMPLETE)
+  goalId      String?
+  goalName    String?
+  grossMicros BigInt
+  currency    String            @default("USD")
+  country     String?
+  status      ConversionStatus  @default(PENDING)
+  flags       String[]          @default([])
+  contested   Boolean           @default(false)
+  occurredAt  DateTime
+  createdAt   DateTime          @default(now())
+  validatedAt DateTime?
+  reversedAt  DateTime?
+  partner     Partner           @relation(fields: [partnerId], references: [id])
+  offer       Offer?            @relation(fields: [offerId], references: [id])
+  click       OfferClick?       @relation(fields: [clickId], references: [id])
+  user        User              @relation(fields: [userId], references: [id])
+  events      ConversionEvent[]
+  reward      Reward?
+  disputes    Dispute[]
+
+  @@unique([partnerId, externalId])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([partnerId, createdAt])
+  @@index([clickId])
+  @@map("conversions")
+}
+
+model ConversionEvent {
+  id             String            @id @default(uuid(7))
+  conversionId   String
+  kind           String
+  fromStatus     ConversionStatus?
+  toStatus       ConversionStatus?
+  webhookEventId String?
+  actorId        String?
+  details        Json?
+  createdAt      DateTime          @default(now())
+  conversion     Conversion        @relation(fields: [conversionId], references: [id], onDelete: Cascade)
+
+  @@index([conversionId, createdAt])
+  @@map("conversion_events")
+}
+
+enum RewardStatus {
+  PENDING
+  UNDER_REVIEW
+  AVAILABLE
+  CANCELLED
+  REFUSED
+  REVERSED
+}
+
+model Reward {
+  id               String           @id @default(uuid(7))
+  conversionId     String           @unique
+  userId           String
+  partnerId        String
+  offerId          String?
+  grossMicros      BigInt
+  userMicros       BigInt
+  bonusMicros      BigInt           @default(0)
+  commissionMicros BigInt
+  reserveMicros    BigInt
+  currency         String           @default("USD")
+  rule             Json
+  campaignId       String?
+  status           RewardStatus     @default(PENDING)
+  availableAt      DateTime
+  releasedAt       DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  conversion       Conversion       @relation(fields: [conversionId], references: [id])
+  user             User             @relation(fields: [userId], references: [id])
+  partner          Partner          @relation(fields: [partnerId], references: [id])
+  offer            Offer?           @relation(fields: [offerId], references: [id])
+  campaign         Campaign?        @relation(fields: [campaignId], references: [id])
+  reversals        RewardReversal[]
+
+  @@index([userId, status])
+  @@index([status, availableAt])
+  @@index([createdAt])
+  @@map("rewards")
+}
+
+model RewardRule {
+  id              String         @id @default(uuid(7))
+  label           String
+  partnerId       String?
+  categoryCode    String?
+  offerId         String?
+  userBps         Int
+  reserveBps      Int
+  fixedUserMicros BigInt?
+  minUserMicros   BigInt?
+  maxUserMicros   BigInt?
+  active          Boolean        @default(true)
+  startsAt        DateTime?
+  endsAt          DateTime?
+  createdBy       String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  partner         Partner?       @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  category        OfferCategory? @relation(fields: [categoryCode], references: [code])
+  offer           Offer?         @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([active])
+  @@map("reward_rules")
+}
+
+model RewardReversal {
+  id                  String   @id @default(uuid(7))
+  rewardId            String
+  grossMicros         BigInt
+  amountMicros        BigInt
+  commissionMicros    BigInt
+  reserveMicros       BigInt
+  bonusMicros         BigInt   @default(0)
+  reason              String
+  source              String
+  leftNegativeMicros  BigInt   @default(0)
+  ledgerTransactionId String   @unique
+  actorId             String?
+  createdAt           DateTime @default(now())
+  reward              Reward   @relation(fields: [rewardId], references: [id])
+
+  @@index([rewardId])
+  @@map("reward_reversals")
+}
+
+// ---------------------------------------------------------------------------
+// Portefeuilles et finances
+// ---------------------------------------------------------------------------
+
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+}
+
+model Wallet {
+  id           String          @id @default(uuid(7))
+  userId       String          @unique
+  currency     String          @default("USD")
+  status       WalletStatus    @default(ACTIVE)
+  frozenReason String?
+  createdAt    DateTime        @default(now())
+  user         User            @relation(fields: [userId], references: [id])
+  accounts     LedgerAccount[]
+
+  @@map("wallets")
+}
+
+enum LedgerAccountKind {
+  USER_PENDING
+  USER_AVAILABLE
+  USER_LOCKED
+  PARTNER_UNCONFIRMED
+  PARTNER_RECEIVABLE
+  CASH
+  COMMISSION_UNCONFIRMED
+  COMMISSION
+  RESERVE_UNCONFIRMED
+  RESERVE
+  WITHDRAWAL_FEES
+  PAYOUT_COSTS
+  PROMOTION_EXPENSE
+  TASK_EXPENSE
+  ADJUSTMENTS
+  SETTLEMENT_VARIANCE
+  CAPITAL
+}
+
+enum Direction {
+  DEBIT
+  CREDIT
+}
+
+model LedgerAccount {
+  id            String            @id @default(uuid(7))
+  code          String            @unique
+  kind          LedgerAccountKind
+  normalSide    Direction
+  userId        String?
+  walletId      String?
+  partnerId     String?
+  currency      String            @default("USD")
+  balanceMicros BigInt            @default(0)
+  createdAt     DateTime          @default(now())
+  user          User?             @relation(fields: [userId], references: [id])
+  wallet        Wallet?           @relation(fields: [walletId], references: [id])
+  partner       Partner?          @relation(fields: [partnerId], references: [id])
+  entries       LedgerEntry[]
+
+  @@index([userId])
+  @@index([kind])
+  @@map("ledger_accounts")
+}
+
+enum LedgerTransactionType {
+  REWARD_HOLD
+  REWARD_RELEASE
+  REWARD_CANCEL
+  REWARD_REVERSAL
+  BONUS
+  REFERRAL_BONUS
+  WITHDRAWAL_RESERVE
+  WITHDRAWAL_PAYMENT
+  WITHDRAWAL_REFUND
+  PARTNER_SETTLEMENT
+  ADJUSTMENT
+  PAYOUT_COST
+  TREASURY
+}
+
+model LedgerTransaction {
+  id             String                @id @default(uuid(7))
+  reference      String                @unique
+  idempotencyKey String                @unique
+  type           LedgerTransactionType
+  description    String
+  userId         String?
+  rewardId       String?
+  withdrawalId   String?
+  reversesId     String?               @unique
+  actorId        String?
+  metadata       Json?
+  createdAt      DateTime              @default(now())
+  entries        LedgerEntry[]
+  reverses       LedgerTransaction?    @relation("reversal", fields: [reversesId], references: [id])
+  reversedBy     LedgerTransaction?    @relation("reversal")
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+  @@index([withdrawalId])
+  @@index([rewardId])
+  @@map("ledger_transactions")
+}
+
+model LedgerEntry {
+  id                 String            @id @default(uuid(7))
+  transactionId      String
+  accountId          String
+  direction          Direction
+  amountMicros       BigInt
+  balanceAfterMicros BigInt            @default(0)
+  createdAt          DateTime          @default(now())
+  transaction        LedgerTransaction @relation(fields: [transactionId], references: [id])
+  account            LedgerAccount     @relation(fields: [accountId], references: [id])
+
+  @@index([transactionId])
+  @@index([accountId, createdAt])
+  @@map("ledger_entries")
+}
+
+enum AdjustmentStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+model FinancialAdjustment {
+  id                  String           @id @default(uuid(7))
+  userId              String
+  amountMicros        BigInt
+  reason              String
+  status              AdjustmentStatus @default(PENDING_APPROVAL)
+  requestedBy         String
+  decidedBy           String?
+  decisionNote        String?
+  ledgerTransactionId String?          @unique
+  createdAt           DateTime         @default(now())
+  decidedAt           DateTime?
+  user                User             @relation("adjustmentUser", fields: [userId], references: [id])
+
+  @@index([status, createdAt])
+  @@map("financial_adjustments")
+}
+
+enum PayoutMode {
+  AUTOMATIC
+  MANUAL
+}
+
+// Moyen de retrait administrable : seuils, frais, pays, niveau exigé.
+// « operationalConfirmedAt » reste vide tant qu'un virement réel n'a pas été
+// constaté dans le pays : sans lui, le moyen n'est pas proposé (CDC 31.20).
+model PayoutChannel {
+  code                   String             @id
+  nameFr                 String
+  nameEn                 String
+  provider               String
+  mode                   PayoutMode         @default(MANUAL)
+  destinationType        String
+  countries              String[]           @default([])
+  currency               String
+  network                String?
+  minMicros              BigInt
+  maxMicros              BigInt
+  dailyMaxMicros         BigInt
+  monthlyMaxMicros       BigInt
+  feeFixedMicros         BigInt             @default(0)
+  feeBps                 Int                @default(0)
+  fxMarginBps            Int                @default(0)
+  etaHours               Int                @default(48)
+  requiredLevel          Int                @default(1)
+  enabled                Boolean            @default(false)
+  operationalConfirmedAt DateTime?
+  operationalConfirmedBy String?
+  noteFr                 String?
+  noteEn                 String?
+  sortOrder              Int                @default(0)
+  updatedAt              DateTime           @updatedAt
+  methods                WithdrawalMethod[]
+  withdrawals            Withdrawal[]
+
+  @@map("payout_channels")
+}
+
+model WithdrawalMethod {
+  id              String        @id @default(uuid(7))
+  userId          String
+  channelCode     String
+  label           String?
+  holderName      String
+  destinationEnc  String
+  destinationMask String
+  destinationHash String
+  isPrimary       Boolean       @default(false)
+  verifiedAt      DateTime?
+  usableFrom      DateTime
+  archivedAt      DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel         PayoutChannel @relation(fields: [channelCode], references: [code])
+  withdrawals     Withdrawal[]
+
+  @@index([userId, archivedAt])
+  @@index([destinationHash])
+  @@map("withdrawal_methods")
+}
+
+enum WithdrawalStatus {
+  REQUESTED
+  IN_REVIEW
+  APPROVED
+  PROCESSING
+  PAID
+  FAILED
+  REJECTED
+  CANCELLED
+}
+
+model Withdrawal {
+  id              String               @id @default(uuid(7))
+  reference       String               @unique
+  userId          String
+  methodId        String
+  channelCode     String
+  amountMicros    BigInt
+  feeMicros       BigInt
+  netMicros       BigInt
+  payoutCurrency  String
+  payoutAmount    Decimal              @db.Decimal(24, 8)
+  rateApplied     Decimal              @db.Decimal(24, 10)
+  exchangeRateId  String?
+  holderName      String
+  destinationEnc  String
+  destinationMask String
+  status          WithdrawalStatus     @default(REQUESTED)
+  riskLevel       RiskLevel            @default(LOW)
+  reviewReasons   String[]             @default([])
+  rejectionReason String?
+  clientKey       String
+  approvedBy      String?
+  approvedAt      DateTime?
+  paidAt          DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  user            User                 @relation(fields: [userId], references: [id])
+  method          WithdrawalMethod     @relation(fields: [methodId], references: [id])
+  channel         PayoutChannel        @relation(fields: [channelCode], references: [code])
+  exchangeRate    ExchangeRate?        @relation(fields: [exchangeRateId], references: [id])
+  payments        PaymentTransaction[]
+  events          WithdrawalEvent[]
+
+  @@unique([userId, clientKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("withdrawals")
+}
+
+model WithdrawalEvent {
+  id           String            @id @default(uuid(7))
+  withdrawalId String
+  fromStatus   WithdrawalStatus?
+  toStatus     WithdrawalStatus
+  note         String?
+  actorId      String?
+  createdAt    DateTime          @default(now())
+  withdrawal   Withdrawal        @relation(fields: [withdrawalId], references: [id], onDelete: Cascade)
+
+  @@index([withdrawalId, createdAt])
+  @@map("withdrawal_events")
+}
+
+// UNKNOWN : le prestataire n'a pas répondu de façon exploitable. Tant que le
+// doute subsiste, aucune nouvelle tentative n'est permise (CDC 10.6).
+enum PaymentStatus {
+  CREATED
+  SENT
+  UNKNOWN
+  SUCCEEDED
+  FAILED
+}
+
+model PaymentTransaction {
+  id             String        @id @default(uuid(7))
+  withdrawalId   String
+  attempt        Int
+  provider       String
+  idempotencyKey String        @unique
+  providerRef    String?
+  status         PaymentStatus @default(CREATED)
+  amount         Decimal       @db.Decimal(24, 8)
+  currency       String
+  costMicros     BigInt        @default(0)
+  errorCode      String?
+  errorMessage   String?
+  response       Json?
+  proofFileId    String?
+  actorId        String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  checkedAt      DateTime?
+  withdrawal     Withdrawal    @relation(fields: [withdrawalId], references: [id])
+
+  @@unique([withdrawalId, attempt])
+  @@unique([provider, providerRef])
+  @@index([status, updatedAt])
+  @@map("payment_transactions")
+}
+
+model ExchangeRate {
+  id          String       @id @default(uuid(7))
+  base        String       @default("USD")
+  quote       String
+  rate        Decimal      @db.Decimal(24, 10)
+  source      String
+  manual      Boolean      @default(false)
+  createdBy   String?
+  fetchedAt   DateTime     @default(now())
+  withdrawals Withdrawal[]
+
+  @@index([quote, fetchedAt])
+  @@map("exchange_rates")
+}
+
+model ReconciliationRun {
+  id        String   @id @default(uuid(7))
+  kind      String
+  status    String
+  issues    Int      @default(0)
+  result    Json
+  createdAt DateTime @default(now())
+
+  @@index([kind, createdAt])
+  @@map("reconciliation_runs")
+}
+
+// ---------------------------------------------------------------------------
+// Antifraude, sécurité, journaux
+// ---------------------------------------------------------------------------
+
+enum FraudStatus {
+  OPEN
+  REVIEWING
+  CONFIRMED
+  DISMISSED
+}
+
+model FraudEvent {
+  id           String      @id @default(uuid(7))
+  userId       String
+  type         String
+  level        RiskLevel
+  score        Int
+  details      Json
+  conversionId String?
+  withdrawalId String?
+  dedupeKey    String?     @unique
+  status       FraudStatus @default(OPEN)
+  handledBy    String?
+  handledAt    DateTime?
+  resolution   String?
+  createdAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, level])
+  @@map("fraud_events")
+}
+
+model RiskAssessment {
+  id        String    @id @default(uuid(7))
+  userId    String
+  score     Int
+  level     RiskLevel
+  factors   Json
+  trigger   String
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("risk_assessments")
+}
+
+model BlockedEntity {
+  id        String    @id @default(uuid(7))
+  type      String
+  value     String
+  reason    String
+  expiresAt DateTime?
+  createdBy String?
+  createdAt DateTime  @default(now())
+
+  @@unique([type, value])
+  @@map("blocked_entities")
+}
+
+model SecurityEvent {
+  id        String   @id @default(uuid(7))
+  userId    String?
+  type      String
+  severity  String   @default("INFO")
+  ip        String?
+  country   String?
+  userAgent String?
+  details   Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([type, createdAt])
+  @@map("security_events")
+}
+
+// Décisions métier : qui a changé quoi, avec l'avant et l'après.
+model AuditLog {
+  id        String   @id @default(uuid(7))
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  reason    String?
+  ip        String?
+  requestId String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// Accès à l'administration : chaque requête, lecture comprise.
+model AdminLog {
+  id         String   @id @default(uuid(7))
+  actorId    String
+  method     String
+  path       String
+  status     Int
+  durationMs Int
+  ip         String?
+  requestId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("admin_logs")
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+model Dispute {
+  id           String        @id @default(uuid(7))
+  reference    String        @unique
+  userId       String
+  subject      String
+  conversionId String?
+  submissionId String?
+  withdrawalId String?
+  message      String
+  fileIds      String[]      @default([])
+  status       DisputeStatus @default(OPEN)
+  resolution   String?
+  handledBy    String?
+  createdAt    DateTime      @default(now())
+  resolvedAt   DateTime?
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversion   Conversion?   @relation(fields: [conversionId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@map("disputes")
+}
+
+// ---------------------------------------------------------------------------
+// Communication et contenus
+// ---------------------------------------------------------------------------
+
+model Notification {
+  id        String    @id @default(uuid(7))
+  userId    String
+  type      String
+  params    Json      @default("{}")
+  link      String?
+  dedupeKey String?   @unique
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  userId String
+  group  String
+  inApp  Boolean @default(true)
+  email  Boolean @default(true)
+  push   Boolean @default(false)
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, group])
+  @@map("notification_preferences")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid(7))
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+model EmailLog {
+  id        String    @id @default(uuid(7))
+  userId    String?
+  recipient String
+  template  String
+  locale    String
+  subject   String
+  status    String    @default("QUEUED")
+  attempts  Int       @default(0)
+  error     String?
+  messageId String?
+  createdAt DateTime  @default(now())
+  sentAt    DateTime?
+
+  @@index([userId])
+  @@index([status, createdAt])
+  @@map("email_logs")
+}
+
+enum TicketStatus {
+  OPEN
+  WAITING_USER
+  WAITING_AGENT
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model SupportTicket {
+  id            String           @id @default(uuid(7))
+  reference     String           @unique
+  userId        String
+  category      String
+  subject       String
+  priority      TicketPriority   @default(NORMAL)
+  status        TicketStatus     @default(OPEN)
+  agentId       String?
+  conversionId  String?
+  withdrawalId  String?
+  escalatedAt   DateTime?
+  lastMessageAt DateTime         @default(now())
+  createdAt     DateTime         @default(now())
+  closedAt      DateTime?
+  user          User             @relation("ticketOwner", fields: [userId], references: [id], onDelete: Cascade)
+  agent         User?            @relation("ticketAgent", fields: [agentId], references: [id])
+  messages      SupportMessage[]
+
+  @@index([userId, lastMessageAt])
+  @@index([status, priority])
+  @@map("support_tickets")
+}
+
+model SupportMessage {
+  id        String        @id @default(uuid(7))
+  ticketId  String
+  authorId  String
+  fromStaff Boolean       @default(false)
+  internal  Boolean       @default(false)
+  body      String
+  fileIds   String[]      @default([])
+  createdAt DateTime      @default(now())
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    User          @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId, createdAt])
+  @@map("support_messages")
+}
+
+model FaqEntry {
+  id         String   @id @default(uuid(7))
+  topic      String
+  questionFr String
+  questionEn String
+  answerFr   String
+  answerEn   String
+  published  Boolean  @default(true)
+  featured   Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  updatedAt  DateTime @updatedAt
+
+  @@index([published, sortOrder])
+  @@map("faq_entries")
+}
+
+// Chaque publication crée une version : on sait quel texte un utilisateur a
+// accepté, et on peut lui redemander son accord.
+model ContentPage {
+  id          String   @id @default(uuid(7))
+  slug        String
+  locale      String
+  version     Int
+  title       String
+  summary     String
+  body        String
+  current     Boolean  @default(true)
+  publishedBy String?
+  publishedAt DateTime @default(now())
+
+  @@unique([slug, locale, version])
+  @@index([slug, locale, current])
+  @@map("content_pages")
+}
+
+model ContactMessage {
+  id        String    @id @default(uuid(7))
+  name      String
+  email     String
+  topic     String
+  message   String
+  ipHash    String?
+  handledAt DateTime?
+  handledBy String?
+  createdAt DateTime  @default(now())
+
+  @@index([handledAt, createdAt])
+  @@map("contact_messages")
+}
+
+model Testimonial {
+  id          String   @id @default(uuid(7))
+  userId      String
+  displayName String
+  country     String
+  body        String
+  approved    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@map("testimonials")
+}
+
+model StatusIncident {
+  id         String    @id @default(uuid(7))
+  component  String
+  severity   String
+  titleFr    String
+  titleEn    String
+  bodyFr     String
+  bodyEn     String
+  startedAt  DateTime  @default(now())
+  resolvedAt DateTime?
+  createdBy  String?
+
+  @@index([resolvedAt, startedAt])
+  @@map("status_incidents")
+}
+
+model StoredFile {
+  id        String   @id @default(uuid())
+  ownerId   String
+  purpose   String
+  key       String   @unique
+  name      String
+  mime      String
+  size      Int
+  sha256    String
+  createdAt DateTime @default(now())
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("stored_files")
+}
+
+// ---------------------------------------------------------------------------
+// Croissance
+// ---------------------------------------------------------------------------
+
+model ReferralCode {
+  userId    String     @id
+  code      String     @unique
+  visits    Int        @default(0)
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referrals Referral[]
+
+  @@map("referral_codes")
+}
+
+enum ReferralStatus {
+  REGISTERED
+  QUALIFIED
+  REJECTED
+  EXPIRED
+}
+
+model Referral {
+  id          String           @id @default(uuid(7))
+  referrerId  String
+  refereeId   String           @unique
+  code        String
+  status      ReferralStatus   @default(REGISTERED)
+  reason      String?
+  createdAt   DateTime         @default(now())
+  qualifiedAt DateTime?
+  expiresAt   DateTime
+  referrer    User             @relation("referrer", fields: [referrerId], references: [id])
+  referee     User             @relation("referee", fields: [refereeId], references: [id])
+  codeRef     ReferralCode     @relation(fields: [code], references: [code])
+  rewards     ReferralReward[]
+
+  @@index([referrerId, status])
+  @@map("referrals")
+}
+
+model ReferralReward {
+  id                  String   @id @default(uuid(7))
+  referralId          String
+  kind                String
+  amountMicros        BigInt
+  rewardId            String?  @unique
+  ledgerTransactionId String   @unique
+  createdAt           DateTime @default(now())
+  referral            Referral @relation(fields: [referralId], references: [id])
+
+  @@index([referralId])
+  @@map("referral_rewards")
+}
+
+model Campaign {
+  id           String   @id @default(uuid(7))
+  code         String   @unique
+  nameFr       String
+  nameEn       String
+  bonusBps     Int      @default(0)
+  bonusMicros  BigInt   @default(0)
+  categories   String[] @default([])
+  partnerIds   String[] @default([])
+  countries    String[] @default([])
+  budgetMicros BigInt
+  spentMicros  BigInt   @default(0)
+  startsAt     DateTime
+  endsAt       DateTime
+  active       Boolean  @default(false)
+  createdBy    String?
+  createdAt    DateTime @default(now())
+  rewards      Reward[]
+
+  @@index([active, startsAt, endsAt])
+  @@map("campaigns")
+}
+
+// ---------------------------------------------------------------------------
+// Système
+// ---------------------------------------------------------------------------
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  IGNORED
+  REJECTED
+  FAILED
+}
+
+model WebhookEvent {
+  id             String           @id @default(uuid(7))
+  source         String
+  partnerId      String?
+  method         String
+  url            String
+  headers        Json
+  body           String?
+  ip             String?
+  signatureValid Boolean
+  dedupeKey      String           @unique
+  duplicates     Int              @default(0)
+  status         WebhookStatus    @default(RECEIVED)
+  attempts       Int              @default(0)
+  nextAttemptAt  DateTime?
+  lastError      String?
+  conversionId   String?
+  receivedAt     DateTime         @default(now())
+  processedAt    DateTime?
+  partner        Partner?         @relation(fields: [partnerId], references: [id])
+  tries          WebhookAttempt[]
+
+  @@index([status, nextAttemptAt])
+  @@index([partnerId, receivedAt])
+  @@map("webhook_events")
+}
+
+model WebhookAttempt {
+  id         String       @id @default(uuid(7))
+  eventId    String
+  attempt    Int
+  ok         Boolean
+  error      String?
+  durationMs Int
+  createdAt  DateTime     @default(now())
+  event      WebhookEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@map("webhook_attempts")
+}
+
+model ScheduledJob {
+  name           String    @id
+  queue          String
+  cron           String
+  descriptionFr  String
+  descriptionEn  String
+  enabled        Boolean   @default(true)
+  lastRunAt      DateTime?
+  lastStatus     String?
+  lastError      String?
+  lastDurationMs Int?
+  lastResult     Json?
+  lockedUntil    DateTime?
+
+  @@map("scheduled_jobs")
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+
+  @@map("system_settings")
+}
+
+model SettingHistory {
+  id        String   @id @default(uuid(7))
+  key       String
+  before    Json?
+  after     Json
+  actorId   String?
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+  @@map("setting_history")
+}
+
+model FeatureFlag {
+  key           String   @id
+  enabled       Boolean  @default(false)
+  descriptionFr String
+  descriptionEn String
+  updatedAt     DateTime @updatedAt
+
+  @@map("feature_flags")
+}
+
+model ReportFile {
+  id          String   @id @default(uuid(7))
+  kind        String
+  period      String
+  format      String
+  fileKey     String
+  size        Int
+  generatedBy String?
+  createdAt   DateTime @default(now())
+
+  @@unique([kind, period, format])
+  @@map("report_files")
+}

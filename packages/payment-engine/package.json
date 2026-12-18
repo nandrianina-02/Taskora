@@ -1,0 +1,11 @@
+{
+  "name": "@taskora/payment-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Connecteurs de paiement sortant",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "dependencies": { "@taskora/shared": "*" }
+}

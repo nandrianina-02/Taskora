@@ -1,0 +1,11 @@
+{
+  "name": "@taskora/partner-engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Adaptateurs des réseaux partenaires",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "dependencies": { "@taskora/shared": "*", "zod": "^4.6.0" }
+}

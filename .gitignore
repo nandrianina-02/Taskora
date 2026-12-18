@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+!.env.staging.example
+!.env.production.example
+packages/database/src/generated/
+.local/
+coverage/
+*.log
+.DS_Store
+.vercel/

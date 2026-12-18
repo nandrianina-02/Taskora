@@ -1,0 +1,18 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/validation" },
+    { "path": "packages/database" },
+    { "path": "packages/partner-engine" },
+    { "path": "packages/payment-engine" },
+    { "path": "packages/core" },
+    { "path": "apps/api" },
+    { "path": "workers/offers-sync" },
+    { "path": "workers/conversions" },
+    { "path": "workers/payouts" },
+    { "path": "workers/fraud" },
+    { "path": "workers/notifications" },
+    { "path": "workers/reports" }
+  ]
+}
