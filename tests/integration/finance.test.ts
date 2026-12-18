@@ -249,10 +249,10 @@ test("paiement manuel : référence exigée et jamais réutilisée", async () =>
     ids.push(withdrawal.id);
   }
   await ctx.queue.idle();
-  await assert.rejects(payouts.recordManualPayment(ctx, ids[0]!, { outcome: "SUCCEEDED", cost: "0" }, admin), { code: "REFERENCE_REQUIRED" });
-  await payouts.recordManualPayment(ctx, ids[0]!, { outcome: "SUCCEEDED", providerRef: "OM-778", cost: "0.05" }, admin);
-  await assert.rejects(payouts.recordManualPayment(ctx, ids[0]!, { outcome: "SUCCEEDED", providerRef: "OM-779", cost: "0" }, admin), { code: "WITHDRAWAL_CLOSED" });
-  await assert.rejects(payouts.recordManualPayment(ctx, ids[1]!, { outcome: "SUCCEEDED", providerRef: "OM-778", cost: "0" }, admin), { code: "REFERENCE_USED" });
+  await assert.rejects(payouts.recordManualPayment(ctx, ids[0], { outcome: "SUCCEEDED", cost: "0" }, admin), { code: "REFERENCE_REQUIRED" });
+  await payouts.recordManualPayment(ctx, ids[0], { outcome: "SUCCEEDED", providerRef: "OM-778", cost: "0.05" }, admin);
+  await assert.rejects(payouts.recordManualPayment(ctx, ids[0], { outcome: "SUCCEEDED", providerRef: "OM-779", cost: "0" }, admin), { code: "WITHDRAWAL_CLOSED" });
+  await assert.rejects(payouts.recordManualPayment(ctx, ids[1], { outcome: "SUCCEEDED", providerRef: "OM-778", cost: "0" }, admin), { code: "REFERENCE_USED" });
 });
 
 test("au-delà du seuil, celui qui approuve ne paie pas", async () => {
@@ -337,8 +337,8 @@ test("les exports du portefeuille et les reçus se produisent", async () => {
   assert.equal(list.total, 2);
   assert.match(await wallet.exportTransactions(ctx, user.id, {}, "fr"), /Récompense disponible/);
   const { receipts } = await import("@taskora/core");
-  const receipt = await receipts.transactionReceipt(ctx, user.id, list.items[0]!.id, "fr");
+  const receipt = await receipts.transactionReceipt(ctx, user.id, list.items[0].id, "fr");
   assert.equal(receipt.data.subarray(0, 5).toString(), "%PDF-");
   const other = await createMember(ctx);
-  await assert.rejects(wallet.readTransaction(ctx, other.id, list.items[0]!.id), { code: "NOT_FOUND" });
+  await assert.rejects(wallet.readTransaction(ctx, other.id, list.items[0].id), { code: "NOT_FOUND" });
 });

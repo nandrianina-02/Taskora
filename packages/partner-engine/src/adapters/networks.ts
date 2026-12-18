@@ -19,6 +19,7 @@ import {
   stripParam,
   usdParam,
   withParams,
+  scalar,
 } from "../helpers.js";
 import type { AdapterContext, NormalizedGoal, NormalizedOffer, PartnerAdapter } from "../types.js";
 
@@ -33,7 +34,7 @@ function readOffer(raw: Record<string, unknown>): NormalizedOffer | null {
       const amount = firstOf(goal, "revenue", "payout", "payout_usd", "amount");
       if (amount === undefined || !Number.isFinite(Number(amount))) return null;
       return {
-        id: String(firstOf(goal, "goalID", "goal_id", "id") ?? ""),
+        id: scalar(firstOf(goal, "goalID", "goal_id", "id")),
         name: cleanText(firstOf(goal, "description", "name", "goal_name"), 200),
         payoutMicros: parsePartnerUsd(amount as string | number),
         minutes: Number(firstOf(goal, "minutesUntilExpiration")) || undefined,
@@ -52,7 +53,7 @@ function readOffer(raw: Record<string, unknown>): NormalizedOffer | null {
   if (id === undefined || !title || countries.length === 0 || (!variable && payout <= 0n)) return null;
 
   return {
-    externalId: String(id),
+    externalId: scalar(id),
     category: categoryFrom(firstOf(raw, "categories", "category", "type", "vertical")),
     title,
     description: cleanText(firstOf(raw, "description", "short_description", "offer_desc")),

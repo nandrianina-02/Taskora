@@ -17,7 +17,7 @@ export async function createPartner(ctx: Context, input: z.output<typeof partner
           ...data,
           logoUrl: data.logoUrl || null,
           websiteUrl: data.websiteUrl || null,
-          settings: settings as Prisma.InputJsonValue,
+          settings: settings,
           countries: { create: countries.filter(isKnownCountry).map((country) => ({ country })) },
           categories: { create: categories.map((categoryCode) => ({ categoryCode })) },
         },
@@ -92,13 +92,13 @@ export async function setCompliance(ctx: Context, id: string, items: Record<stri
   for (const item of COMPLIANCE_ITEMS) {
     const value = items[item] ?? previous[item] ?? { confirmed: false, note: "" };
     const unchanged = previous[item]?.confirmed === value.confirmed && previous[item]?.note === value.note;
-    next[item] = unchanged ? previous[item]! : { ...value, by: actor.id, at: ctx.now().toISOString() };
+    next[item] = unchanged ? previous[item] : { ...value, by: actor.id, at: ctx.now().toISOString() };
   }
   const complete = COMPLIANCE_ITEMS.every((item) => next[item]?.confirmed);
   await ctx.db.$transaction(async (tx) => {
     await tx.partner.update({
       where: { id },
-      data: { compliance: next as Prisma.InputJsonValue, complianceConfirmedAt: complete ? (partner.complianceConfirmedAt ?? ctx.now()) : null, complianceConfirmedBy: complete ? actor.id : null },
+      data: { compliance: next, complianceConfirmedAt: complete ? (partner.complianceConfirmedAt ?? ctx.now()) : null, complianceConfirmedBy: complete ? actor.id : null },
     });
     await audit(tx, { actorId: actor.id, action: "partner.compliance", entity: "partner", entityId: id, before: previous, after: next, origin: actor });
   });

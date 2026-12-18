@@ -19,7 +19,7 @@ const PASSWORD = "un-mot-de-passe-long";
 const signup = (email: string, extra: Record<string, unknown> = {}) =>
   auth.register(
     ctx,
-    { firstName: "Hery", lastName: "Rabe", email, password: PASSWORD, country: "MG", locale: "fr", birthDate: "1990-02-01", acceptTerms: true, acceptPrivacy: true, ...extra } as Parameters<typeof auth.register>[1],
+    { firstName: "Hery", lastName: "Rabe", email, password: PASSWORD, country: "MG", locale: "fr", birthDate: "1990-02-01", acceptTerms: true, acceptPrivacy: true, ...extra },
     origin(Math.floor(Math.random() * 200)),
   );
 

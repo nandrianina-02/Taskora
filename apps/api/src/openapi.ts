@@ -11,12 +11,11 @@ import { createApp, openApi } from "./app.js";
 const config = loadConfig({
   APP_ENV: "development",
   DATABASE_URL: "postgresql://openapi@127.0.0.1:1/openapi",
-  SESSION_SECRET: "openapi-openapi-openapi-openapi-0000",
   HASH_SECRET: "openapi-openapi-openapi-openapi-0000",
   ENCRYPTION_KEYS: `k1:${Buffer.alloc(32, 1).toString("base64")}`,
   LOG_LEVEL: "error",
   LOCAL_STORAGE_DIR: ".local/openapi",
-} as NodeJS.ProcessEnv);
+});
 const ctx = createContext(config, "openapi");
 const app = await createApp(ctx);
 const target = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/api/openapi.json");

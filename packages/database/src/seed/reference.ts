@@ -108,7 +108,7 @@ async function readContent(slug: string, locale: string): Promise<{ title: strin
   const text = (await readFile(new URL(`../../content/${locale}/${slug}.md`, import.meta.url), "utf8")).replaceAll("\r\n", "\n");
   const match = /^title: (.+)\nsummary: (.+)\n\n([\s\S]+)$/.exec(text);
   if (!match) throw new Error(`En-tête illisible dans content/${locale}/${slug}.md`);
-  return { title: match[1]!, summary: match[2]!, body: match[3]!.trim() };
+  return { title: match[1], summary: match[2], body: match[3].trim() };
 }
 
 /**

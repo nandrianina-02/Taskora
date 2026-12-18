@@ -165,9 +165,9 @@ export const sandbox: PartnerAdapter = {
     [12, 7, 18].map((minutes, index) => ({
       externalId: `survey:${user.userRef.slice(0, 6)}-${index + 1}`,
       category: "SURVEY" as const,
-      title: ["Habitudes de consommation", "Applications mobiles", "Santé et bien-être"][index]!,
+      title: ["Habitudes de consommation", "Applications mobiles", "Santé et bien-être"][index],
       description: "",
-      payoutMicros: BigInt([620_000, 340_000, 910_000][index]!),
+      payoutMicros: BigInt([620_000, 340_000, 910_000][index]),
       countries: [user.country],
       devices: [],
       minutes,

@@ -68,7 +68,7 @@ export async function receiveWebhook(ctx: Context, incoming: IncomingWebhook) {
         partnerId: partner.id,
         method: incoming.method,
         url: incoming.rawQuery,
-        headers: Object.fromEntries(KEPT_HEADERS.filter((name) => incoming.headers[name]).map((name) => [name, incoming.headers[name]!])),
+        headers: Object.fromEntries(KEPT_HEADERS.filter((name) => incoming.headers[name]).map((name) => [name, incoming.headers[name]])),
         body: incoming.rawBody ? incoming.rawBody.slice(0, 20_000) : null,
         ip: incoming.ip,
         signatureValid: verification.valid,

@@ -1,5 +1,5 @@
 import type { ConversionStatus, FraudStatus, OfferStatus, PaymentStatus, Prisma, RiskLevel, WithdrawalStatus } from "@taskora/database";
-import { maskDestination, type DestinationType } from "@taskora/shared";
+import { maskDestination } from "@taskora/shared";
 import { audit, type Actor, type Context } from "../platform/context.js";
 import { notFound } from "../platform/errors.js";
 
@@ -133,7 +133,7 @@ export async function revealDestination(ctx: Context, id: string, actor: Actor):
   const row = await ctx.db.withdrawal.findUnique({ where: { id }, include: { channel: { select: { destinationType: true } } } });
   if (!row) throw notFound("Retrait");
   const destination = ctx.cipher.decrypt(row.destinationEnc);
-  await audit(ctx.db, { actorId: actor.id, action: "withdrawal.reveal", entity: "withdrawal", entityId: id, after: { mask: maskDestination(row.channel.destinationType as DestinationType, destination) }, origin: actor });
+  await audit(ctx.db, { actorId: actor.id, action: "withdrawal.reveal", entity: "withdrawal", entityId: id, after: { mask: maskDestination(row.channel.destinationType, destination) }, origin: actor });
   return { destination, holderName: row.holderName };
 }
 

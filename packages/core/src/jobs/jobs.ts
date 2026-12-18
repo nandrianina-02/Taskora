@@ -162,7 +162,7 @@ async function declare(ctx: Context, name: string, { queue, cron, descriptionFr,
 
 /** Aligne la table et la file sur le code : ajouter une tâche ne demande rien d'autre. */
 export async function registerSchedules(ctx: Context, queues: readonly QueueName[]): Promise<void> {
-  for (const [name, definition] of Object.entries(JOBS) as Array<[string, Job]>) {
+  for (const [name, definition] of Object.entries<Job>(JOBS)) {
     if (!queues.includes(definition.queue)) continue;
     await declare(ctx, name, definition);
     await ctx.queue.schedule(definition.queue, name, definition.cron);

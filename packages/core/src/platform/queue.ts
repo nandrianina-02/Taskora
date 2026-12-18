@@ -51,7 +51,7 @@ export function createBullQueue(redisUrl: string, logger: Logger): JobQueue {
   const queueOf = (name: QueueName): Queue => {
     let queue = queues.get(name);
     if (!queue) {
-      queue = new Queue(name, { connection: connection as never, prefix, defaultJobOptions: JOB_DEFAULTS });
+      queue = new Queue(name, { connection: connection, prefix, defaultJobOptions: JOB_DEFAULTS });
       queues.set(name, queue);
     }
     return queue;
@@ -68,7 +68,7 @@ export function createBullQueue(redisUrl: string, logger: Logger): JobQueue {
     },
     work(queue, handler, concurrency) {
       const worker = new Worker(queue, (job) => handler(job.name as JobName, job.data as never), {
-        connection: connection.duplicate() as never,
+        connection: connection.duplicate(),
         prefix,
         concurrency,
       });

@@ -6,7 +6,6 @@ import { PERMISSION_CODES, parseUsd } from "@taskora/shared";
 export const TEST_ENV = {
   APP_ENV: "test",
   DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgresql://taskora@127.0.0.1:5544/taskora_test",
-  SESSION_SECRET: "session-secret-de-test-0123456789abcdef",
   HASH_SECRET: "hash-secret-de-test-0123456789abcdefghij",
   ENCRYPTION_KEYS: `t1:${Buffer.alloc(32, 7).toString("base64")}`,
   LOG_LEVEL: process.env.LOG_LEVEL ?? "silent",
@@ -22,7 +21,7 @@ export interface TestContext extends Context {
 let counter = 0;
 
 export async function testContext(env: Record<string, string> = {}): Promise<TestContext> {
-  const config = loadConfig({ ...TEST_ENV, ...env } as NodeJS.ProcessEnv);
+  const config = loadConfig({ ...TEST_ENV, ...env });
   let offset = 0;
   const context = createContext(config, "tests", { db: createDatabase(config.DATABASE_URL, { max: 20 }), now: () => new Date(Date.now() + offset) });
   await seedReferenceData(context.db);
@@ -96,7 +95,7 @@ export async function createSandboxPartner(ctx: TestContext, options: { holdDays
 
 /** Notification signée, telle que le partenaire l'enverrait. */
 export function signedUrl(ctx: TestContext, params: Record<string, string>, secret = SANDBOX_SECRET): string {
-  const base = `${ctx.config.API_URL}/api/v1/webhooks/bac-a-sable?${new URLSearchParams(params)}`;
+  const base = `${ctx.config.API_URL}/api/v1/webhooks/bac-a-sable?${new URLSearchParams(params).toString()}`;
   return `${base}&sig=${createHmac("sha256", secret).update(base).digest("hex")}`;
 }
 

@@ -26,7 +26,7 @@ test("une récompense fixe ne dépasse jamais le revenu du partenaire", () => {
   assert.throws(() => rules.splitReward(-1n, rule));
 });
 
-const make = (data: Partial<RewardRule>): RewardRule => ({ ...rule, id: "r", partnerId: null, categoryCode: null, offerId: null, active: true, startsAt: null, endsAt: null, createdBy: null, createdAt: new Date(0), updatedAt: new Date(0), ...data }) as RewardRule;
+const make = (data: Partial<RewardRule>): RewardRule => ({ ...rule, id: "r", partnerId: null, categoryCode: null, offerId: null, active: true, startsAt: null, endsAt: null, createdBy: null, createdAt: new Date(0), updatedAt: new Date(0), ...data });
 const target = { partnerId: "p1", categoryCode: "SURVEY", offerId: "o1" };
 const now = new Date("2026-12-01T00:00:00Z");
 

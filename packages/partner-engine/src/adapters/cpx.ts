@@ -1,5 +1,5 @@
 import { parsePartnerUsd } from "@taskora/shared";
-import { cleanText, firstOf, httpsUrl, md5, need, param, plainAck, readLooseCatalog, requireParam, safeEqual, setting, usdParam, withParams } from "../helpers.js";
+import { cleanText, firstOf, scalar, httpsUrl, md5, need, param, plainAck, readLooseCatalog, requireParam, safeEqual, setting, usdParam, withParams } from "../helpers.js";
 import type { AdapterContext, NormalizedOffer, PartnerAdapter } from "../types.js";
 
 const WALL = "https://offers.cpx-research.com/index.php";
@@ -62,7 +62,7 @@ export const cpx: PartnerAdapter = {
       const url = httpsUrl(firstOf(survey, "href_new", "href"));
       if (id === undefined || payout === undefined || !url) continue;
       result.push({
-        externalId: `survey:${id}`,
+        externalId: `survey:${scalar(id)}`,
         category: "SURVEY",
         title: cleanText(firstOf(survey, "category", "type"), 120) || "Sondage",
         description: "",

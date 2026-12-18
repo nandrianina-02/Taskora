@@ -5,9 +5,9 @@ import { notify, queueEmail } from "../communication/notify.js";
 import { isBlocked, isDisposable } from "../fraud/risk.js";
 import { ensureReferralCode, linkReferral } from "../growth/referrals.js";
 import { openWallet } from "../ledger/ledger.js";
-import { securityEvent, type Context, type Origin } from "../platform/context.js";
+import { audit, securityEvent, type Context, type Origin } from "../platform/context.js";
 import { burnPasswordTime, generateTotpSecret, hashPassword, randomCode, randomToken, sha256Hex, totpUri, verifyPassword, verifyTotp } from "../platform/crypto.js";
-import { conflict, DomainError, isUniqueViolation } from "../platform/errors.js";
+import { conflict, DomainError, isUniqueViolation, notFound } from "../platform/errors.js";
 import { enforceLimit } from "../platform/store.js";
 
 const DAY = 86_400_000;
@@ -151,6 +151,32 @@ export async function register(ctx: Context, input: z.output<typeof registerSche
   } catch (error) {
     if (!isUniqueViolation(error, "email")) throw error;
   }
+}
+
+/**
+ * Compte de l'équipe, créé en ligne de commande (premier administrateur) ou par
+ * un administrateur. Il passe par la même création que les membres : portefeuille,
+ * consentements et code de parrainage existent aussi pour lui.
+ */
+export async function createStaffAccount(
+  ctx: Context,
+  input: { email: string; firstName: string; lastName: string; country: string; password: string; role: string; birthDate?: string },
+): Promise<{ id: string; created: boolean }> {
+  if (!(await ctx.db.role.count({ where: { code: input.role } }))) throw notFound("Rôle");
+  const existing = await ctx.db.user.findUnique({ where: { email: input.email } });
+  const passwordHash = await hashPassword(input.password);
+  const origin: Origin = { userAgent: "ligne de commande" };
+  const user = existing
+    ? existing
+    : await ctx.db.$transaction((tx) =>
+        createAccount(ctx, tx, { email: input.email, passwordHash, emailVerified: true, firstName: input.firstName, lastName: input.lastName, country: input.country, locale: "fr", birthDate: input.birthDate ?? "1990-01-01" }, origin),
+      );
+  await ctx.db.$transaction(async (tx) => {
+    if (existing) await tx.user.update({ where: { id: user.id }, data: { passwordHash, status: "ACTIVE", emailVerifiedAt: existing.emailVerifiedAt ?? ctx.now() } });
+    await tx.userRole.upsert({ where: { userId_roleCode: { userId: user.id, roleCode: input.role } }, create: { userId: user.id, roleCode: input.role }, update: {} });
+    await audit(tx, { action: "staff.create", entity: "user", entityId: user.id, after: { role: input.role, existing: Boolean(existing) }, origin });
+  });
+  return { id: user.id, created: !existing };
 }
 
 export async function resendVerification(ctx: Context, email: string, origin: Origin): Promise<void> {
@@ -495,7 +521,8 @@ export async function googleCallback(ctx: Context, input: { code: string; state:
     throw new DomainError("GOOGLE_INVALID", "Réponse de Google refusée", 401);
   }
   if (claims.email_verified !== true) throw new DomainError("GOOGLE_UNVERIFIED", "Votre adresse Google n'est pas vérifiée", 403);
-  const identity: GoogleIdentity = { sub: String(claims.sub), email: String(claims.email).toLowerCase(), firstName: String(claims.given_name ?? "").slice(0, 80), lastName: String(claims.family_name ?? "").slice(0, 80) };
+  const text = (value: unknown) => (typeof value === "string" ? value : "");
+  const identity: GoogleIdentity = { sub: text(claims.sub), email: text(claims.email).toLowerCase(), firstName: text(claims.given_name).slice(0, 80), lastName: text(claims.family_name).slice(0, 80) };
 
   const linked = (await ctx.db.user.findUnique({ where: { googleId: identity.sub } })) ?? (await ctx.db.user.findUnique({ where: { email: identity.email } }));
   if (linked) {
@@ -522,7 +549,7 @@ export async function googleComplete(ctx: Context, input: { ticket: string; coun
   let user: User;
   try {
     user = await ctx.db.$transaction((tx) =>
-      createAccount(ctx, tx, { ...input, email: identity.email, googleId: identity.sub, firstName: identity.firstName || identity.email.split("@")[0]!, lastName: identity.lastName || "-", passwordHash: null, emailVerified: true }, origin),
+      createAccount(ctx, tx, { ...input, email: identity.email, googleId: identity.sub, firstName: identity.firstName || identity.email.split("@")[0], lastName: identity.lastName || "-", passwordHash: null, emailVerified: true }, origin),
     );
   } catch (error) {
     if (isUniqueViolation(error)) throw conflict("ACCOUNT_EXISTS", "Ce compte existe déjà, connectez-vous");

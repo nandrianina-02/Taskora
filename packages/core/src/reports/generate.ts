@@ -24,7 +24,7 @@ export function parsePeriod(period: string): { from: Date; to: Date; label: stri
     return { from, to: new Date(Date.UTC(Number(month[1]), Number(month[2]), 1)), label: period };
   }
   const range = /^(\d{4}-\d{2}-\d{2})_(\d{4}-\d{2}-\d{2})$/.exec(period);
-  if (!range || range[1]! > range[2]!) throw new DomainError("INVALID_PERIOD", "Période invalide", 422, { field: "period" });
+  if (!range || range[1] > range[2]) throw new DomainError("INVALID_PERIOD", "Période invalide", 422, { field: "period" });
   return { from: new Date(`${range[1]}T00:00:00Z`), to: new Date(Date.parse(`${range[2]}T00:00:00Z`) + 86_400_000), label: `du ${range[1]} au ${range[2]}` };
 }
 

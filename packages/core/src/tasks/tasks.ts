@@ -114,6 +114,9 @@ function checkAnswers(fields: TaskField[], answers: Record<string, unknown>): Re
   const fail = (id: string, message: string): never => {
     throw new DomainError("INVALID_ANSWER", message, 422, { field: id });
   };
+  // Une réponse est une valeur simple ; un objet envoyé à la place deviendrait « [object Object] ».
+  const text = (id: string, value: unknown): string =>
+    typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value) : fail(id, "Réponse illisible");
   for (const field of fields) {
     const value = answers[field.id];
     const empty = value === undefined || value === "" || (Array.isArray(value) && value.length === 0) || (field.type === "checkbox" && value !== true);
@@ -126,27 +129,35 @@ function checkAnswers(fields: TaskField[], answers: Record<string, unknown>): Re
         clean[field.id] = true;
         break;
       case "multiselect":
-        if (!Array.isArray(value) || value.some((item) => !field.options.includes(String(item)))) fail(field.id, "Choix inconnu");
-        clean[field.id] = (value as string[]).map(String);
+        if (!Array.isArray(value)) return fail(field.id, "Choix inconnu");
+        clean[field.id] = value.map((item) => {
+          const choice = text(field.id, item);
+          return field.options.includes(choice) ? choice : fail(field.id, "Choix inconnu");
+        });
         break;
-      case "select":
-        if (!field.options.includes(String(value))) fail(field.id, "Choix inconnu");
-        clean[field.id] = String(value);
+      case "select": {
+        const choice = text(field.id, value);
+        clean[field.id] = field.options.includes(choice) ? choice : fail(field.id, "Choix inconnu");
         break;
-      case "number":
-        if (!/^-?\d+([.,]\d+)?$/.test(String(value).trim())) fail(field.id, "Nombre attendu");
-        clean[field.id] = String(value).trim().replace(",", ".");
+      }
+      case "number": {
+        const number = text(field.id, value).trim();
+        if (!/^-?\d+([.,]\d+)?$/.test(number)) fail(field.id, "Nombre attendu");
+        clean[field.id] = number.replace(",", ".");
         break;
-      case "url":
+      }
+      case "url": {
+        const address = text(field.id, value);
         try {
-          if (!/^https?:$/.test(new URL(String(value)).protocol)) throw new Error();
+          if (!/^https?:$/.test(new URL(address).protocol)) throw new Error();
         } catch {
           fail(field.id, "Adresse web attendue");
         }
-        clean[field.id] = String(value);
+        clean[field.id] = address;
         break;
+      }
       default:
-        clean[field.id] = String(value).trim();
+        clean[field.id] = text(field.id, value).trim();
     }
   }
   return clean;
@@ -172,7 +183,7 @@ export async function submitTask(ctx: Context, userId: string, offerId: string, 
   let submission: ManualSubmission;
   try {
     submission = await ctx.db.$transaction(async (tx) => {
-      const created = await tx.manualSubmission.create({ data: { taskId: task.id, userId, clickId: click.id, answers: answers as Prisma.InputJsonValue, fileIds: input.fileIds } });
+      const created = await tx.manualSubmission.create({ data: { taskId: task.id, userId, clickId: click.id, answers: answers, fileIds: input.fileIds } });
       await tx.userOffer.update({ where: { id: mine.id }, data: { status: "SUBMITTED" } });
       return created;
     });

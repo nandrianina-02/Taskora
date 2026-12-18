@@ -114,10 +114,15 @@ export function httpsUrl(value: unknown): string | undefined {
   }
 }
 
+/** Valeur simple lue dans une réponse de partenaire ; un objet inattendu donne une chaîne vide. */
+export function scalar(value: unknown): string {
+  return typeof value === "string" ? value : typeof value === "number" || typeof value === "bigint" || typeof value === "boolean" ? String(value) : "";
+}
+
 export function isoCountries(value: unknown): string[] {
   const list = Array.isArray(value) ? value : typeof value === "string" ? value.split(/[,|;\s]+/) : [];
   const codes = list
-    .map((item) => (typeof item === "string" ? item : typeof item === "object" && item ? String((item as { code?: unknown }).code ?? "") : ""))
+    .map((item) => (typeof item === "string" ? item : typeof item === "object" && item ? scalar((item as { code?: unknown }).code) : ""))
     .map((code) => code.trim().toUpperCase())
     .map((code) => (code === "ALL" || code === "WW" || code === "GLOBAL" ? "*" : code === "UK" ? "GB" : code))
     .filter((code) => code === "*" || /^[A-Z]{2}$/.test(code));
@@ -125,7 +130,7 @@ export function isoCountries(value: unknown): string[] {
 }
 
 export function devicesFrom(value: unknown): ("android" | "ios" | "desktop")[] {
-  const text = (Array.isArray(value) ? value.join(" ") : String(value ?? "")).toLowerCase();
+  const text = (Array.isArray(value) ? value.map(scalar).join(" ") : scalar(value)).toLowerCase();
   const devices = new Set<"android" | "ios" | "desktop">();
   if (/android/.test(text)) devices.add("android");
   if (/ios|iphone|ipad/.test(text)) devices.add("ios");
@@ -134,7 +139,7 @@ export function devicesFrom(value: unknown): ("android" | "ios" | "desktop")[] {
 }
 
 export function categoryFrom(value: unknown, fallback: CategoryCode = "SPONSORED"): CategoryCode {
-  const text = (Array.isArray(value) ? value.map(String).join(" ") : String(value ?? "")).toLowerCase();
+  const text = (Array.isArray(value) ? value.map(scalar).join(" ") : scalar(value)).toLowerCase();
   if (/survey|sondage|research/.test(text)) return "SURVEY";
   if (/video|watch/.test(text)) return "VIDEO";
   if (/game|gaming|app|install|mobile/.test(text)) return "APP_GAME";

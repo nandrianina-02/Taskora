@@ -37,7 +37,7 @@ async function call(path: string, options: Call = {}) {
   if (options.cookie) headers.cookie = options.cookie;
   const response = await fetch(`${base}${path}`, { method: options.method ?? "GET", headers, body: options.body === undefined ? undefined : JSON.stringify(options.body), redirect: "manual" });
   const text = await response.text();
-  let json: Record<string, unknown> | null = null;
+  let json: Record<string, unknown> | null;
   try {
     json = JSON.parse(text) as Record<string, unknown>;
   } catch {
@@ -120,7 +120,7 @@ test("une entrée invalide est refusée avant la base, avec le détail des champ
 test("l'application mobile reçoit son jeton et l'utilise sans cookie", async () => {
   const member = await signUp();
   const login = await call("/api/v1/auth/login", { method: "POST", body: { email: member.email, password: "un-mot-de-passe-long" }, headers: { "x-taskora-client": "app" } });
-  const token = String(login.json?.token ?? "");
+  const token = typeof login.json?.token === "string" ? login.json.token : "";
   assert.ok(token.length > 20);
   // Pas de cookie, donc pas de CSRF possible : l'en-tête n'est pas exigé.
   const ticket = await call("/api/v1/support/tickets", { method: "POST", csrf: false, headers: { authorization: `Bearer ${token}` }, body: { category: "TECHNICAL", subject: "Écran blanc", message: "L'application reste sur un écran blanc au démarrage." } });

@@ -33,8 +33,8 @@ test("chiffrement : rotation de clé et altération", () => {
 });
 
 test("la production refuse une configuration incomplète", () => {
-  assert.throws(() => loadConfig({ ...TEST_ENV, APP_ENV: "production" } as NodeJS.ProcessEnv), (error: Error) => /REDIS_URL/.test(error.message) && /HTTPS/.test(error.message) && /TURNSTILE/.test(error.message));
-  assert.equal(loadConfig(TEST_ENV as NodeJS.ProcessEnv).sandbox, true);
+  assert.throws(() => loadConfig({ ...TEST_ENV, APP_ENV: "production" }), (error: Error) => /REDIS_URL/.test(error.message) && /HTTPS/.test(error.message) && /TURNSTILE/.test(error.message));
+  assert.equal(loadConfig(TEST_ENV).sandbox, true);
 });
 
 test("le support ne touche ni aux soldes ni aux paiements", () => {

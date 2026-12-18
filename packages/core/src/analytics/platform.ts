@@ -190,7 +190,7 @@ export async function userReport(ctx: Context, from: Date, to: Date) {
       FROM users u WHERE u."createdAt" >= ${new Date(to.getTime() - 84 * 86_400_000)} AND u."createdAt" < ${to} GROUP BY 1 ORDER BY 1`,
     ctx.db.user.groupBy({ by: ["country"], where: { createdAt: { gte: from, lt: to } }, _count: true, orderBy: { _count: { country: "desc" } }, take: 30 }),
   ]);
-  return { funnel: funnel[0]!, cohorts, countries: countries.map((row) => ({ country: row.country, signups: row._count })) };
+  return { funnel: funnel[0], cohorts, countries: countries.map((row) => ({ country: row.country, signups: row._count })) };
 }
 
 /** Missions (CDC 24.2) : affichages, démarrages, conversions, refus, revenu. */

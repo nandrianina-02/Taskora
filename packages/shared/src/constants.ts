@@ -118,8 +118,8 @@ export const LEVELS = [
 
 export function levelFor(xp: number): { level: number; xp: number; current: number; next: number | null } {
   let index = 0;
-  for (let i = 0; i < LEVELS.length; i += 1) if (xp >= LEVELS[i]!.xp) index = i;
-  return { level: LEVELS[index]!.level, xp, current: LEVELS[index]!.xp, next: LEVELS[index + 1]?.xp ?? null };
+  for (let i = 0; i < LEVELS.length; i += 1) if (xp >= LEVELS[i].xp) index = i;
+  return { level: LEVELS[index].level, xp, current: LEVELS[index].xp, next: LEVELS[index + 1]?.xp ?? null };
 }
 
 export const FILE_RULES = {

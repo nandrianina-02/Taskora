@@ -28,7 +28,7 @@ export function toCsv(header: string[], rows: Cell[][]): string {
       })
       .join(",");
   // La marque d'ordre des octets fait reconnaître l'UTF-8 par Excel.
-  return `﻿${[header, ...rows].map(line).join("\r\n")}\r\n`;
+  return `\uFEFF${[header, ...rows].map(line).join("\r\n")}\r\n`;
 }
 
 export async function toXlsx(tables: Table[]): Promise<Buffer> {
@@ -67,7 +67,7 @@ export function toPdf(options: PdfOptions): Promise<Buffer> {
     doc.registerFont("text", "Helvetica");
     doc.registerFont("strong", "Helvetica-Bold");
     const width = doc.page.width - 96;
-    const clean = (value: string) => value.replace(/[  ]/g, " ");
+    const clean = (value: string) => value.replace(/[\u00A0\u202F]/g, " ");
 
     // Bandeau de marque : les trois segments de la répartition.
     const top = 48;

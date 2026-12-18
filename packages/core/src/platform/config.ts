@@ -23,7 +23,6 @@ const schema = z
     ALLOWED_ORIGINS: optional,
     // Nombre de répartiteurs de confiance devant l'API, pour lire la vraie adresse IP.
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
-    SESSION_SECRET: z.string().min(32),
     HASH_SECRET: z.string().min(32),
     // « id:clé base64 », la première sert à chiffrer, les suivantes à relire l'ancien.
     ENCRYPTION_KEYS: z.string().min(40),
