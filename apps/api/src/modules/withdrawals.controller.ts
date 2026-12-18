@@ -63,8 +63,11 @@ export class WithdrawalsController {
 
   @Post()
   @ApiOperation({ summary: "Demande de retrait ; « clientKey » rend le double clic sans effet (CDC 10.4)" })
-  request(@Me() user: User, @Input(withdrawalRequestSchema) body: z.output<typeof withdrawalRequestSchema>, @From() origin: Origin) {
-    return withdrawals.requestWithdrawal(this.ctx, user, body, origin);
+  async request(@Me() user: User, @Input(withdrawalRequestSchema) body: z.output<typeof withdrawalRequestSchema>, @From() origin: Origin) {
+    // La ligne brute porte la destination chiffrée et les motifs internes de
+    // vérification : le membre reçoit la même vue que sur la page du retrait.
+    const created = await withdrawals.requestWithdrawal(this.ctx, user, body, origin);
+    return wallet.readWithdrawal(this.ctx, user.id, created.id);
   }
 
   @Get(":id")

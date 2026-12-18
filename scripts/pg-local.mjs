@@ -31,7 +31,7 @@ function findBin() {
 export function pgBin(name) {
   const bin = findBin();
   if (!bin) {
-    console.error("PostgreSQL introuvable. Indiquez PG_BIN, ou utilisez infrastructure/docker/compose.yml.");
+    console.error("PostgreSQL introuvable. Indiquez PG_BIN, ou utilisez infrastructure/docker/compose.dev.yml.");
     process.exit(1);
   }
   return join(bin, `${name}${suffix}`);

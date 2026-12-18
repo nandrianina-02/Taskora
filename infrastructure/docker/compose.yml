@@ -1,0 +1,123 @@
+# Pile complète sur un serveur (préproduction ou petite production).
+# Depuis la racine du dépôt :
+#   cp .env.production.example infrastructure/docker/.env   # puis le remplir
+#   docker compose -f infrastructure/docker/compose.yml --profile proxy up -d --build
+# Le profil « proxy » ajoute Caddy, qui obtient les certificats TLS.
+# Avec des images déjà construites par la CI (TASKORA_IMAGE, TASKORA_TAG) :
+#   infrastructure/deployment/deploy.sh <étiquette>
+# Voir infrastructure/deployment/README.md.
+
+name: taskora
+
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: infrastructure/docker/Dockerfile
+    args:
+      NEXT_PUBLIC_WEB_URL: ${WEB_URL}
+      APP_ENV: ${APP_ENV:-production}
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql://taskora:${POSTGRES_PASSWORD}@postgres:5432/taskora
+    DIRECT_DATABASE_URL: postgresql://taskora:${POSTGRES_PASSWORD}@postgres:5432/taskora
+    REDIS_URL: redis://redis:6379
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: taskora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+      POSTGRES_DB: taskora
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskora -d taskora"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # Les files de tâches ne doivent pas perdre un paiement en cours : persistance AOF.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    image: ${TASKORA_IMAGE:-taskora}-migrate:${TASKORA_TAG:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: migrate
+      args:
+        NEXT_PUBLIC_WEB_URL: ${WEB_URL}
+    restart: "no"
+
+  api:
+    <<: *app
+    image: ${TASKORA_IMAGE:-taskora}-api:${TASKORA_TAG:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: api
+      args:
+        NEXT_PUBLIC_WEB_URL: ${WEB_URL}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    expose: ["4000"]
+
+  workers:
+    <<: *app
+    image: ${TASKORA_IMAGE:-taskora}-workers:${TASKORA_TAG:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: workers
+      args:
+        NEXT_PUBLIC_WEB_URL: ${WEB_URL}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    <<: *app
+    image: ${TASKORA_IMAGE:-taskora}-web:${TASKORA_TAG:-local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+      target: web
+      args:
+        NEXT_PUBLIC_WEB_URL: ${WEB_URL}
+    environment:
+      # Le site appelle l'API par le réseau interne ; le navigateur, lui, passe par le site.
+      API_INTERNAL_URL: http://api:4000
+    depends_on:
+      api: { condition: service_started }
+    expose: ["3000"]
+
+  caddy:
+    image: caddy:2
+    profiles: [proxy]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN manquant}
+    volumes:
+      - ../deployment/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [web]
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  redis:
+  caddy-data:
+  caddy-config:

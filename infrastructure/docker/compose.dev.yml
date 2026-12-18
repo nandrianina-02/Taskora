@@ -1,0 +1,20 @@
+# Services d'appui pour développer avec Docker plutôt qu'avec « npm run db:local » :
+#   docker compose -f infrastructure/docker/compose.dev.yml up -d
+# puis, dans .env :
+#   DATABASE_URL=postgresql://taskora:taskora@localhost:5544/taskora
+#   REDIS_URL=redis://localhost:6379
+name: taskora-dev
+
+services:
+  postgres:
+    image: postgres:17
+    environment: { POSTGRES_USER: taskora, POSTGRES_PASSWORD: taskora, POSTGRES_DB: taskora }
+    ports: ["5544:5432"]
+    volumes: [postgres-dev:/var/lib/postgresql/data]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports: ["6379:6379"]
+
+volumes:
+  postgres-dev:

@@ -1,0 +1,16 @@
+# Contexte de construction des images : le code, jamais les secrets ni les artefacts locaux.
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+packages/database/src/generated
+.env
+.env.*
+!.env.example
+.local
+backups
+coverage
+.git
+.github
+*.log

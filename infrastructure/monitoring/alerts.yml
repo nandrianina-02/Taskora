@@ -1,0 +1,123 @@
+# Alertes Taskora (CDC 27, 28). « critique » réveille quelqu'un : chacune
+# touche à l'argent des membres ou à la disponibilité. « attention » peut
+# attendre les heures ouvrées.
+groups:
+  - name: taskora-argent
+    rules:
+      - alert: RegistreDesequilibre
+        expr: taskora_ledger_issues > 0
+        labels: { severity: critique }
+        annotations:
+          summary: "Le contrôle du registre a trouvé {{ $value }} anomalie(s)"
+          description: "Les retraits sont suspendus automatiquement. Ne pas les rouvrir avant d'avoir expliqué chaque écart (administration, /admin/finance)."
+
+      - alert: ControleRegistreAbsent
+        expr: time() - taskora_ledger_last_check_seconds > 26 * 3600
+        labels: { severity: attention }
+        annotations:
+          summary: "Aucun contrôle du registre depuis plus de 26 heures"
+          description: "La tâche ledger.check (02:30 UTC) ne s'est pas exécutée : vérifier les workers."
+
+      - alert: PaiementIssueInconnue
+        expr: taskora_payments_unknown > 0
+        for: 30m
+        labels: { severity: critique }
+        annotations:
+          summary: "{{ $value }} paiement(s) à l'issue inconnue"
+          description: "Ne jamais relancer avant réconciliation avec le prestataire : un double paiement est irréversible (CDC 10, 32)."
+
+      - alert: RetraitsSuspendus
+        expr: taskora_withdrawals_paused == 1
+        labels: { severity: critique }
+        annotations:
+          summary: "Les retraits sont suspendus"
+          description: "Suspension manuelle ou automatique après une anomalie du registre. Prévenir le support."
+
+      - alert: RetraitsEnTraitementBloques
+        expr: taskora_withdrawals_open{status="PROCESSING"} > 0
+        for: 6h
+        labels: { severity: attention }
+        annotations:
+          summary: "Des retraits restent en traitement depuis plus de 6 heures"
+          description: "Vérifier la réconciliation des paiements (payouts.reconcile) et l'état du prestataire."
+
+  - name: taskora-partenaires
+    rules:
+      - alert: NotificationsPartenairesEnEchec
+        expr: taskora_webhooks_pending{status="FAILED"} > 0
+        for: 30m
+        labels: { severity: attention }
+        annotations:
+          summary: "{{ $value }} notification(s) partenaire en échec"
+          description: "Des gains attendent peut-être. Administration, /admin/webhooks : rejouer après correction."
+
+      - alert: NotificationsPartenairesEnAttente
+        expr: taskora_webhooks_pending{status="RECEIVED"} > 200
+        for: 15m
+        labels: { severity: critique }
+        annotations:
+          summary: "File de notifications partenaires qui grossit"
+          description: "Les workers ne consomment plus la file « conversions » : vérifier qu'ils tournent et que Redis répond."
+
+      - alert: PartenaireInjoignable
+        expr: taskora_partners_failing > 0
+        for: 1h
+        labels: { severity: attention }
+        annotations:
+          summary: "{{ $value }} partenaire(s) actif(s) injoignable(s)"
+
+  - name: taskora-exploitation
+    rules:
+      - alert: ApiInjoignable
+        expr: up{job="taskora-api"} == 0
+        for: 2m
+        labels: { severity: critique }
+        annotations:
+          summary: "L'API ne répond plus aux relevés de métriques"
+
+      - alert: SiteIndisponible
+        expr: probe_success{job="taskora-health"} == 0
+        for: 3m
+        labels: { severity: critique }
+        annotations:
+          summary: "{{ $labels.instance }} ne répond pas"
+
+      - alert: ErreursServeur
+        expr: |
+          sum(rate(taskora_http_requests_total{status="5xx"}[5m]))
+            / sum(rate(taskora_http_requests_total[5m])) > 0.02
+        for: 10m
+        labels: { severity: critique }
+        annotations:
+          summary: "Plus de 2 % des requêtes finissent en erreur serveur"
+          description: "Voir Sentry et le journal de l'API (identifiant de requête dans chaque erreur)."
+
+      - alert: TachesProgrammeesEnEchec
+        expr: taskora_jobs_failing > 0
+        for: 30m
+        labels: { severity: attention }
+        annotations:
+          summary: "{{ $value }} tâche(s) programmée(s) en échec"
+          description: "Administration, /admin/system/jobs : relancer après correction ; chaque tâche peut être rejouée sans effet double."
+
+      - alert: EmailsEnEchec
+        expr: taskora_emails_failed_last_hour > 10
+        labels: { severity: attention }
+        annotations:
+          summary: "{{ $value }} e-mails en échec sur la dernière heure"
+          description: "Sans e-mail, aucune inscription ne peut être vérifiée. Vérifier SMTP_URL et la réputation du domaine."
+
+      - alert: LimiteDeDebitFrequente
+        expr: rate(taskora_http_rate_limited_total[10m]) > 5
+        for: 10m
+        labels: { severity: attention }
+        annotations:
+          summary: "Beaucoup de requêtes refusées par la limite de débit"
+          description: "Attaque ou TRUST_PROXY mal réglé (toutes les requêtes semblent venir du proxy)."
+
+      - alert: MemoireApi
+        expr: taskora_process_resident_memory_bytes > 1.5e9
+        for: 15m
+        labels: { severity: attention }
+        annotations:
+          summary: "L'API dépasse 1,5 Go de mémoire résidente"

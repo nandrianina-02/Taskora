@@ -15,6 +15,8 @@ export default defineConfig({
   datasource: {
     // DIRECT_DATABASE_URL contourne un éventuel répartiteur de connexions, que
     // les migrations ne supportent pas.
-    url: process.env.DIRECT_DATABASE_URL ?? process.env.DATABASE_URL ?? "postgresql://localhost:5432/taskora",
+    // « || » et non « ?? » : une ligne laissée vide dans un fichier d'environnement
+    // vaut "", qui doit retomber sur la valeur suivante.
+    url: process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL || "postgresql://localhost:5432/taskora",
   },
 });
