@@ -57,12 +57,24 @@ export async function createTask(ctx: Context, input: TaskInput, actor: Actor): 
   return created;
 }
 
+/** PostgreSQL réordonne les clés d'un champ jsonb : on compare donc une forme canonique. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonical((value as Record<string, unknown>)[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
+}
+
 export async function updateTask(ctx: Context, taskId: string, input: TaskInput, actor: Actor): Promise<void> {
   const task = await ctx.db.manualTask.findUnique({ where: { id: taskId }, include: { offer: true, _count: { select: { submissions: true } } } });
   if (!task) throw notFound("Micro-tâche");
   const reward = parseUsd(input.reward);
   // Changer les règles après coup léserait ceux qui ont déjà répondu.
-  if (task._count.submissions > 0 && (reward < task.offer.rewardMicros || JSON.stringify(task.fields) !== JSON.stringify(toJson(input.fields)))) {
+  if (task._count.submissions > 0 && (reward < task.offer.rewardMicros || canonical(task.fields) !== canonical(toJson(input.fields)))) {
     throw conflict("TASK_LOCKED", "Des réponses ont déjà été reçues : le formulaire est figé et la récompense ne peut plus baisser");
   }
   if (input.maxPlaces < task.placesTaken) throw conflict("TASK_PLACES", `${task.placesTaken} places sont déjà prises`);
