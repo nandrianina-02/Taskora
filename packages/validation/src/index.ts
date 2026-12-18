@@ -130,6 +130,14 @@ export const notificationPreferencesSchema = z.object({
     .max(NOTIFICATION_GROUPS.length),
 });
 
+export const notificationsQuery = z.object({
+  page: z.coerce.number().int().min(1).max(5000).default(1),
+  perPage: z.coerce.number().int().min(1).max(100).default(20),
+  unread: z.stringbool().optional(),
+});
+
+export const pushRemoveSchema = z.object({ endpoint: z.url().max(1000) });
+
 export const pushSubscriptionSchema = z.object({
   endpoint: z.url().max(1000).refine((value) => value.startsWith("https://"), "url"),
   keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
@@ -169,6 +177,15 @@ export const offersQuery = pageQuery.extend({
   maxMinutes: z.coerce.number().int().min(1).max(10_000).optional(),
   device: z.enum(["android", "ios", "desktop"]).optional(),
   sort: z.enum(OFFER_SORTS).default("recommended"),
+});
+
+export const historyQuery = pageQuery.extend({
+  status: z.enum(["STARTED", "SUBMITTED", "PENDING", "COMPLETED", "REJECTED", "CANCELLED", "DISPUTED", "EXPIRED"]).optional(),
+});
+
+export const personalOfferSchema = z.object({
+  partner: z.string().trim().regex(/^[a-z0-9-]{2,40}$/, "identifier"),
+  externalId: z.string().trim().min(1).max(200),
 });
 
 export const submissionSchema = z.object({
@@ -221,6 +238,8 @@ export const updateWithdrawalMethodSchema = z.object({
   label: z.string().trim().max(60).optional(),
   isPrimary: z.boolean().optional(),
 });
+
+export const withdrawalQuoteSchema = z.object({ methodId: uuid, amount: usdAmount });
 
 export const withdrawalRequestSchema = z.object({
   methodId: uuid,
@@ -530,5 +549,34 @@ export const adminTicketSchema = z.object({
   escalate: z.boolean().optional(),
 });
 export const adminReplySchema = ticketMessageSchema.extend({ internal: z.boolean().default(false) });
+
+// --- Filtres des listes de l'administration ---------------------------------
+
+const search = z.string().trim().max(120).optional();
+const flag = z.stringbool().optional();
+
+export const adminOffersQuery = pageQuery.extend({ q: search, status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "EXPIRED", "UNAVAILABLE"]).optional(), partnerId: uuid.optional(), category: z.enum(CATEGORY_CODES).optional() });
+export const adminSubmissionsQuery = pageQuery.extend({ status: z.enum(["SUBMITTED", "APPROVED", "REJECTED", "CONTESTED"]).optional(), taskId: uuid.optional() });
+export const adminConversionsQuery = pageQuery.extend({ q: search, status: z.enum(["PENDING", "APPROVED", "REJECTED", "REVERSED"]).optional(), partnerId: uuid.optional(), review: flag });
+export const adminWithdrawalsQuery = pageQuery.extend({
+  q: search,
+  status: z.enum(["REQUESTED", "IN_REVIEW", "APPROVED", "PROCESSING", "PAID", "FAILED", "REJECTED", "CANCELLED"]).optional(),
+  channel: z.string().trim().max(40).optional(),
+  payment: z.enum(["CREATED", "SENT", "UNKNOWN", "SUCCEEDED", "FAILED"]).optional(),
+});
+export const adminAdjustmentsQuery = pageQuery.extend({ status: z.enum(["PENDING_APPROVAL", "APPROVED", "REJECTED"]).optional() });
+export const adminLedgerQuery = pageQuery.extend({ q: search, type: z.string().trim().max(40).optional() });
+export const adminFraudQuery = pageQuery.extend({ status: z.enum(["OPEN", "REVIEWING", "CONFIRMED", "DISMISSED"]).optional(), level: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).optional() });
+export const adminTicketsQuery = pageQuery.extend({ q: search, status: z.enum(["OPEN", "WAITING_USER", "WAITING_AGENT", "RESOLVED", "CLOSED"]).optional(), category: z.enum(TICKET_CATEGORIES).optional(), agentId: uuid.optional() });
+export const adminDisputesQuery = pageQuery.extend({ status: z.enum(["OPEN", "UNDER_REVIEW", "ACCEPTED", "REJECTED"]).optional() });
+export const adminAuditQuery = pageQuery.extend({ entity: z.string().trim().max(60).optional(), entityId: z.string().trim().max(60).optional(), actorId: uuid.optional(), action: z.string().trim().max(60).optional() });
+export const adminAccessQuery = pageQuery.extend({ actorId: uuid.optional() });
+export const adminWebhooksQuery = pageQuery.extend({ status: z.enum(["RECEIVED", "PROCESSING", "PROCESSED", "IGNORED", "REJECTED", "FAILED"]).optional(), source: z.enum(["PARTNER", "PAYMENT", "KYC"]).optional() });
+export const reportQuery = z.object({
+  kind: z.enum(["finance", "partners", "missions", "users", "withdrawals", "ledger"]),
+  period: z.string().trim().regex(/^(\d{4}-\d{2}|\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2})$/, "period"),
+  format: z.enum(["csv", "xlsx", "pdf"]).default("csv"),
+});
+export const jobRunSchema = z.object({ force: z.boolean().default(false) });
 
 export { z };

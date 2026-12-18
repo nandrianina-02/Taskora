@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import type { AnyDatabase, User, VerificationType } from "@taskora/database";
 import { levelFor, MANDATORY_GROUPS, NOTIFICATION_GROUPS, VERIFICATION_LEVELS, type FilePurpose } from "@taskora/shared";
 import { consumeToken, issueToken, reauthenticate, revokeSessions } from "../auth/auth.js";
@@ -183,6 +183,46 @@ export async function startIdentityCheck(ctx: Context, user: User): Promise<{ ur
   return { url: ctx.config.KYC_START_URL.replace("{reference}", encodeURIComponent(providerRef)).replace("{locale}", user.locale) };
 }
 
+/**
+ * Réponse du prestataire de vérification d'identité (CDC 4.4). Taskora ne reçoit
+ * qu'une décision, jamais les pièces : l'équipe ne voit donc aucun document.
+ * Format attendu : JSON `{ reference, status: approved|rejected|pending, reason?, expiresAt? }`,
+ * signé par HMAC-SHA256 du corps brut dans l'en-tête `x-signature`.
+ */
+export async function receiveIdentityWebhook(ctx: Context, input: { rawBody: string; signature: string | undefined; ip?: string }): Promise<"accepted" | "duplicate" | "invalid"> {
+  const secret = ctx.config.KYC_WEBHOOK_SECRET;
+  if (!secret) throw notFound("Prestataire");
+  const expected = createHmac("sha256", secret).update(input.rawBody).digest();
+  const given = Buffer.from((input.signature ?? "").replace(/^sha256=/, ""), "hex");
+  const valid = given.length === expected.length && timingSafeEqual(given, expected);
+  const dedupeKey = `kyc:${sha256Hex(input.rawBody)}`;
+  try {
+    await ctx.db.webhookEvent.create({ data: { source: "KYC", method: "POST", url: "/kyc", headers: {}, body: valid ? null : input.rawBody.slice(0, 2_000), ip: input.ip, signatureValid: valid, dedupeKey, status: valid ? "PROCESSING" : "REJECTED" } });
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    await ctx.db.webhookEvent.update({ where: { dedupeKey }, data: { duplicates: { increment: 1 } } });
+    return valid ? "duplicate" : "invalid";
+  }
+  if (!valid) return "invalid";
+  let body: { reference?: unknown; status?: unknown; reason?: unknown; expiresAt?: unknown };
+  try {
+    body = JSON.parse(input.rawBody) as typeof body;
+  } catch {
+    await ctx.db.webhookEvent.update({ where: { dedupeKey }, data: { status: "FAILED", lastError: "JSON illisible" } });
+    return "invalid";
+  }
+  const status = ({ approved: "APPROVED", rejected: "REJECTED", pending: "PENDING" } as const)[String(body.status).toLowerCase() as "approved"];
+  const verification = typeof body.reference === "string" ? await ctx.db.userVerification.findFirst({ where: { type: "IDENTITY", providerRef: body.reference } }) : null;
+  if (!status || !verification) {
+    await ctx.db.webhookEvent.update({ where: { dedupeKey }, data: { status: "IGNORED", lastError: verification ? "Statut inconnu" : "Référence inconnue", processedAt: ctx.now() } });
+    return "accepted";
+  }
+  const expiresAt = typeof body.expiresAt === "string" && !Number.isNaN(Date.parse(body.expiresAt)) ? new Date(body.expiresAt) : undefined;
+  await decideVerification(ctx, verification.userId, { type: "IDENTITY", status, reason: typeof body.reason === "string" ? body.reason.slice(0, 500) : "Décision du prestataire", providerRef: verification.providerRef ?? undefined, expiresAt }, null);
+  await ctx.db.webhookEvent.update({ where: { dedupeKey }, data: { status: "PROCESSED", processedAt: ctx.now() } });
+  return "accepted";
+}
+
 export async function decideVerification(
   ctx: Context,
   userId: string,
@@ -253,6 +293,10 @@ export async function readFile(ctx: Context, fileId: string, viewer: { id: strin
 }
 
 // --- Vie privée -------------------------------------------------------------
+
+export async function listDataRequests(ctx: Context, userId: string) {
+  return ctx.db.dataRequest.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, type: true, status: true, scheduledAt: true, completedAt: true, fileId: true, createdAt: true } });
+}
 
 export async function requestExport(ctx: Context, userId: string): Promise<void> {
   await enforceLimit(ctx.store, "export", userId, 2, 86_400);
