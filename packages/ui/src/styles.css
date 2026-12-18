@@ -1,0 +1,182 @@
+/*
+ * Jetons de Taskora (CDC 23) : bleu nuit pour le texte et les bandeaux, bleu
+ * électrique comme unique accent d'action, violet discret réservé à la marque
+ * et aux graphiques, vert pour les gains et rien d'autre. Les composants ne
+ * lisent que ces variables : un thème clair ou sombre les redéfinit sans
+ * toucher au balisage.
+ */
+:root {
+  --canvas: #ffffff;
+  --surface: #f6f7fa;
+  --sunken: #eef0f5;
+  --ink: #0b1533;
+  --ink-2: #3a4458;
+  --muted: #5b6475;
+  --line: #e3e6ee;
+  --line-strong: #c9cfdb;
+  --accent: #2457f5;
+  --accent-hover: #1b45d4;
+  --accent-ink: #ffffff;
+  --accent-soft: #eef2ff;
+  --violet: #7c6bf2;
+  --gain: #0b7d43;
+  --gain-soft: #e8f5ee;
+  --warn: #9a5800;
+  --warn-soft: #fdf3e3;
+  --danger: #c22f26;
+  --danger-soft: #fdeceb;
+  --night: #0b1533;
+  --night-2: #131f45;
+  --night-ink: #e8ecf7;
+  --night-muted: #a3acc4;
+  color-scheme: light;
+}
+
+.dark {
+  --canvas: #0a1027;
+  --surface: #0f1733;
+  --sunken: #0c1430;
+  --ink: #e8ecf7;
+  --ink-2: #c3cada;
+  --muted: #8f99b2;
+  --line: #1e2946;
+  --line-strong: #2f3c61;
+  --accent: #5c84ff;
+  --accent-hover: #7a9aff;
+  --accent-ink: #07102a;
+  --accent-soft: #16214a;
+  --violet: #a093ff;
+  --gain: #3cc47e;
+  --gain-soft: #0f2c22;
+  --warn: #e3a64a;
+  --warn-soft: #2e2412;
+  --danger: #f2675e;
+  --danger-soft: #331617;
+  --night: #060b1d;
+  --night-2: #0d1532;
+  --night-ink: #e8ecf7;
+  --night-muted: #97a1bb;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-violet: var(--violet);
+  --color-gain: var(--gain);
+  --color-gain-soft: var(--gain-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-ink: var(--night-ink);
+  --color-night-muted: var(--night-muted);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01";
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+}
+
+/*
+ * Animations : elles accompagnent un changement d'état et ne décorent pas.
+ * Courtes (150 à 400 ms), quelques pixels et de l'opacité, jouées une fois.
+ */
+@keyframes taskora-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes taskora-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes taskora-pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes taskora-ledger {
+  0% { transform: scaleX(0); }
+  45%, 70% { transform: scaleX(1); }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@utility animate-rise {
+  animation: taskora-rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-fade {
+  animation: taskora-fade 220ms ease-out both;
+}
+@utility animate-pop {
+  animation: taskora-pop 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility stagger-1 { animation-delay: 40ms; }
+@utility stagger-2 { animation-delay: 80ms; }
+@utility stagger-3 { animation-delay: 120ms; }
+@utility stagger-4 { animation-delay: 160ms; }
+@utility stagger-5 { animation-delay: 200ms; }
+@utility stagger-6 { animation-delay: 240ms; }
+@utility tabular { font-variant-numeric: tabular-nums; }
+
+/* Chargeur de marque : les trois filets du logo se remplissent l'un après l'autre. */
+.taskora-loader span {
+  transform-origin: left center;
+  animation: taskora-ledger 1400ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.taskora-loader span:nth-child(2) { animation-delay: 120ms; }
+.taskora-loader span:nth-child(3) { animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .taskora-loader span {
+    animation: none !important;
+    opacity: 0.6;
+  }
+}

@@ -103,7 +103,7 @@ export async function setUserStatus(ctx: Context, id: string, input: { status: "
     await audit(tx, { actorId: actor.id, action: "user.status", entity: "user", entityId: id, before: { status: target.status }, after: { status, until: input.until }, reason: input.reason, origin: actor });
   });
   if (input.status === "BANNED") await revokeSessions(ctx, id, { reason: "BANNED" });
-  await notify(ctx, { userId: id, type: "ACCOUNT_STATUS", params: { status: input.status, reason: input.reason }, link: "/disputes" });
+  await notify(ctx, { userId: id, type: "ACCOUNT_STATUS", params: { status: input.status, reason: input.reason }, link: "/app/disputes" });
 }
 
 export async function addNote(ctx: Context, userId: string, body: string, actor: Actor): Promise<void> {

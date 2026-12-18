@@ -1,0 +1,54 @@
+import { cva, type VariantProps } from "class-variance-authority";
+import { Slot } from "radix-ui";
+import type { ComponentProps } from "react";
+import { cn } from "./cn";
+import { Spinner } from "./loader";
+
+export const buttonStyles = cva(
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  {
+    variants: {
+      variant: {
+        primary: "bg-accent text-accent-ink hover:bg-accent-hover",
+        secondary: "border border-line-strong bg-canvas text-ink hover:bg-surface",
+        ghost: "text-ink-2 hover:bg-surface hover:text-ink",
+        danger: "bg-danger text-white hover:opacity-90",
+        "danger-outline": "border border-line-strong text-danger hover:bg-danger-soft",
+        link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
+        night: "bg-night-ink text-night hover:bg-white",
+      },
+      size: {
+        sm: "h-8 px-3 text-[13px]",
+        md: "h-10 px-4 text-sm",
+        lg: "h-12 px-5 text-[15px]",
+        icon: "size-9",
+      },
+    },
+    compoundVariants: [{ variant: "link", className: "h-auto px-0" }],
+    defaultVariants: { variant: "primary", size: "md" },
+  },
+);
+
+export type ButtonProps = ComponentProps<"button"> &
+  VariantProps<typeof buttonStyles> & {
+    asChild?: boolean;
+    /** Montre une roue et bloque le bouton le temps d'une requête. */
+    pending?: boolean;
+  };
+
+export function Button({ className, variant, size, asChild, pending, disabled, children, ...props }: ButtonProps) {
+  // Avec asChild, le Slot exige un enfant unique : pas de roue dans ce cas.
+  if (asChild) {
+    return (
+      <Slot.Root className={cn(buttonStyles({ variant, size }), className)} {...props}>
+        {children}
+      </Slot.Root>
+    );
+  }
+  return (
+    <button className={cn(buttonStyles({ variant, size }), className)} disabled={disabled ?? pending} aria-busy={pending || undefined} {...props}>
+      {pending ? <Spinner /> : null}
+      {children}
+    </button>
+  );
+}

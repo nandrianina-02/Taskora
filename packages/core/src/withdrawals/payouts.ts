@@ -66,7 +66,7 @@ export async function reviewWithdrawal(ctx: Context, id: string, input: { decisi
       userId: withdrawal.userId,
       type: "WITHDRAWAL_REJECTED",
       params: { reference: withdrawal.reference, amount: withdrawal.amountMicros.toString(), reason: input.reason ?? "" },
-      link: `/withdrawals/${id}`,
+      link: `/app/withdrawals/${id}`,
       dedupeKey: `withdrawal-rejected:${id}`,
     });
     return;
@@ -218,7 +218,7 @@ export async function settlePayment(ctx: Context, paymentId: string, result: Pay
   });
 
   const { withdrawal } = outcome;
-  const common = { userId: withdrawal.userId, link: `/withdrawals/${withdrawal.id}` };
+  const common = { userId: withdrawal.userId, link: `/app/withdrawals/${withdrawal.id}` };
   switch (outcome.kind) {
     case "paid":
       await notify(ctx, {

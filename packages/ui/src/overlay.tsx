@@ -1,0 +1,73 @@
+"use client";
+
+import { X } from "lucide-react";
+import { Dialog as D, DropdownMenu as M, Switch as S } from "radix-ui";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "./cn";
+
+export const Dialog = D.Root;
+export const DialogTrigger = D.Trigger;
+export const DialogClose = D.Close;
+
+export function DialogContent({ className, children, title, description, closeLabel, wide, ...props }: ComponentProps<typeof D.Content> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
+  return (
+    <D.Portal>
+      <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45" />
+      <D.Content
+        className={cn(
+          "animate-pop fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col border border-line bg-canvas shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
+          wide ? "max-w-3xl" : "max-w-lg",
+          className,
+        )}
+        {...props}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+          <div className="flex flex-col gap-1">
+            <D.Title className="font-display text-[17px] font-semibold text-ink">{title}</D.Title>
+            {description ? <D.Description className="text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
+          </div>
+          <D.Close className="-mr-1 rounded-sm p-1 text-muted hover:bg-surface hover:text-ink" aria-label={closeLabel}>
+            <X className="size-4" />
+          </D.Close>
+        </div>
+        <div className="overflow-y-auto px-5 py-5">{children}</div>
+      </D.Content>
+    </D.Portal>
+  );
+}
+
+/** Pied de boîte de dialogue : actions alignées à droite, l'action principale en dernier. */
+export function DialogActions({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("mt-6 flex flex-wrap justify-end gap-2", className)}>{children}</div>;
+}
+
+export const Menu = M.Root;
+export const MenuTrigger = M.Trigger;
+
+export function MenuContent({ className, align = "end", ...props }: ComponentProps<typeof M.Content>) {
+  return (
+    <M.Portal>
+      <M.Content align={align} sideOffset={6} className={cn("animate-pop z-50 min-w-52 border border-line bg-canvas py-1 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]", className)} {...props} />
+    </M.Portal>
+  );
+}
+
+export function MenuItem({ className, ...props }: ComponentProps<typeof M.Item>) {
+  return <M.Item className={cn("flex cursor-default select-none items-center gap-2.5 px-3 py-2 text-sm text-ink-2 outline-none data-[highlighted]:bg-surface data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted", className)} {...props} />;
+}
+
+export function MenuLabel({ className, ...props }: ComponentProps<typeof M.Label>) {
+  return <M.Label className={cn("px-3 py-2 text-xs text-muted", className)} {...props} />;
+}
+
+export function MenuSeparator() {
+  return <M.Separator className="my-1 h-px bg-line" />;
+}
+
+export function Switch({ className, ...props }: ComponentProps<typeof S.Root>) {
+  return (
+    <S.Root className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-line-strong transition-colors data-[state=checked]:bg-accent disabled:opacity-50", className)} {...props}>
+      <S.Thumb className="block size-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px]" />
+    </S.Root>
+  );
+}

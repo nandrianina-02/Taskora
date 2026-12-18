@@ -59,7 +59,7 @@ export async function decideAdjustment(ctx: Context, id: string, input: { approv
       userId: adjustment.userId,
       type: "ADJUSTMENT_APPLIED",
       params: { amount: adjustment.amountMicros.toString(), reason: adjustment.reason },
-      link: "/wallet",
+      link: "/app/wallet",
       dedupeKey: `adjustment:${id}`,
     });
   }

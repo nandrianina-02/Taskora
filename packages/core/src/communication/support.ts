@@ -134,7 +134,7 @@ export async function staffReply(ctx: Context, id: string, input: { message: str
       data: { agentId: ticket.agentId ?? actor.id, ...(input.internal ? {} : { status: "WAITING_USER", lastMessageAt: ctx.now(), closedAt: null }) },
     });
   });
-  if (!input.internal) await notify(ctx, { userId: ticket.userId, type: "SUPPORT_REPLY", params: { reference: ticket.reference, subject: ticket.subject }, link: `/support/${id}` });
+  if (!input.internal) await notify(ctx, { userId: ticket.userId, type: "SUPPORT_REPLY", params: { reference: ticket.reference, subject: ticket.subject }, link: `/app/support/${id}` });
 }
 
 export async function updateTicket(ctx: Context, id: string, input: { status?: TicketStatus; priority?: TicketPriority; agentId?: string | null; escalate?: boolean }, actor: Actor): Promise<void> {

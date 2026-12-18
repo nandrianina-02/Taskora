@@ -166,7 +166,7 @@ export async function releaseReward(ctx: Context, rewardId: string, actorId: str
     userId: released.reward.userId,
     type: "REWARD_AVAILABLE",
     params: { amount: released.amount.toString(), title: released.reward.conversion.offerTitle },
-    link: "/wallet",
+    link: "/app/wallet",
     dedupeKey: `reward-available:${rewardId}`,
   });
   return true;

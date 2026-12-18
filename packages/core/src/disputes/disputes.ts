@@ -131,7 +131,7 @@ export async function decideDispute(ctx: Context, id: string, input: { decision:
     userId: dispute.userId,
     type: "DISPUTE_RESOLVED",
     params: { reference: dispute.reference, status: input.decision, reason: input.resolution },
-    link: "/disputes",
+    link: "/app/disputes",
     dedupeKey: `dispute:${id}`,
   });
   return { adjustmentId: adjustment?.id ?? null };

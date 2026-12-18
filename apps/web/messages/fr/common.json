@@ -1,0 +1,312 @@
+{
+  "meta": {
+    "title": "Taskora — Missions rémunérées en dollars",
+    "description": "Répondez à des sondages, testez des applications et réalisez des micro-tâches. Gains en dollars, retrait par mobile money ou PayPal selon votre pays."
+  },
+  "common": {
+    "loading": "Chargement",
+    "save": "Enregistrer",
+    "saved": "Modifications enregistrées",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "continue": "Continuer",
+    "back": "Retour",
+    "retry": "Réessayer",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "reset": "Effacer les filtres",
+    "all": "Tout",
+    "export": "Exporter",
+    "download": "Télécharger",
+    "copy": "Copier",
+    "copied": "Copié",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "add": "Ajouter",
+    "create": "Créer",
+    "send": "Envoyer",
+    "open": "Ouvrir",
+    "details": "Détails",
+    "yes": "Oui",
+    "no": "Non",
+    "none": "Aucun",
+    "optional": "Facultatif",
+    "required": "Obligatoire",
+    "unknown": "Inconnu",
+    "page": "Page {page} sur {pages}",
+    "results": "{count, plural, =0 {Aucun résultat} one {# résultat} other {# résultats}}",
+    "since": "depuis le {date}",
+    "skip": "Aller au contenu",
+    "menu": "Menu",
+    "language": "Langue",
+    "theme": "Thème",
+    "themes": {
+      "light": "Clair",
+      "dark": "Sombre",
+      "system": "Système"
+    },
+    "locales": {
+      "fr": "Français",
+      "en": "English"
+    },
+    "minutes": "{count, plural, one {# min} other {# min}}",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "hours": "{count, plural, one {# heure} other {# heures}}",
+    "reference": "Référence",
+    "date": "Date",
+    "amount": "Montant",
+    "status": "Statut",
+    "reason": "Motif",
+    "actions": "Actions",
+    "country": "Pays",
+    "email": "Adresse e-mail",
+    "notProvided": "Non renseigné",
+    "openMenu": "Ouvrir le menu",
+    "account": "Compte"
+  },
+  "states": {
+    "errorTitle": "Impossible d'afficher cette page",
+    "errorBody": "Le serveur n'a pas répondu comme prévu. Réessayez dans un instant ; si le problème continue, la page Statut indique les incidents en cours.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "L'adresse est peut-être incomplète, ou la page a été déplacée.",
+    "home": "Retour à l'accueil",
+    "offline": "Vous êtes hors connexion. Les données affichées peuvent dater.",
+    "reference": "Référence de l'incident : {id}"
+  },
+  "status": {
+    "offer": {
+      "DRAFT": "Brouillon",
+      "ACTIVE": "Active",
+      "PAUSED": "En pause",
+      "EXPIRED": "Expirée",
+      "UNAVAILABLE": "Indisponible"
+    },
+    "partner": {
+      "DRAFT": "Brouillon",
+      "TESTING": "En test",
+      "ACTIVE": "Actif",
+      "PAUSED": "En pause",
+      "DISABLED": "Désactivé"
+    },
+    "attempt": {
+      "STARTED": "Commencée",
+      "SUBMITTED": "Envoyée",
+      "PENDING": "En attente du partenaire",
+      "COMPLETED": "Terminée",
+      "REJECTED": "Refusée",
+      "CANCELLED": "Abandonnée",
+      "EXPIRED": "Expirée",
+      "DISPUTED": "Contestée"
+    },
+    "submission": {
+      "SUBMITTED": "À examiner",
+      "APPROVED": "Acceptée",
+      "REJECTED": "Refusée",
+      "CONTESTED": "Contestée"
+    },
+    "conversion": {
+      "PENDING": "En attente",
+      "APPROVED": "Confirmée",
+      "REJECTED": "Refusée",
+      "REVERSED": "Annulée"
+    },
+    "reward": {
+      "PENDING": "En attente",
+      "UNDER_REVIEW": "En vérification",
+      "AVAILABLE": "Disponible",
+      "CANCELLED": "Annulée",
+      "REFUSED": "Refusée",
+      "REVERSED": "Reprise"
+    },
+    "adjustment": {
+      "PENDING_APPROVAL": "À approuver",
+      "APPROVED": "Approuvé",
+      "REJECTED": "Refusé"
+    },
+    "withdrawal": {
+      "REQUESTED": "Demandé",
+      "IN_REVIEW": "En vérification",
+      "APPROVED": "Approuvé",
+      "PROCESSING": "En traitement",
+      "PAID": "Payé",
+      "FAILED": "Échoué",
+      "REJECTED": "Rejeté",
+      "CANCELLED": "Annulé"
+    },
+    "payment": {
+      "CREATED": "Préparé",
+      "SENT": "Envoyé",
+      "UNKNOWN": "Issue à confirmer",
+      "SUCCEEDED": "Réussi",
+      "FAILED": "Échoué"
+    },
+    "fraud": {
+      "OPEN": "Ouverte",
+      "REVIEWING": "En examen",
+      "CONFIRMED": "Confirmée",
+      "DISMISSED": "Écartée"
+    },
+    "dispute": {
+      "OPEN": "Ouverte",
+      "UNDER_REVIEW": "En examen",
+      "ACCEPTED": "Acceptée",
+      "REJECTED": "Rejetée"
+    },
+    "ticket": {
+      "OPEN": "Ouverte",
+      "WAITING_USER": "En attente de votre réponse",
+      "WAITING_AGENT": "En cours de traitement",
+      "RESOLVED": "Résolue",
+      "CLOSED": "Close"
+    },
+    "priority": {
+      "LOW": "Basse",
+      "NORMAL": "Normale",
+      "HIGH": "Haute",
+      "URGENT": "Urgente"
+    },
+    "referral": {
+      "REGISTERED": "Inscrit",
+      "QUALIFIED": "Qualifié",
+      "REJECTED": "Refusé",
+      "EXPIRED": "Expiré"
+    },
+    "webhook": {
+      "RECEIVED": "Reçue",
+      "PROCESSING": "En traitement",
+      "PROCESSED": "Traitée",
+      "IGNORED": "Ignorée",
+      "REJECTED": "Rejetée",
+      "FAILED": "En échec"
+    },
+    "user": {
+      "PENDING": "À confirmer",
+      "ACTIVE": "Actif",
+      "LIMITED": "Limité",
+      "SUSPENDED": "Suspendu",
+      "BANNED": "Fermé",
+      "DELETED": "Supprimé"
+    },
+    "verification": {
+      "PENDING": "En cours",
+      "APPROVED": "Validée",
+      "REJECTED": "Refusée",
+      "EXPIRED": "Expirée"
+    },
+    "verificationType": {
+      "EMAIL": "Adresse e-mail",
+      "PHONE": "Téléphone",
+      "IDENTITY": "Identité",
+      "ACCOUNT": "Compte approuvé"
+    },
+    "risk": {
+      "LOW": "Faible",
+      "MEDIUM": "Moyen",
+      "HIGH": "Élevé",
+      "CRITICAL": "Critique"
+    },
+    "dataRequest": {
+      "EXPORT": "Export de données",
+      "DELETION": "Suppression du compte"
+    },
+    "dataRequestStatus": {
+      "PENDING": "En attente",
+      "PROCESSING": "En cours",
+      "COMPLETED": "Terminée",
+      "READY": "Prête",
+      "CANCELLED": "Annulée",
+      "FAILED": "Échouée",
+      "EXPIRED": "Expirée"
+    }
+  },
+  "categories": {
+    "SURVEY": "Sondages",
+    "APP_GAME": "Applications et jeux",
+    "SPONSORED": "Offres sponsorisées",
+    "VISIT": "Visites",
+    "VIDEO": "Vidéos",
+    "MICROTASK": "Micro-tâches"
+  },
+  "categoryHints": {
+    "SURVEY": "Questionnaires d'études de marché, de 3 à 25 minutes.",
+    "APP_GAME": "Installer une application ou atteindre un palier dans un jeu.",
+    "SPONSORED": "Inscription à un service ou essai d'un produit.",
+    "VISIT": "Consulter une page et y rester le temps demandé.",
+    "VIDEO": "Regarder une vidéo jusqu'au bout.",
+    "MICROTASK": "Petites tâches vérifiées par notre équipe : classer, vérifier, décrire."
+  },
+  "levels": {
+    "1": "Débutant",
+    "2": "Régulier",
+    "3": "Confirmé",
+    "4": "Expert",
+    "5": "Référence",
+    "6": "Pilier"
+  },
+  "errors": {
+    "NETWORK": "Connexion impossible. Vérifiez votre accès à Internet.",
+    "SERVER": "Le serveur a rencontré un problème. Réessayez dans un instant.",
+    "UNKNOWN": "Une erreur inattendue est survenue.",
+    "VALIDATION": "Certaines informations sont incorrectes.",
+    "HTTP_404": "Ressource introuvable.",
+    "HTTP_413": "Fichier trop volumineux.",
+    "HTTP_429": "Trop de tentatives, réessayez plus tard."
+  },
+  "cookies": {
+    "text": "Taskora n'utilise que les cookies nécessaires : session, langue, appareil et sécurité. Aucun cookie publicitaire ni de mesure d'audience tierce.",
+    "more": "En savoir plus",
+    "ok": "J'ai compris"
+  },
+  "ledger": {
+    "REWARD_HOLD": "Récompense en attente",
+    "REWARD_RELEASE": "Récompense disponible",
+    "REWARD_CANCEL": "Récompense annulée",
+    "REWARD_REVERSAL": "Récompense reprise",
+    "BONUS": "Bonus",
+    "REFERRAL_BONUS": "Bonus de parrainage",
+    "WITHDRAWAL_RESERVE": "Retrait réservé",
+    "WITHDRAWAL_PAYMENT": "Retrait payé",
+    "WITHDRAWAL_REFUND": "Retrait restitué",
+    "PARTNER_SETTLEMENT": "Règlement partenaire",
+    "ADJUSTMENT": "Ajustement",
+    "PAYOUT_COST": "Frais de paiement",
+    "TREASURY": "Trésorerie"
+  },
+  "ticketCategories": {
+    "ACCOUNT": "Mon compte",
+    "MISSION_NOT_CREDITED": "Mission non créditée",
+    "REWARD_REJECTED": "Récompense refusée",
+    "WITHDRAWAL": "Retrait",
+    "VERIFICATION": "Vérification",
+    "TECHNICAL": "Problème technique",
+    "OTHER": "Autre"
+  },
+  "validation": {
+    "required": "Ce champ est obligatoire.",
+    "tooShort": "Ce texte est trop court.",
+    "tooLong": "Ce texte est trop long.",
+    "email": "Adresse e-mail invalide.",
+    "country": "Choisissez un pays.",
+    "locale": "Langue inconnue.",
+    "identifier": "Identifiant invalide.",
+    "amount": "Montant invalide : chiffres et deux décimales au plus.",
+    "passwordShort": "Au moins 12 caractères.",
+    "passwordWeak": "Ce mot de passe est trop facile à deviner.",
+    "date": "Date invalide.",
+    "period": "Période invalide.",
+    "expectedAnswers": "Réponses attendues incomplètes.",
+    "duplicate": "Valeur en double.",
+    "shares": "La somme des parts dépasse 100 %.",
+    "code": "Code invalide.",
+    "consent": "Votre accord est nécessaire pour continuer.",
+    "token": "Lien invalide.",
+    "currency": "Devise invalide.",
+    "url": "Adresse web invalide.",
+    "phone": "Numéro invalide : indiquez l’indicatif du pays.",
+    "csv": "Liste invalide.",
+    "invalid": "Valeur invalide."
+  }
+}

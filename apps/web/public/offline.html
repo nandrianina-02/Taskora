@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors connexion · Taskora</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; color: #0b1533; }
+  main { max-width: 34rem; margin: 0 auto; padding: 2rem 1.5rem; }
+  h1 { font-size: 1.6rem; margin: 1.5rem 0 .5rem; }
+  p { color: #3a4458; line-height: 1.6; margin: .4rem 0; }
+  button { margin-top: 1.5rem; font: inherit; font-weight: 600; color: #fff; background: #2457f5; border: 0; border-radius: 6px; padding: .7rem 1.1rem; cursor: pointer; }
+  @media (prefers-color-scheme: dark) { body { background: #0a1027; color: #e8ecf7; } p { color: #c3cada; } button { background: #5c84ff; color: #07102a; } }
+</style>
+</head>
+<body>
+<main>
+  <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#0B1533"/><rect x="12" y="16" width="40" height="7" rx="3.5" fill="#5C84FF"/><rect x="12" y="28.5" width="25" height="7" rx="3.5" fill="#E8ECF7"/><rect x="12" y="41" width="15" height="7" rx="3.5" fill="#A093FF"/></svg>
+  <h1>Vous êtes hors connexion</h1>
+  <p>Taskora a besoin d'Internet pour afficher vos missions et vos soldes à jour.</p>
+  <p lang="en">You are offline. Taskora needs an Internet connection to show your missions and up-to-date balances.</p>
+  <button type="button" onclick="location.reload()">Réessayer — Try again</button>
+</main>
+</body>
+</html>

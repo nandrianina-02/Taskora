@@ -70,7 +70,7 @@ export async function addMethod(ctx: Context, user: User, input: z.output<typeof
     await audit(tx, { actorId: user.id, action: "method.add", entity: "withdrawal_method", entityId: created.id, after: { channel: channel.code, mask: created.destinationMask }, origin });
     return created;
   });
-  await notify(ctx, { userId: user.id, type: "SECURITY_METHOD_ADDED", params: { destination: method.destinationMask, hours: cooldown }, link: "/withdrawals/methods", dedupeKey: `method:${method.id}` });
+  await notify(ctx, { userId: user.id, type: "SECURITY_METHOD_ADDED", params: { destination: method.destinationMask, hours: cooldown }, link: "/app/withdrawals/methods", dedupeKey: `method:${method.id}` });
   if (elsewhere.length) await ctx.queue.add("fraud", "fraud.assess", { userId: user.id, trigger: "shared-destination" });
   return methodView(method, channel);
 }
@@ -283,7 +283,7 @@ export async function requestWithdrawal(ctx: Context, user: User, input: z.outpu
     userId: user.id,
     type: "WITHDRAWAL_REQUESTED",
     params: { amount: withdrawal.amountMicros.toString(), reference: withdrawal.reference, destination: withdrawal.destinationMask },
-    link: `/withdrawals/${withdrawal.id}`,
+    link: `/app/withdrawals/${withdrawal.id}`,
     dedupeKey: `withdrawal-requested:${withdrawal.id}`,
   });
   if (withdrawal.status === "APPROVED") await ctx.queue.add("payouts", "payouts.send", { withdrawalId: withdrawal.id }, { jobId: `payout:${withdrawal.id}:1` });

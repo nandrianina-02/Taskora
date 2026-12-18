@@ -106,7 +106,7 @@ async function pay(ctx: Context, tx: DatabaseTx, referral: { id: string; referre
   if (!operation.created) return;
   await tx.referralReward.create({ data: { referralId: referral.id, kind, amountMicros: allowed, rewardId, ledgerTransactionId: operation.id } });
   await tx.notification.createMany({
-    data: [{ userId: referral.referrerId, type: "REFERRAL_REWARDED", params: { amount: allowed.toString() }, link: "/referral", dedupeKey: `referral:${operation.id}` }],
+    data: [{ userId: referral.referrerId, type: "REFERRAL_REWARDED", params: { amount: allowed.toString() }, link: "/app/referral", dedupeKey: `referral:${operation.id}` }],
     skipDuplicates: true,
   });
 }

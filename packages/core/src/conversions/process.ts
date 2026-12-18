@@ -294,10 +294,10 @@ async function applyConversion(ctx: Context, partner: Partner, event: Normalized
   const { conversion, created, rewardUser, review } = result;
   if (created) {
     if (conversion.status === "REJECTED") {
-      await notify(ctx, { userId: conversion.userId, type: "OFFER_REJECTED", params: { title: conversion.offerTitle }, link: "/history", dedupeKey: `rejected:${conversion.id}` });
+      await notify(ctx, { userId: conversion.userId, type: "OFFER_REJECTED", params: { title: conversion.offerTitle }, link: "/app/history", dedupeKey: `rejected:${conversion.id}` });
     } else if (rewardUser > 0n && (partner.holdDays > 0 || review)) {
       // Sans délai de validation, l'annonce « disponible » suit aussitôt.
-      await notify(ctx, { userId: conversion.userId, type: "REWARD_PENDING", params: { title: conversion.offerTitle, amount: rewardUser.toString() }, link: "/history", dedupeKey: `pending:${conversion.id}` });
+      await notify(ctx, { userId: conversion.userId, type: "REWARD_PENDING", params: { title: conversion.offerTitle, amount: rewardUser.toString() }, link: "/app/history", dedupeKey: `pending:${conversion.id}` });
     }
     await ctx.queue.add("fraud", "fraud.assess", { userId: conversion.userId, trigger: "conversion" }, { jobId: `assess:${conversion.userId}:${Math.floor(Date.now() / 60_000)}` });
   }
@@ -381,7 +381,7 @@ async function applyReversal(ctx: Context, partner: Partner, event: NormalizedEv
       userId: result.conversion.userId,
       type: "REWARD_REVERSED",
       params: { title: result.conversion.offerTitle, amount: result.reversed.amount.toString() },
-      link: "/history",
+      link: "/app/history",
       dedupeKey: `reversed:${result.conversion.id}:${event.eventId}`,
     });
     await ctx.queue.add("fraud", "fraud.assess", { userId: result.conversion.userId, trigger: "reversal" });
@@ -423,7 +423,7 @@ export async function decideConversion(ctx: Context, conversionId: string, decis
     userId: conversion.userId,
     type: decision === "REJECT" ? "OFFER_REJECTED" : "REWARD_REVERSED",
     params: { title: conversion.offerTitle, amount: amount.toString(), reason },
-    link: "/history",
+    link: "/app/history",
     dedupeKey: `admin-${decision}:${conversionId}`,
   });
 }

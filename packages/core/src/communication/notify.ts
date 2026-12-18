@@ -96,7 +96,7 @@ export async function sendPush(ctx: Context, userId: string, type: string, param
   const locale = asLocale(account.locale);
   const message = type in EMAIL_TEMPLATES ? renderEmail(ctx.config.WEB_URL, type as EmailTemplate, locale, params as Record<string, string | number>, link) : null;
   // Le texte d'un push s'affiche sur l'écran verrouillé : titre seul, sans montant détaillé.
-  const payload = JSON.stringify({ title: "Taskora", body: message?.subject ?? (locale === "fr" ? "Du nouveau sur votre compte" : "News on your account"), url: `/${locale}${link ?? "/notifications"}` });
+  const payload = JSON.stringify({ title: "Taskora", body: message?.subject ?? (locale === "fr" ? "Du nouveau sur votre compte" : "News on your account"), url: `/${locale}${link ?? "/app/notifications"}` });
   for (const subscription of account.pushSubscriptions) {
     try {
       await sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, payload, {

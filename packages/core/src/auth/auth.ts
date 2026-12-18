@@ -198,12 +198,12 @@ export async function verifyEmail(ctx: Context, value: string, origin: Origin): 
     await securityEvent(tx, "EMAIL_VERIFIED", owner.id, origin);
     const referral = await tx.referral.findFirst({ where: { refereeId: owner.id, status: "REGISTERED" } });
     if (referral) {
-      await tx.notification.createMany({ data: [{ userId: referral.referrerId, type: "REFERRAL_JOINED", params: {}, link: "/referral", dedupeKey: `referral-joined:${referral.id}` }], skipDuplicates: true });
+      await tx.notification.createMany({ data: [{ userId: referral.referrerId, type: "REFERRAL_JOINED", params: {}, link: "/app/referral", dedupeKey: `referral-joined:${referral.id}` }], skipDuplicates: true });
     }
     return updated;
   });
   const profile = await ctx.db.userProfile.findUnique({ where: { userId: user.id } });
-  await notify(ctx, { userId: user.id, type: "WELCOME", params: { name: profile?.firstName ?? "" }, link: "/missions", dedupeKey: `welcome:${user.id}` });
+  await notify(ctx, { userId: user.id, type: "WELCOME", params: { name: profile?.firstName ?? "" }, link: "/app/missions", dedupeKey: `welcome:${user.id}` });
   // Le lien prouve la possession de l'adresse : inutile de redemander le mot de passe,
   // sauf si une double authentification protège déjà le compte.
   if (user.mfaEnabledAt) throw new DomainError("LOGIN_REQUIRED", "Adresse confirmée, connectez-vous", 200);
@@ -249,7 +249,7 @@ export async function openSession(ctx: Context, user: User, origin: Origin, opti
     return fresh;
   });
   if (isNewDevice) {
-    await notify(ctx, { userId: user.id, type: "SECURITY_NEW_LOGIN", params: { device: label, country: origin.country ?? "" }, link: "/settings/security", dedupeKey: `new-device:${user.id}:${deviceHash}` });
+    await notify(ctx, { userId: user.id, type: "SECURITY_NEW_LOGIN", params: { device: label, country: origin.country ?? "" }, link: "/app/settings/security", dedupeKey: `new-device:${user.id}:${deviceHash}` });
   }
   await ctx.queue.add("fraud", "fraud.assess", { userId: user.id, trigger: "login" }, { jobId: `assess:${user.id}:${Math.floor(now.getTime() / 600_000)}` });
   return { token, expiresAt, userId: user.id };
@@ -416,7 +416,7 @@ export async function resetPassword(ctx: Context, input: { token: string; passwo
   });
   await revokeSessions(ctx, user.id, { reason: "PASSWORD_RESET" });
   await ctx.store.delete(`login-fail:${user.email}`);
-  await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/support" });
+  await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
 }
 
 export async function changePassword(ctx: Context, user: User, sessionId: string, input: { currentPassword?: string; password: string }, origin: Origin): Promise<void> {
@@ -426,7 +426,7 @@ export async function changePassword(ctx: Context, user: User, sessionId: string
   }
   await ctx.db.$transaction((tx) => applyPassword(ctx, tx, user, input.password, origin, "PASSWORD_CHANGED"));
   await revokeSessions(ctx, user.id, { except: sessionId, reason: "PASSWORD_CHANGED" });
-  await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/support" });
+  await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
 }
 
 // --- Double authentification ------------------------------------------------
@@ -556,7 +556,7 @@ export async function googleComplete(ctx: Context, input: { ticket: string; coun
     throw error;
   }
   await ctx.store.delete(`google-signup:${input.ticket}`);
-  await notify(ctx, { userId: user.id, type: "WELCOME", params: { name: identity.firstName }, link: "/missions", dedupeKey: `welcome:${user.id}` });
+  await notify(ctx, { userId: user.id, type: "WELCOME", params: { name: identity.firstName }, link: "/app/missions", dedupeKey: `welcome:${user.id}` });
   return openSession(ctx, user, origin);
 }
 

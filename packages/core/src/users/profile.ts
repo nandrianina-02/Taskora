@@ -243,8 +243,8 @@ export async function decideVerification(
     if (type === "PHONE") await tx.userProfile.update({ where: { userId }, data: { phoneVerifiedAt: input.status === "APPROVED" ? now : null } });
     await audit(tx, { actorId: actor?.id, action: "user.verify", entity: "user", entityId: userId, after: { type, status: input.status }, reason: input.reason, origin: actor ?? undefined });
   });
-  if (input.status === "PENDING") await notify(ctx, { userId, type: "VERIFICATION_REQUIRED", params: {}, link: "/settings/verification" });
-  else await notify(ctx, { userId, type: "VERIFICATION_DECIDED", params: { status: input.status, reason: input.reason }, link: "/settings/verification" });
+  if (input.status === "PENDING") await notify(ctx, { userId, type: "VERIFICATION_REQUIRED", params: {}, link: "/app/settings/verification" });
+  else await notify(ctx, { userId, type: "VERIFICATION_DECIDED", params: { status: input.status, reason: input.reason }, link: "/app/settings/verification" });
 }
 
 // --- Notifications ----------------------------------------------------------
@@ -330,7 +330,7 @@ export async function processDataRequests(ctx: Context): Promise<{ exported: num
     await ctx.storage.put(key, content, "application/json");
     const file = await ctx.db.storedFile.create({ data: { ownerId: request.userId, purpose: "export", key, name: "taskora-mes-donnees.json", mime: "application/json", size: content.length, sha256: sha256Hex(content) } });
     await ctx.db.dataRequest.update({ where: { id: request.id }, data: { status: "COMPLETED", completedAt: now, fileId: file.id } });
-    await notify(ctx, { userId: request.userId, type: "DATA_EXPORT_READY", params: {}, link: "/settings/privacy", dedupeKey: `export:${request.id}` });
+    await notify(ctx, { userId: request.userId, type: "DATA_EXPORT_READY", params: {}, link: "/app/settings/privacy", dedupeKey: `export:${request.id}` });
     result.exported += 1;
   }
   // L'export rassemble toute une vie numérique : il ne reste en ligne que sept jours.

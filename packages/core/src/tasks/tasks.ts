@@ -102,7 +102,7 @@ async function announceTask(ctx: Context, offerId: string): Promise<void> {
       userId: member.id,
       type: "OFFER_NEW",
       params: { title: titles?.[asLocale(member.locale)]?.title ?? offer.title, amount: offer.rewardMicros.toString() },
-      link: `/missions/${offer.id}`,
+      link: `/app/missions/${offer.id}`,
       dedupeKey: `offer-new:${offer.id}:${member.id}`,
     })),
     skipDuplicates: true,
@@ -222,7 +222,7 @@ export async function reviewSubmission(ctx: Context, id: string, input: { decisi
   const title = (offer.translations as Record<string, { title?: string }> | null)?.[asLocale(submission.user.locale)]?.title ?? offer.title;
 
   if (input.decision === "REJECTED") {
-    await notify(ctx, { userId: submission.userId, type: "SUBMISSION_REJECTED", params: { title, reason: input.reason ?? "" }, link: "/history", dedupeKey: `submission-rejected:${id}:${Date.now()}` });
+    await notify(ctx, { userId: submission.userId, type: "SUBMISSION_REJECTED", params: { title, reason: input.reason ?? "" }, link: "/app/history", dedupeKey: `submission-rejected:${id}:${Date.now()}` });
     return;
   }
   const outcome = await applyEvent(

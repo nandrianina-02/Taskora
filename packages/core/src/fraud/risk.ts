@@ -126,7 +126,7 @@ export async function assessUser(ctx: Context, userId: string, trigger: string):
       }
     });
     if (level === "CRITICAL" && account.status === "ACTIVE") {
-      await notify(ctx, { userId, type: "VERIFICATION_REQUIRED", params: {}, link: "/settings/verification", dedupeKey: `limited:${userId}:${now.toISOString().slice(0, 10)}` });
+      await notify(ctx, { userId, type: "VERIFICATION_REQUIRED", params: {}, link: "/app/settings/verification", dedupeKey: `limited:${userId}:${now.toISOString().slice(0, 10)}` });
     }
   }
   return { score, level };

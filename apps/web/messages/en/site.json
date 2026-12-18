@@ -1,0 +1,260 @@
+{
+  "site": {
+    "nav": {
+      "missions": "Missions",
+      "how": "How it works",
+      "payouts": "Payouts",
+      "referral": "Referral",
+      "faq": "FAQ",
+      "help": "Help",
+      "login": "Sign in",
+      "signup": "Create an account",
+      "space": "My space",
+      "main": "Main navigation"
+    },
+    "footer": {
+      "tagline": "Paid missions in US dollars, funded by our partners. Free for members.",
+      "platform": "Platform",
+      "support": "Help",
+      "legal": "Legal information",
+      "about": "About",
+      "status": "Service status",
+      "contact": "Contact",
+      "terms": "Terms of use",
+      "privacy": "Privacy",
+      "cookies": "Cookies",
+      "rewardsPolicy": "Rewards policy",
+      "withdrawalPolicy": "Withdrawal policy",
+      "antifraud": "Anti-fraud rules",
+      "operator": "Taskora is operated by {name}.",
+      "operatorPending": "The operator's identity is published in the terms of use.",
+      "rights": "© {year} Taskora"
+    },
+    "home": {
+      "title": "Paid missions, paid out in US dollars.",
+      "lead": "Surveys, apps to try, micro-tasks: every mission shows its reward and duration before you start. You withdraw your earnings by mobile money, PayPal or cryptocurrency, depending on the methods open in your country.",
+      "cta": "Create a free account",
+      "secondary": "How it works",
+      "free": "Free sign-up, no commitment. You will never be asked to pay anything.",
+      "split": {
+        "title": "Where each dollar goes",
+        "lead": "When a partner pays us $1 for a mission you completed:",
+        "user": "For you",
+        "reserve": "Safety reserve",
+        "reserveHint": "covers late cancellations by partners",
+        "margin": "Running Taskora",
+        "note": "Current split, detailed in the rewards policy."
+      },
+      "steps": {
+        "title": "How it works",
+        "items": {
+          "1": { "title": "Create your account", "body": "Confirmed email address, country of residence and date of birth: you must be of the required age in your country." },
+          "2": { "title": "Pick a mission", "body": "Only missions open in your country are shown, with their reward, duration and conditions." },
+          "3": { "title": "The partner confirms", "body": "The reward is pending, then becomes available once the partner validates it. The delay is shown on each mission." },
+          "4": { "title": "Withdraw your earnings", "body": "Once the minimum is reached, to the payout method of your choice among those open in your country." }
+        }
+      },
+      "missions": {
+        "title": "Types of missions",
+        "lead": "The number of active missions is computed live. The ones you see depend on your country.",
+        "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}",
+        "cta": "Discover the missions"
+      },
+      "rewards": {
+        "title": "A reward tracked at every step",
+        "lead": "Your wallet separates what is confirmed from what is not yet. Nothing is credited before validation.",
+        "pending": { "title": "Pending", "body": "The partner reported the mission. It has a set period to confirm it." },
+        "available": { "title": "Available", "body": "The amount is confirmed and can be withdrawn." },
+        "refused": { "title": "Refused or cancelled", "body": "The reason is shown, and you can contest the decision from your space." }
+      },
+      "payouts": {
+        "title": "Withdrawing your earnings",
+        "lead": "The methods offered depend on your country. A method only opens after a first real transfer has succeeded.",
+        "all": "All payout methods"
+      },
+      "stats": {
+        "title": "Taskora in figures",
+        "note": "Figures taken from the platform's accounting ledger, updated every ten minutes.",
+        "members": "verified members",
+        "missions": "rewarded missions",
+        "withdrawn": "paid out to members",
+        "since": "Since {date}",
+        "pending": "Statistics will be shown once activity is large enough for them to mean something. We do not publish estimated figures."
+      },
+      "testimonials": {
+        "title": "What members say",
+        "note": "Reviews left by members after a paid withdrawal, read before publication. Nothing is rewritten."
+      },
+      "faq": { "title": "Frequently asked questions", "all": "All questions" },
+      "final": { "title": "Ready to start?", "body": "Signing up takes two minutes. You will immediately see the missions open in your country." }
+    },
+    "payoutsShared": {
+      "empty": "Payout methods appear here once a first real transfer has been confirmed by our team. Under consideration: mobile money (MVola, Orange Money, Airtel Money), PayPal in countries where it is open, and cryptocurrency.",
+      "minimum": "Minimum {amount}",
+      "maximum": "Maximum {amount}",
+      "fee": "Fees",
+      "feeNone": "No fees",
+      "feeValue": "{fixed} + {percent}",
+      "eta": "Indicative delay",
+      "etaValue": "{hours, plural, one {# hour} other {# hours}}",
+      "countries": "Countries",
+      "allCountries": "All open countries",
+      "manual": "Handled by the team",
+      "automatic": "Automatic",
+      "method": "Method",
+      "limits": "Limits",
+      "network": "{network} network",
+      "level": "Required verification level: {level}"
+    },
+    "about": {
+      "title": "About Taskora",
+      "description": "Who operates Taskora, how the platform is funded and the commitments we make to members.",
+      "lead": "Taskora connects people who have a little time with companies that need opinions, tests or small tasks. Companies pay; members are rewarded; signing up stays free.",
+      "what": { "title": "What we do", "body": "We select recognised mission networks, show their offers to members in the countries where they are allowed, and track each reward until it is paid. We also run our own micro-tasks, checked by our team." },
+      "money": { "title": "How Taskora is funded", "body": "When a mission is confirmed, the partner pays us a fee. We pass the largest share on to the member, set part of it aside to cover late cancellations, and the rest funds the service. The split is public." },
+      "commitments": {
+        "title": "Our commitments",
+        "items": {
+          "1": "You will never be asked to pay, neither to sign up nor to withdraw your earnings.",
+          "2": "No reward is credited before the partner confirms it, and no public figure is estimated.",
+          "3": "Every decision that affects you is explained and can be contested with a person.",
+          "4": "Your data is neither sold nor used for targeted advertising."
+        }
+      },
+      "operator": { "title": "Who we are", "pending": "The operator's legal information (company name, address, registration) is published in the terms of use.", "name": "Operator", "address": "Address", "registration": "Registration", "contact": "Contact" }
+    },
+    "how": {
+      "title": "How it works",
+      "description": "From sign-up to withdrawal: validation delays, verifications, reasons for refusal and remedies.",
+      "lead": "Taskora shows missions offered by partners or by our team. Here is what happens, step by step, and what you can expect from us.",
+      "validation": { "title": "Validation delays", "body": "A completed mission is not yet a payment: the partner checks that it was done according to its conditions. Meanwhile, the reward is \"pending\" in your wallet. The announced delay is shown on each mission; it ranges from a few minutes for a survey to several weeks for some games." },
+      "levels": {
+        "title": "Verification levels",
+        "body": "Some missions and larger withdrawals require a higher verification level. Each level is obtained from your space.",
+        "items": { "1": "Confirmed email address: access to missions.", "2": "Confirmed phone: access to mobile money withdrawals.", "3": "Identity verified by a specialised provider: withdrawals above a certain amount. Taskora does not see your documents.", "4": "Approved account: manual decision by the team for special cases." }
+      },
+      "refusals": {
+        "title": "Why a mission can be refused",
+        "body": "A partner may refuse a mission left unfinished, done twice or with inconsistent answers. On our side, we look at risk signals: several accounts on one device, a declared country different from the real one, automated activity. Using a VPN is not in itself proof of fraud; it is one signal among others, reviewed by a person."
+      },
+      "remedies": { "title": "Your remedies", "body": "Every refusal comes with a reason. From your space, you can contest a refused or cancelled reward: a team member reviews the request and answers you. No account is closed permanently without human review." }
+    },
+    "missionsPage": {
+      "title": "Missions",
+      "description": "Surveys, apps, sponsored offers and micro-tasks: the types of missions offered on Taskora and their live count.",
+      "lead": "Missions are offered by partner networks or by our team. Once signed up, you see those open in your country, sorted by reward, duration or recency.",
+      "country": "Each mission is reserved for certain countries. Taskora never shows you a mission that is not open to you.",
+      "rules": {
+        "title": "Before you start",
+        "items": { "1": "The reward and estimated duration are shown before you start.", "2": "A mission can only be completed once per account, unless stated otherwise.", "3": "Video missions are never paid through AdMob advertising: they come from dedicated partners." }
+      },
+      "cta": "See the missions in my country"
+    },
+    "payoutsPage": {
+      "title": "Payout methods",
+      "description": "Mobile money, PayPal, cryptocurrency: the open payout methods, their minimums, fees and delays.",
+      "lead": "Your earnings are held in US dollars. When you withdraw, the amount is converted into the currency of the chosen method, at the rate shown before you confirm.",
+      "checks": {
+        "title": "Before a withdrawal",
+        "items": {
+          "age": "The account must be at least {days, plural, one {# day} other {# days}} old.",
+          "password": "After a password change, withdrawals are paused for {hours, plural, one {# hour} other {# hours}}.",
+          "method": "A new payout method can only be used after {hours, plural, one {# hour} other {# hours}}.",
+          "identity": "Above {amount} in total, identity verification is required.",
+          "once": "Only one withdrawal at a time: the next one waits until the previous one is finished."
+        }
+      },
+      "paused": "Withdrawals are temporarily paused. Your balances are not affected."
+    },
+    "faqPage": {
+      "title": "Frequently asked questions",
+      "description": "Answers to common questions about accounts, missions, rewards and withdrawals.",
+      "lead": "Cannot find your answer? The help centre and the contact form are there for that.",
+      "topics": { "account": "Account", "missions": "Missions", "rewards": "Rewards", "withdrawals": "Withdrawals", "security": "Security", "referral": "Referral", "general": "General", "privacy": "Personal data" },
+      "empty": "No questions published yet."
+    },
+    "contactPage": {
+      "title": "Contact",
+      "description": "Write to the Taskora team: account, partnership, press, personal data or security.",
+      "lead": "Already a member? The fastest way is to open a request from your space: it is linked to your account and tracked until it is resolved.",
+      "member": "Open a request from my space",
+      "name": "Your name",
+      "email": "Email address to reply to",
+      "topic": "Subject",
+      "topics": { "GENERAL": "General question", "ACCOUNT": "My account", "PARTNERSHIP": "Partnership", "PRESS": "Press", "PRIVACY": "Personal data", "SECURITY": "Report a security issue" },
+      "message": "Message",
+      "messageHint": "No password or full card number: we never ask for them.",
+      "send": "Send the message",
+      "sent": "Message received. We usually reply within two working days.",
+      "sentTitle": "Thank you, your message has been sent"
+    },
+    "helpPage": {
+      "title": "Help centre",
+      "description": "Guides to get started, understand rewards, withdraw earnings and protect your account.",
+      "lead": "Answers to the most common situations. For a specific case, open a request from your space.",
+      "guides": {
+        "start": { "title": "Getting started", "body": "Confirm your email address, complete your profile and check your country: it determines the missions you will see." },
+        "missing": { "title": "A mission was not credited", "body": "Wait for the delay shown on the mission, then open a \"Mission not credited\" request with a screenshot of the final screen. Partners often require this proof." },
+        "refused": { "title": "A reward was refused", "body": "The reason is shown in your history. If you think it is a mistake, contest the decision from the Disputes page: a person will review it." },
+        "withdraw": { "title": "Withdrawing earnings", "body": "Save a payout method, wait for the security delay to end, then request the withdrawal. You follow each step until payment." },
+        "security": { "title": "Protecting your account", "body": "Turn on two-factor authentication, check the list of signed-in devices and sign out those you do not recognise." },
+        "privacy": { "title": "Your data", "body": "From your settings, download a copy of your data or request the deletion of your account." }
+      },
+      "contact": "Write to the team",
+      "ticket": "Open a request",
+      "faq": "Read the FAQ"
+    },
+    "referralPage": {
+      "title": "Referral",
+      "description": "Invite people you know to Taskora: referral bonus conditions, caps and rules.",
+      "lead": "Invite people you know with your personal link. You receive a bonus when they become genuinely active; their earnings are never reduced.",
+      "percent": "You receive {percent} of each referee's confirmed rewards for {days, plural, one {# day} other {# days}}, paid by Taskora.",
+      "fixed": "You receive {amount} per qualified referee.",
+      "qualify": "A referee qualifies once they have earned at least {amount} and completed {missions, plural, one {# mission} other {# missions}}.",
+      "caps": "At most {max, plural, one {# referee} other {# referees}} rewarded and {cap} of bonus per month.",
+      "rules": {
+        "title": "What is not accepted",
+        "items": { "1": "Referring yourself, with a second account or a second device.", "2": "Posting your link on referral exchange sites or through unsolicited messages.", "3": "Promising part of the bonus in exchange for a sign-up." }
+      },
+      "paused": "The referral programme is paused for now.",
+      "cta": "Get my link"
+    },
+    "statusPage": {
+      "title": "Service status",
+      "description": "Live status of Taskora services and incident history.",
+      "checked": "Checked on {date}",
+      "components": { "web": "Website", "api": "API", "missions": "Missions", "rewards": "Rewards", "withdrawals": "Withdrawals", "notifications": "Notifications" },
+      "states": { "OPERATIONAL": "Operational", "DEGRADED": "Degraded", "OUTAGE": "Outage", "MAINTENANCE": "Maintenance" },
+      "all": "All services are running normally.",
+      "some": "Some services are disrupted.",
+      "incidents": "Recent incidents",
+      "noIncident": "No incident in the last ninety days.",
+      "started": "Started",
+      "resolved": "Resolved on {date}",
+      "ongoing": "Ongoing",
+      "unavailable": "The service status could not be read. If this page does not respond, it is probably a sign of an outage."
+    },
+    "legal": {
+      "version": "Version {version}",
+      "updated": "In force since {date}",
+      "unavailable": "This document could not be loaded. Try again in a moment.",
+      "otherDocuments": "Other documents",
+      "descriptions": {
+        "terms": "Taskora terms of use: access, missions, rewards, withdrawals, responsibilities.",
+        "privacy": "Data collected by Taskora, purposes, retention periods and members' rights.",
+        "cookies": "Cookies and storage used by Taskora, all necessary for the service to work.",
+        "rewards-policy": "Calculation, statuses and delays of rewards, split of partner revenue.",
+        "withdrawal-policy": "Methods, minimums, fees, delays and checks that apply to withdrawals.",
+        "antifraud": "Signals reviewed, possible measures and remedies in case of suspected fraud."
+      },
+      "titles": {
+        "terms": "Terms of use",
+        "privacy": "Privacy",
+        "cookies": "Cookies",
+        "rewards-policy": "Rewards policy",
+        "withdrawal-policy": "Withdrawal policy",
+        "antifraud": "Anti-fraud rules"
+      }
+    }
+  }
+}

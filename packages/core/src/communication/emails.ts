@@ -124,7 +124,7 @@ export type EmailTemplate = keyof typeof EMAIL_TEMPLATES;
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!);
 
-const DEFAULT_LINKS: Partial<Record<EmailTemplate, string>> = { TEAM_ALERT: "/admin", WELCOME: "/missions", ACCOUNT_EXISTS: "/login" };
+const DEFAULT_LINKS: Partial<Record<EmailTemplate, string>> = { TEAM_ALERT: "/admin", WELCOME: "/app/missions", ACCOUNT_EXISTS: "/login" };
 
 export function renderEmail(webUrl: string, template: EmailTemplate, locale: Locale, params: Params, link?: string): { subject: string; html: string; text: string } {
   const copy = (EMAIL_TEMPLATES[template] as Template)(params, locale)[locale];
