@@ -4,8 +4,8 @@ Trois sources, chacune pour une question différente :
 
 | Source | Répond à | Où |
 |---|---|---|
-| Métriques Prometheus | L'argent circule-t-il normalement ? | `GET /api/v1/metrics`, jeton `INTERNAL_TOKEN` |
-| Sondes de disponibilité | Un membre peut-il se connecter ? | `/api/v1/public/health` (processus vivant), `/api/v1/public/health/ready` (base et Redis joignables) |
+| Métriques Prometheus | L'argent circule-t-il normalement ? | `GET /metrics` sur le réseau interne, jeton `INTERNAL_TOKEN` |
+| Sondes de disponibilité | Un membre peut-il se connecter ? | Internes : `/health` (processus vivant), `/health/ready` (base et Redis joignables, 503 sinon). Externes : la page d'accueil et `/api/v1/public/status`. |
 | Sentry | Quelle erreur, pour qui, depuis quand ? | `SENTRY_DSN` (API, workers) |
 
 Les journaux sont en JSON (pino) sur la sortie standard. Chaque erreur rendue au
@@ -23,7 +23,7 @@ double authentification et coordonnées de paiement sont masqués.
    Alertmanager pour l'envoi : `critique` vers un canal qui réveille
    (SMS, appel), `attention` vers le courriel de l'équipe.
 4. Si aucune pile Prometheus n'est disponible, un service de surveillance
-   externe qui appelle `/api/v1/public/health/ready` toutes les minutes couvre
+   externe qui appelle `https://<domaine>/api/v1/public/status` toutes les minutes couvre
    déjà la disponibilité. Les alertes financières, elles, demandent les
    métriques.
 

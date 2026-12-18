@@ -6,7 +6,10 @@ import { Banknote, Check, Eye, FileText, HandCoins, Send, ShieldAlert, TriangleA
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import type { UseFormReturn } from "react-hook-form";
+import type { z } from "zod";
 import { ConfirmAction } from "@/components/app/confirm";
+import { Uploads, type UploadedFile } from "@/components/member/uploads";
 import { DataTable, Empty, ErrorState, Money, RowsSkeleton, Status } from "@/components/app/data";
 import { Block, Details, Metric, Metrics, PageHeader } from "@/components/app/page";
 import { api } from "@/lib/api";
@@ -376,6 +379,29 @@ function ReviewDialog({ file, decision }: { file: WithdrawalFile; decision: "APP
 }
 
 /**
+ * Preuve d'un virement manuel : déposée avant le constat, rattachée au
+ * paiement par son identifiant. Elle reste dans le dossier, lisible par
+ * l'équipe seule (CDC 10.5).
+ */
+function ProofField({ form }: { form: UseFormReturn<z.input<typeof manualPaymentSchema>, unknown, z.output<typeof manualPaymentSchema>> }) {
+  const t = useTranslations("admin.withdrawals");
+  const [files, setFiles] = useState<UploadedFile[]>([]);
+  return (
+    <Uploads
+      purpose="payment"
+      max={1}
+      files={files}
+      label={t("proofUpload")}
+      hint={t("proofUploadHint")}
+      onChange={(next) => {
+        setFiles(next);
+        form.setValue("proofFileId", next[0]?.id, { shouldDirty: true });
+      }}
+    />
+  );
+}
+
+/**
  * Règlement constaté à la main : virement fait hors de la plateforme, ou
  * issue d'un paiement inconnu vérifiée chez le prestataire. Une réussite exige
  * la référence du virement ; elle ne peut servir qu'une fois (CDC 10.5, 10.6).
@@ -415,6 +441,7 @@ function ManualDialog({ file, unknown }: { file: WithdrawalFile; unknown: boolea
             <TextField form={form} name="cost" label={t("costUsd")} hint={t("costHint")} />
           </FormGrid>
           <AreaField form={form} name="note" label={t("note")} optional rows={3} />
+          <ProofField form={form} />
           <p className="text-[13px] text-muted">
             <Badge className="mr-2">{t("trace")}</Badge>
             {t("traceHint")}

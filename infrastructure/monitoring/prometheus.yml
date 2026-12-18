@@ -14,23 +14,26 @@ alerting:
 
 scrape_configs:
   - job_name: taskora-api
-    metrics_path: /api/v1/metrics
+    metrics_path: /metrics
     authorization:
       type: Bearer
       credentials_file: /etc/prometheus/secrets/internal_token
     static_configs:
-      # Adresse interne : le proxy public répond 404 sur /api/v1/metrics.
+      # Adresse interne : le proxy public ne transmet que /api/*, /metrics reste privé.
       - targets: ["api:4000"]
         labels: { env: production }
 
-  # Disponibilité vue de l'extérieur, comme un membre la voit.
+  # Disponibilité vue de l'extérieur, comme un membre la voit : le site, et une
+  # route publique qui traverse proxy, API et base.
   - job_name: taskora-health
     metrics_path: /probe
     params: { module: [http_2xx] }
     static_configs:
       - targets:
           - https://taskora.example/fr
-          - https://taskora.example/api/v1/public/health/ready
+          - https://taskora.example/api/v1/public/status
+          # Interne : base et Redis joignables (503 sinon).
+          - http://api:4000/health/ready
     relabel_configs:
       - source_labels: [__address__]
         target_label: __param_target

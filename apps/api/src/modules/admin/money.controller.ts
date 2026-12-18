@@ -1,7 +1,7 @@
-import { Controller, Get, HttpCode, Inject, Param, Post, Put, Res } from "@nestjs/common";
+import { Controller, Get, HttpCode, Inject, Param, Post, Put, Res, UploadedFile } from "@nestjs/common";
 import { ApiCookieAuth, ApiOperation, ApiProduces, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
-import { adjustments, lists, operations, payouts, rates, reports, treasury, type Actor, type Context } from "@taskora/core";
+import { adjustments, lists, operations, payouts, rates, reports, treasury, users, type Actor, type Context } from "@taskora/core";
 import { parseUsd } from "@taskora/shared";
 import {
   adjustmentSchema,
@@ -22,7 +22,7 @@ import {
   z,
 } from "@taskora/validation";
 import { ActorOf, CONTEXT, Filters, Id, Input, Need } from "../../http/decorators.js";
-import { download } from "../../http/files.js";
+import { download, required, Uploaded, type Upload } from "../../http/files.js";
 
 @ApiTags("Administration : retraits")
 @ApiCookieAuth()
@@ -65,6 +65,14 @@ export class AdminWithdrawalsController {
   @ApiOperation({ summary: "Transmet au prestataire ; jamais deux fois pour le même retrait (CDC 10.5)" })
   async send(@Id() id: string, @ActorOf() actor: Actor) {
     return { status: await payouts.sendPayout(this.ctx, id, actor) };
+  }
+
+  @Post("files")
+  @Need("withdrawals.pay")
+  @Uploaded("payment")
+  @ApiOperation({ summary: "Dépose la preuve d'un virement manuel, à joindre ensuite au constat (proofFileId)" })
+  proof(@UploadedFile() file: Upload | undefined, @ActorOf() actor: Actor) {
+    return users.storeFile(this.ctx, actor.id, "payment", required(file));
   }
 
   @Post(":id/manual")

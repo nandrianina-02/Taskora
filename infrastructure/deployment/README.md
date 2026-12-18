@@ -56,8 +56,8 @@ docker compose -f infrastructure/docker/compose.yml --profile proxy up -d --buil
 1. Sauvegarde : `npm run db:backup -- --label avant-<version>`.
 2. `migrate`. Une migration qui échoue arrête tout : rien d'autre ne démarre.
 3. `api`, puis `workers`, puis `web`.
-4. Contrôles : `GET /api/v1/public/health/ready` répond 200, la page d'accueil
-   s'affiche, `/api/v1/metrics` ne signale ni retrait bloqué ni écart de
+4. Contrôles : `GET /health/ready` répond 200 sur le réseau interne, la page
+   d'accueil s'affiche, `/metrics` ne signale ni retrait bloqué ni écart de
    registre.
 
 Les migrations sont écrites pour être compatibles avec la version précédente du

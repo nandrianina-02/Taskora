@@ -35,5 +35,5 @@ $COMPOSE up -d --no-build api workers web caddy
 
 echo "> Contrôle"
 sleep 10
-$COMPOSE exec -T api node -e "fetch('http://127.0.0.1:4000/api/v1/public/health/ready').then(r=>{console.log(r.status);process.exit(r.ok?0:1)},()=>process.exit(1))"
+$COMPOSE exec -T api node -e "fetch('http://127.0.0.1:4000/health/ready').then(r=>{console.log(r.status);process.exit(r.ok?0:1)},()=>process.exit(1))"
 echo "Version $TAG en service."

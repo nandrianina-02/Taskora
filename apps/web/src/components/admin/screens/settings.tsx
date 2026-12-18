@@ -1,20 +1,19 @@
 "use client";
 
-import { Badge, Button, Field, Input, Notice, Select, Switch, Textarea, cn } from "@taskora/ui";
+import { Badge, Button, Field, Input, Select, Switch, Textarea, cn } from "@taskora/ui";
 import { CATEGORY_CODES } from "@taskora/shared";
-import { countryUpdateSchema, settingsUpdateSchema, z } from "@taskora/validation";
-import { ArrowDown, ArrowUp, Flag, Globe2, Lock, Plus, SlidersHorizontal } from "lucide-react";
+import { countryUpdateSchema, settingsUpdateSchema } from "@taskora/validation";
+import { ArrowDown, ArrowUp, Flag, Globe2, Lock, SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { DataTable, Empty, ErrorState, RowsSkeleton } from "@/components/app/data";
 import { Block, PageHeader } from "@/components/app/page";
 import { api } from "@/lib/api";
-import type { PublicCategories, PublicCountries } from "@/lib/api-types";
 import { percent, settingText } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { FormDialog, useAdminAction } from "../form-dialog";
-import { AreaField, CheckField, FormGrid, Mono, SubNav, TextField, When } from "../kit";
+import { AreaField, CheckField, Mono, SubNav, TextField, When } from "../kit";
 import type { Setting, SettingsView } from "../types";
 
 function SettingsFrame({ title, description, actions, children }: { title: string; description: string; actions?: ReactNode; children: ReactNode }) {
@@ -337,26 +336,24 @@ export function FlagsScreen() {
   );
 }
 
-/* --- Pays (CDC 3.2) -------------------------------------------------------- */
+/* --- Pays (CDC 3.2, 17.2) ------------------------------------------------- */
 
-const countryFormSchema = countryUpdateSchema.extend({ code: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "country") });
+type CountryRow = SettingsView["countries"][number];
+type CategoryRow = SettingsView["categories"][number];
 
 export function CountriesScreen() {
   const t = useTranslations("admin.settings.countries");
   const locale = useLocale();
   const session = useSession();
   const { attempt } = useAdminAction();
-  const { data, error, loading, reload } = useApi<PublicCountries>("/public/countries");
+  const { data, error, loading, reload } = useApi<SettingsView>("/admin/settings");
   const canManage = session.can("settings.manage");
-  const patch = (code: string, body: Record<string, boolean>) => attempt(() => api(`/admin/settings/countries/${code}`, { method: "PATCH", body }), { success: t("saved"), refresh: "/public/countries" });
+  // La liste publique des pays sert aussi l'inscription : elle doit suivre.
+  const patch = (code: string, body: Record<string, boolean>) => attempt(() => api(`/admin/settings/countries/${code}`, { method: "PATCH", body }), { success: t("saved"), refresh: ["/admin/settings", "/public/countries"] });
   return (
-    <SettingsFrame title={t("title")} description={t("description")} actions={canManage ? <CountryDialog /> : null}>
-      {/* L'API ne publie que les pays ouverts : un pays fermé se rouvre en saisissant son code. */}
-      <Notice tone="info" className="mb-6">
-        {t("listHint")}
-      </Notice>
+    <SettingsFrame title={t("title")} description={t("description")}>
       <DataTable
-        rows={data}
+        rows={data?.countries}
         loading={loading}
         error={error}
         onRetry={reload}
@@ -368,9 +365,10 @@ export function CountriesScreen() {
             header: t("country"),
             cell: (row) => (
               <span className="flex flex-col">
-                <span className="text-ink">{locale === "fr" ? row.nameFr : row.nameEn}</span>
+                <span className={row.enabled ? "text-ink" : "text-ink-2"}>{locale === "fr" ? row.nameFr : row.nameEn}</span>
                 <Mono className="text-xs">
                   {row.code} · {row.currency}
+                  {row.notes ? ` · ${row.notes}` : ""}
                 </Mono>
               </span>
             ),
@@ -385,38 +383,28 @@ export function CountriesScreen() {
   );
 }
 
-function CountryDialog({ country }: { country?: PublicCountries[number] }) {
+function CountryDialog({ country }: { country: CountryRow }) {
   const t = useTranslations("admin.settings.countries");
   const locale = useLocale();
   return (
     <FormDialog
       trigger={
-        country ? (
-          <Button size="sm" variant="ghost">
-            {t("edit")}
-          </Button>
-        ) : (
-          <Button>
-            <Plus />
-            {t("other")}
-          </Button>
-        )
+        <Button size="sm" variant="ghost">
+          {t("edit")}
+        </Button>
       }
-      title={country ? (locale === "fr" ? country.nameFr : country.nameEn) : t("other")}
-      description={country ? t("editHint") : t("otherHint")}
-      schema={countryFormSchema}
-      defaults={{ code: country?.code ?? "", enabled: country?.enabled ?? true, signupAllowed: country?.signupAllowed ?? true, minAge: country?.minAge ?? 18, notes: "" }}
-      onSubmit={({ code, ...values }) => api(`/admin/settings/countries/${code}`, { method: "PATCH", body: { ...values, notes: values.notes || undefined } })}
+      title={locale === "fr" ? country.nameFr : country.nameEn}
+      description={t("editHint")}
+      schema={countryUpdateSchema}
+      defaults={{ enabled: country.enabled, signupAllowed: country.signupAllowed, minAge: country.minAge, notes: country.notes ?? "" }}
+      onSubmit={(values) => api(`/admin/settings/countries/${country.code}`, { method: "PATCH", body: { ...values, notes: values.notes || null } })}
       submitLabel={t("save")}
       success={t("saved")}
-      refresh="/public/countries"
+      refresh={["/admin/settings", "/public/countries"]}
     >
       {(form) => (
         <>
-          <FormGrid>
-            {country ? null : <TextField form={form} name="code" label={t("code")} hint={t("codeHint")} />}
-            <TextField form={form} name="minAge" label={t("minAge")} type="number" hint={t("minAgeHint")} />
-          </FormGrid>
+          <TextField form={form} name="minAge" label={t("minAge")} type="number" hint={t("minAgeHint")} />
           <CheckField form={form} name="enabled" label={t("enabledField")} hint={t("enabledHint")} />
           <CheckField form={form} name="signupAllowed" label={t("signupField")} hint={t("signupHint")} />
           <AreaField form={form} name="notes" label={t("notes")} hint={t("notesHint")} optional rows={2} />
@@ -433,24 +421,37 @@ export function CategoriesScreen() {
   const tCategory = useTranslations("categories");
   const session = useSession();
   const { attempt, pending } = useAdminAction();
-  const { data, error, reload } = useApi<PublicCategories>("/public/categories");
+  const { data, error, reload } = useApi<SettingsView>("/admin/settings");
   const canManage = session.can("settings.manage");
-  const visible = data ?? [];
-  const hidden = CATEGORY_CODES.filter((code) => !visible.some((category) => category.code === code));
+  const visible = data?.categories.filter((category) => category.enabled) ?? [];
+  const hidden = data?.categories.filter((category) => !category.enabled) ?? [];
+  const name = (category: CategoryRow) => ((CATEGORY_CODES as readonly string[]).includes(category.code) ? tCategory(category.code as (typeof CATEGORY_CODES)[number]) : category.code);
+  const refresh = ["/admin/settings", "/public/categories"];
 
   /**
-   * L'API ne renvoie pas les rangs, seulement l'ordre : déplacer une catégorie
-   * renumérote toutes les catégories visibles de dix en dix, ce qui laisse de
-   * la place pour une insertion manuelle plus tard.
+   * Échange de rang avec la voisine. Deux rangs égaux (données anciennes)
+   * imposent de renuméroter toutes les catégories visibles de dix en dix.
    */
   const move = (index: number, offset: -1 | 1) => {
+    const current = visible[index];
+    const neighbour = visible[index + offset];
+    if (!current || !neighbour) return Promise.resolve(false);
+    if (current.sortOrder !== neighbour.sortOrder) {
+      return attempt(
+        () =>
+          Promise.all([
+            api(`/admin/settings/categories/${current.code}`, { method: "PATCH", body: { sortOrder: neighbour.sortOrder } }),
+            api(`/admin/settings/categories/${neighbour.code}`, { method: "PATCH", body: { sortOrder: current.sortOrder } }),
+          ]),
+        { success: t("moved"), refresh },
+      );
+    }
     const order = visible.map((category) => category.code);
-    const item = order.splice(index, 1)[0];
-    if (item === undefined) return Promise.resolve(false);
-    order.splice(index + offset, 0, item);
-    return attempt(() => Promise.all(order.map((code, position) => api(`/admin/settings/categories/${code}`, { method: "PATCH", body: { sortOrder: (position + 1) * 10 } }))), { success: t("moved"), refresh: "/public/categories" });
+    order.splice(index, 1);
+    order.splice(index + offset, 0, current.code);
+    return attempt(() => Promise.all(order.map((code, position) => api(`/admin/settings/categories/${code}`, { method: "PATCH", body: { sortOrder: (position + 1) * 10 } }))), { success: t("moved"), refresh });
   };
-  const toggle = (code: string, enabled: boolean) => attempt(() => api(`/admin/settings/categories/${code}`, { method: "PATCH", body: { enabled } }), { success: enabled ? t("shown") : t("hiddenDone"), refresh: "/public/categories" });
+  const toggle = (code: string, enabled: boolean) => attempt(() => api(`/admin/settings/categories/${code}`, { method: "PATCH", body: { enabled } }), { success: enabled ? t("shown") : t("hiddenDone"), refresh });
 
   return (
     <SettingsFrame title={t("title")} description={t("description")}>
@@ -463,7 +464,7 @@ export function CategoriesScreen() {
               {visible.map((category, index) => (
                 <li key={category.code} className="flex items-center justify-between gap-6 border-b border-line py-3">
                   <div className="min-w-0">
-                    <p className="text-sm text-ink">{(CATEGORY_CODES as readonly string[]).includes(category.code) ? tCategory(category.code as (typeof CATEGORY_CODES)[number]) : category.code}</p>
+                    <p className="text-sm text-ink">{name(category)}</p>
                     <p className="text-xs text-muted">
                       <Mono className="text-xs">{category.code}</Mono> · {t("offers", { count: category.activeOffers })}
                     </p>
@@ -488,16 +489,18 @@ export function CategoriesScreen() {
           {hidden.length ? (
             <Block title={t("hidden")} description={t("hiddenHint")}>
               <ul className="animate-fade border-t border-line">
-                {hidden.map((code) => (
-                  <li key={code} className="flex items-center justify-between gap-6 border-b border-line py-3">
+                {hidden.map((category) => (
+                  <li key={category.code} className="flex items-center justify-between gap-6 border-b border-line py-3">
                     <div className="min-w-0">
-                      <p className="text-sm text-ink-2">{tCategory(code)}</p>
-                      <Mono className="text-xs">{code}</Mono>
+                      <p className="text-sm text-ink-2">{name(category)}</p>
+                      <p className="text-xs text-muted">
+                        <Mono className="text-xs">{category.code}</Mono> · {t("offers", { count: category.activeOffers })}
+                      </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <Badge>{t("hiddenBadge")}</Badge>
                       {canManage ? (
-                        <Button size="sm" variant="secondary" disabled={pending} onClick={() => void toggle(code, true)}>
+                        <Button size="sm" variant="secondary" disabled={pending} onClick={() => void toggle(category.code, true)}>
                           {t("show")}
                         </Button>
                       ) : null}

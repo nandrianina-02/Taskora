@@ -4,14 +4,11 @@
 {$SITE_DOMAIN} {
 	encode zstd gzip
 
-	# Les métriques ne sortent pas du réseau interne : Prometheus les lit sur api:4000.
-	handle /api/v1/metrics {
-		respond 404
-	}
-
 	# L'API est servie sous le domaine du site, sans passer par Next : une étape de
 	# moins pour les rappels des partenaires, et une seule adresse IP de confiance
 	# à déclarer dans TRUST_PROXY (1 sans CDN, 2 derrière Cloudflare).
+	# /health et /metrics, servis à la racine de l'API, restent ainsi internes :
+	# tout ce qui n'est pas /api/* part vers le site.
 	handle /api/* {
 		# L'identifiant fourni par Caddy remplace celui du client : il relie le
 		# journal du proxy à celui de l'API.

@@ -8,7 +8,15 @@ import { SETTINGS, SETTING_KEYS, type SettingKey } from "../platform/settings.js
 // --- Réglages ---------------------------------------------------------------
 
 export async function settingsView(ctx: Context) {
-  const [values, flags, history] = await Promise.all([ctx.settings.all(), ctx.db.featureFlag.findMany({ orderBy: { key: "asc" } }), ctx.db.settingHistory.findMany({ orderBy: { createdAt: "desc" }, take: 50 })]);
+  // Pays et catégories au complet, fermés et masqués compris : les listes
+  // publiques n'en montrent qu'une partie, l'administration doit tout voir.
+  const [values, flags, history, countries, categories] = await Promise.all([
+    ctx.settings.all(),
+    ctx.db.featureFlag.findMany({ orderBy: { key: "asc" } }),
+    ctx.db.settingHistory.findMany({ orderBy: { createdAt: "desc" }, take: 50 }),
+    ctx.db.country.findMany({ orderBy: [{ enabled: "desc" }, { nameFr: "asc" }] }),
+    ctx.db.offerCategory.findMany({ orderBy: [{ sortOrder: "asc" }, { code: "asc" }], include: { _count: { select: { offers: { where: { status: "ACTIVE" } } } } } }),
+  ]);
   const people = await ctx.db.user.findMany({ where: { id: { in: history.map((row) => row.actorId ?? "").filter(Boolean) } }, select: { id: true, email: true } });
   return {
     settings: SETTING_KEYS.map((key) => {
@@ -29,6 +37,8 @@ export async function settingsView(ctx: Context) {
     }),
     flags,
     history: history.map((row) => ({ ...row, actor: people.find((person) => person.id === row.actorId)?.email ?? null })),
+    countries,
+    categories: categories.map(({ _count, descriptionFr: _fr, descriptionEn: _en, ...category }) => ({ ...category, activeOffers: _count.offers })),
   };
 }
 

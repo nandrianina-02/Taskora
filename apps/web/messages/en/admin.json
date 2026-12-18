@@ -1099,7 +1099,6 @@
       "countries": {
         "title": "Countries",
         "description": "Countries where the service is open and sign-up is possible.",
-        "listHint": "Only countries open to the service or to sign-up are listed. To reopen another country, enter its code.",
         "empty": "No open country.",
         "country": "Country",
         "enabled": "Service",
@@ -1107,11 +1106,7 @@
         "minAge": "Minimum age",
         "minAgeHint": "Between 16 and 25.",
         "edit": "Edit",
-        "other": "Other country",
         "editHint": "The change applies to new actions; existing accounts are not closed.",
-        "otherHint": "The country must exist in the database.",
-        "code": "Country code",
-        "codeHint": "Two letters, for example MG.",
         "enabledField": "Service open",
         "enabledHint": "Members in this country see missions and can withdraw.",
         "signupField": "Sign-up open",
@@ -1242,7 +1237,9 @@
       "reply": "Reply",
       "asInternal": "Internal note, hidden from the member",
       "send": "Send",
-      "sent": "Message sent."
+      "sent": "Message sent.",
+      "attachments": "Attachments",
+      "attachmentsHint": "Images or PDFs, 8 MB at most. An internal note keeps its attachments within the team."
     },
     "system": {
       "tabs": {
@@ -1683,7 +1680,9 @@
       "record": "Save",
       "recorded": "Payment recorded.",
       "trace": "Logged",
-      "traceHint": "A reference can only be attached to one withdrawal."
+      "traceHint": "A reference can only be attached to one withdrawal.",
+      "proofUpload": "Transfer proof",
+      "proofUploadHint": "Screenshot or provider receipt, PNG, JPEG or PDF, 8 MB at most. The member does not see it."
     }
   }
 }

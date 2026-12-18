@@ -1099,7 +1099,6 @@
       "countries": {
         "title": "Pays",
         "description": "Pays où le service est ouvert et où l'inscription est possible.",
-        "listHint": "Seuls les pays ouverts au service ou à l'inscription sont listés. Pour rouvrir un autre pays, saisissez son code.",
         "empty": "Aucun pays ouvert.",
         "country": "Pays",
         "enabled": "Service",
@@ -1107,11 +1106,7 @@
         "minAge": "Âge minimum",
         "minAgeHint": "Entre 16 et 25 ans.",
         "edit": "Modifier",
-        "other": "Autre pays",
         "editHint": "La modification s'applique aux nouvelles actions ; les comptes existants ne sont pas fermés.",
-        "otherHint": "Le pays doit exister dans la base.",
-        "code": "Code du pays",
-        "codeHint": "Deux lettres, par exemple MG.",
         "enabledField": "Service ouvert",
         "enabledHint": "Les membres de ce pays voient les missions et peuvent retirer.",
         "signupField": "Inscription ouverte",
@@ -1242,7 +1237,9 @@
       "reply": "Répondre",
       "asInternal": "Note interne, invisible du membre",
       "send": "Envoyer",
-      "sent": "Message envoyé."
+      "sent": "Message envoyé.",
+      "attachments": "Pièces jointes",
+      "attachmentsHint": "Images ou PDF, 8 Mo au plus. Une note interne garde ses pièces jointes pour l'équipe."
     },
     "system": {
       "tabs": {
@@ -1683,7 +1680,9 @@
       "record": "Enregistrer",
       "recorded": "Paiement constaté.",
       "trace": "Tracé",
-      "traceHint": "La référence ne peut être rattachée qu'à un seul retrait."
+      "traceHint": "La référence ne peut être rattachée qu'à un seul retrait.",
+      "proofUpload": "Preuve du virement",
+      "proofUploadHint": "Capture ou reçu du prestataire, PNG, JPEG ou PDF, 8 Mo au plus. Le membre ne la voit pas."
     }
   }
 }

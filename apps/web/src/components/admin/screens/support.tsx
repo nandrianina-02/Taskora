@@ -6,8 +6,10 @@ import { adminReplySchema, disputeDecisionSchema } from "@taskora/validation";
 import { ArrowUpRight, CheckCheck, FileText, Gavel, LifeBuoy, Lock, Mail, Send, UserCheck, UserMinus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useState } from "react";
 import { DataTable, Empty, ErrorState, Money, Pagination, RowsSkeleton, Status } from "@/components/app/data";
 import { Block, Details, PageHeader } from "@/components/app/page";
+import { Uploads, type UploadedFile } from "@/components/member/uploads";
 import { api } from "@/lib/api";
 import { countryLabel, date } from "@/lib/format";
 import { useZodForm } from "@/lib/forms";
@@ -217,14 +219,34 @@ export function TicketScreen({ id }: { id: string }) {
 function ReplyForm({ ticketId }: { ticketId: string }) {
   const t = useTranslations("admin.support");
   const form = useZodForm(adminReplySchema, { message: "", fileIds: [], internal: false });
+  // Pièces déposées par la personne qui répond : l'API vérifie qu'elle en est
+  // bien l'autrice avant de les rattacher au message.
+  const [files, setFiles] = useState<UploadedFile[]>([]);
   const submit = useSubmit(form, (values) => api(`/admin/tickets/${ticketId}/messages`, { method: "POST", body: values }), { success: t("sent"), refresh: ["/admin/tickets", "/admin/queues"] });
   const error = form.formState.errors.message?.message;
   return (
-    <form onSubmit={submit(() => form.reset({ message: "", fileIds: [], internal: false }))} className="flex flex-col gap-3" noValidate>
+    <form
+      onSubmit={submit(() => {
+        form.reset({ message: "", fileIds: [], internal: false });
+        setFiles([]);
+      })}
+      className="flex flex-col gap-3"
+      noValidate
+    >
       <label htmlFor="reply" className="text-sm font-medium text-ink">
         {t("reply")}
       </label>
       <Textarea id="reply" rows={5} aria-invalid={error ? true : undefined} {...form.register("message")} />
+      <Uploads
+        purpose="support"
+        files={files}
+        label={t("attachments")}
+        hint={t("attachmentsHint")}
+        onChange={(next) => {
+          setFiles(next);
+          form.setValue("fileIds", next.map((file) => file.id), { shouldDirty: true });
+        }}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <label className="flex items-center gap-2 text-sm text-ink-2">
           <Checkbox {...form.register("internal")} />

@@ -40,7 +40,10 @@ jobs:
       # Le client Prisma est généré ici : la vérification des types en dépend.
       - run: npm run build:backend
       - run: npm run typecheck
+      # Lint typé : deux passes et un tas plus large, sinon la mémoire sature.
       - run: npm run lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
       - run: npm run check:i18n
       - run: npm run test:unit
       # Chaque exécution crée puis supprime sa propre base sur ce serveur.

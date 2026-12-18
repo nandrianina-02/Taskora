@@ -33,13 +33,15 @@
     "secrets:generate": "node scripts/generate-secrets.mjs",
     "secrets:rotate": "node scripts/rotate-secrets.mjs",
     "typecheck": "tsc -b tsconfig.json && npm run typecheck -w @taskora/web && npm run typecheck -w @taskora/ui",
-    "lint": "eslint .",
+    "lint": "npm run lint:backend && npm run lint:web",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node scripts/test.mjs unit",
     "test:integration": "node scripts/test.mjs integration",
     "test:e2e": "node scripts/e2e.mjs",
     "check": "npm run typecheck && npm run lint && npm run check:i18n && npm run test",
-    "check:i18n": "node scripts/check-i18n.mjs"
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "lint:backend": "eslint . --ignore-pattern \"apps/web/**\" --ignore-pattern \"packages/ui/**\"",
+    "lint:web": "eslint apps/web packages/ui"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

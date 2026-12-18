@@ -11,7 +11,7 @@
 - [ ] `APP_ENV=production`, `WEB_URL` et `API_URL` en `https://`.
       L'API refuse de démarrer sinon.
 - [ ] `TRUST_PROXY` égal au nombre exact de répartiteurs devant l'API.
-- [ ] `INTERNAL_TOKEN` défini : il protège `/api/v1/metrics`.
+- [ ] `INTERNAL_TOKEN` défini : il protège `/metrics`.
 - [ ] PostgreSQL géré, connexion chiffrée, sauvegardes de l'hébergeur actives
       **en plus** de `npm run db:backup`.
 - [ ] Redis persistant (AOF), `noeviction`, non exposé sur Internet.

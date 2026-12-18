@@ -47,7 +47,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `REDIS_URL` | x | x | | Files BullMQ et limites de débit. Persistance AOF, `noeviction`. |
 | `HASH_SECRET` | x | x | | Empreintes d'appareils et de destinations. **Jamais changé** après la mise en service : les empreintes existantes deviendraient méconnaissables. |
 | `ENCRYPTION_KEYS` | x | x | | Trousseau `id:clé`, la première chiffre. Rotation : `npm run secrets:rotate`. |
-| `INTERNAL_TOKEN` | x | | | Jeton de `/api/v1/metrics`. |
+| `INTERNAL_TOKEN` | x | | | Jeton de `/metrics` (route interne, hors préfixe `/api/v1`). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | x | | | Connexion Google. Retour : `${WEB_URL}/api/v1/auth/google/callback`. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | x | | | Protection anti-robot des formulaires publics. |
 | `SMTP_URL`, `MAIL_FROM` | x | x | | Courriels. |

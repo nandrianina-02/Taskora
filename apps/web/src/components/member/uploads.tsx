@@ -15,7 +15,8 @@ export interface UploadedFile {
   size: number;
 }
 
-const ENDPOINTS: Partial<Record<FilePurpose, string>> = { proof: "/offers/proofs", support: "/support/files", avatar: "/users/me/avatar" };
+// « payment » : preuve d'un virement manuel, déposée par l'équipe (CDC 10.5).
+const ENDPOINTS: Partial<Record<FilePurpose, string>> = { proof: "/offers/proofs", support: "/support/files", avatar: "/users/me/avatar", payment: "/admin/withdrawals/files" };
 
 
 /**
@@ -23,7 +24,7 @@ const ENDPOINTS: Partial<Record<FilePurpose, string>> = { proof: "/offers/proofs
  * ensuite que leurs identifiants. Type et taille sont vérifiés avant l'envoi,
  * avec les mêmes règles que l'API, qui les revérifie.
  */
-export function Uploads({ purpose, files, onChange, max = 5, label, hint }: { purpose: "proof" | "support"; files: UploadedFile[]; onChange: (files: UploadedFile[]) => void; max?: number; label: string; hint?: string }) {
+export function Uploads({ purpose, files, onChange, max = 5, label, hint }: { purpose: "proof" | "support" | "payment"; files: UploadedFile[]; onChange: (files: UploadedFile[]) => void; max?: number; label: string; hint?: string }) {
   const t = useTranslations("member.uploads");
   const errorText = useErrorText();
   const input = useRef<HTMLInputElement>(null);
