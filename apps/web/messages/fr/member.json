@@ -716,6 +716,16 @@
       "size": "{name} dépasse la taille permise ({max}).",
       "mb": "{value} Mo",
       "kb": "{value} Ko"
+    },
+    "reauth": {
+      "password": "Mot de passe actuel",
+      "mfaCode": "Code de double authentification",
+      "mfaHint": "Le code à six chiffres de votre application, ou un code de secours.",
+      "emailCode": "Code reçu par e-mail",
+      "send": "Recevoir un code par e-mail",
+      "resend": "Renvoyer le code",
+      "why": "Votre compte n'a pas de mot de passe : un code envoyé à votre adresse confirme qu'il s'agit bien de vous.",
+      "sent": "Code envoyé. Il est valable dix minutes."
     }
   }
 }

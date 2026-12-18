@@ -1,6 +1,7 @@
 import type { PayoutChannel, User, WithdrawalMethod } from "@taskora/database";
 import { applyBps, convertFromUsd, maskDestination, normalizeDestination, parseUsd, rateWithMargin, VERIFICATION_LEVELS } from "@taskora/shared";
 import type { withdrawalMethodSchema, withdrawalRequestSchema, z } from "@taskora/validation";
+import { reauthenticate } from "../auth/auth.js";
 import { notify } from "../communication/notify.js";
 import { assessUser, isBlocked } from "../fraud/risk.js";
 import { recordFraud } from "../fraud/signals.js";
@@ -35,6 +36,9 @@ export async function channelsFor(ctx: Context, country: string) {
 
 export async function addMethod(ctx: Context, user: User, input: z.output<typeof withdrawalMethodSchema>, origin: Origin) {
   await enforceLimit(ctx.store, "method-add", user.id, 6, 86_400);
+  // Une nouvelle destination est la porte de sortie d'une session détournée :
+  // preuve d'identité, puis délai de sécurité et avis au titulaire (CDC 4.5, 10.2).
+  await reauthenticate(ctx, user, { password: input.password, code: input.code });
   const channel = await ctx.db.payoutChannel.findUnique({ where: { code: input.channelCode } });
   if (!channel || !(await channelAvailable(ctx, channel, user.country))) throw conflict("CHANNEL_UNAVAILABLE", "Ce moyen de retrait n'est pas proposé dans votre pays");
   const destination = normalizeDestination(channel.destinationType, input.destination);
@@ -213,6 +217,9 @@ export async function requestWithdrawal(ctx: Context, user: User, input: z.outpu
   const same = await ctx.db.withdrawal.findUnique({ where: { userId_clientKey: { userId: user.id, clientKey: input.clientKey } } });
   if (same) return same;
   await enforceLimit(ctx.store, "withdrawal", user.id, 12, 3600);
+  // Le retrait ne part que vers une méthode déjà confirmée : le code n'est
+  // exigé que si le titulaire a activé la double authentification.
+  if (user.mfaEnabledAt) await reauthenticate(ctx, user, { code: input.code });
 
   const quote = await prepare(ctx, user, input.methodId, input.amount);
   const risk = await assessUser(ctx, user.id, "withdrawal");

@@ -4,7 +4,7 @@ import type { Response } from "express";
 import { auth, devices, DomainError, type Context, type Origin } from "@taskora/core";
 import type { User } from "@taskora/database";
 import { asLocale } from "@taskora/shared";
-import { changePasswordSchema, emailOnlySchema, googleCompleteSchema, loginSchema, mfaChallengeSchema, mfaCodeSchema, pageQuery, reauthSchema, registerSchema, resetPasswordSchema, tokenSchema, z } from "@taskora/validation";
+import { changePasswordSchema, emailOnlySchema, googleCompleteSchema, loginSchema, mfaChallengeSchema, mfaEnableSchema, pageQuery, reauthSchema, registerSchema, resetPasswordSchema, tokenSchema, z } from "@taskora/validation";
 import { CONTEXT, CurrentSession, DuringMaintenance, Filters, From, Id, Input, Me, Public } from "../http/decorators.js";
 import { clearSessionCookie, REFERRAL_COOKIE, sessionBody, setSessionCookie, type ApiRequest, type Session } from "../http/request.js";
 
@@ -174,8 +174,17 @@ export class AuthController {
 
   @ApiCookieAuth()
   @Post("mfa/enable")
-  mfaEnable(@Me() user: User, @CurrentSession() session: Session, @Input(mfaCodeSchema) body: z.output<typeof mfaCodeSchema>, @From() origin: Origin) {
-    return auth.enableMfa(this.ctx, user, session.id, body.code, origin);
+  @ApiOperation({ summary: "Active la double authentification : code de l'application, plus mot de passe ou code e-mail" })
+  mfaEnable(@Me() user: User, @CurrentSession() session: Session, @Input(mfaEnableSchema) body: z.output<typeof mfaEnableSchema>, @From() origin: Origin) {
+    return auth.enableMfa(this.ctx, user, session.id, body.code, origin, { password: body.password, emailCode: body.emailCode });
+  }
+
+  @ApiCookieAuth()
+  @Post("reauth-code")
+  @HttpCode(204)
+  @ApiOperation({ summary: "Envoie un code de confirmation par e-mail, pour un compte sans mot de passe ni double authentification" })
+  async reauthCode(@Me() user: User): Promise<void> {
+    await auth.sendReauthCode(this.ctx, user);
   }
 
   @ApiCookieAuth()

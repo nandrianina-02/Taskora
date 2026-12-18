@@ -195,6 +195,9 @@ await step("double authentification : activation", async () => {
   await page.getByRole("button", { name: text("member.settings.security.mfa.enable") }).click();
   secret = (await page.locator("p.font-mono.break-all").first().textContent())?.trim() ?? "";
   if (!/^[A-Z2-7]+=*$/.test(secret)) throw new Error("clé de double authentification illisible");
+  // L'activation exige la preuve actuelle : ici, le mot de passe.
+  // Le formulaire de changement de mot de passe porte le même libellé : on vise celui de l'activation.
+  await page.locator("form").filter({ has: page.locator('input[name="code"]') }).getByLabel(text("member.reauth.password"), { exact: true }).fill(password);
   await page.locator('input[name="code"]').fill(totp(secret));
   await page.getByRole("button", { name: text("member.settings.security.mfa.confirm") }).click();
   await page.getByText(text("member.settings.security.mfa.codesTitle")).waitFor();

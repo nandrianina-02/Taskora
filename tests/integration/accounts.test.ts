@@ -90,7 +90,7 @@ test("double authentification : défi à la connexion, code non réutilisable, c
 
   const { secret } = await auth.beginMfa(ctx, member);
   const now = ctx.now().getTime();
-  const { recoveryCodes } = await auth.enableMfa(ctx, member, active.id, totpCode(secret, Math.floor(now / 30_000)), origin(60));
+  const { recoveryCodes } = await auth.enableMfa(ctx, member, active.id, totpCode(secret, Math.floor(now / 30_000)), origin(60), { password: PASSWORD });
   assert.equal(recoveryCodes.length, 10);
 
   const challenge = await auth.login(ctx, { email: member.email, password: PASSWORD }, origin(61));

@@ -103,8 +103,8 @@ export async function requestCountryChange(ctx: Context, user: User, input: { co
 
 // --- E-mail et téléphone ----------------------------------------------------
 
-export async function requestEmailChange(ctx: Context, user: User, input: { email: string; password?: string }, origin: Origin): Promise<void> {
-  await reauthenticateWithPassword(ctx, user, input.password);
+export async function requestEmailChange(ctx: Context, user: User, input: { email: string; password?: string; code?: string }, origin: Origin): Promise<void> {
+  await reauthenticateWithPassword(ctx, user, input.password, input.code);
   await enforceLimit(ctx.store, "email-change", user.id, 5, 86_400);
   if (input.email === user.email) throw conflict("SAME_EMAIL", "Il s'agit déjà de votre adresse");
   if (await ctx.db.user.findUnique({ where: { email: input.email }, select: { id: true } })) throw conflict("EMAIL_TAKEN", "Cette adresse ne peut pas être utilisée");
@@ -113,8 +113,10 @@ export async function requestEmailChange(ctx: Context, user: User, input: { emai
   await queueEmail(ctx, { userId: user.id, to: input.email, locale: user.locale, template: "CHANGE_EMAIL", params: {}, link: `/confirm-email?token=${token}` });
 }
 
-async function reauthenticateWithPassword(ctx: Context, user: User, password: string | undefined): Promise<void> {
+/** Le mot de passe s'il existe ; à défaut, la preuve que reauthenticate exige (code de double authentification ou code e-mail). */
+async function reauthenticateWithPassword(ctx: Context, user: User, password: string | undefined, code?: string): Promise<void> {
   if (user.passwordHash) await reauthenticate(ctx, { ...user, mfaEnabledAt: null }, { password });
+  else await reauthenticate(ctx, user, { code });
 }
 
 export async function confirmEmailChange(ctx: Context, value: string, origin: Origin): Promise<void> {

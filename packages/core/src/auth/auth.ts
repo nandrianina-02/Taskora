@@ -6,6 +6,7 @@ import { isBlocked, isDisposable } from "../fraud/risk.js";
 import { ensureReferralCode, linkReferral } from "../growth/referrals.js";
 import { openWallet } from "../ledger/ledger.js";
 import { audit, securityEvent, type Context, type Origin } from "../platform/context.js";
+import { randomInt } from "node:crypto";
 import { burnPasswordTime, generateTotpSecret, hashPassword, randomCode, randomToken, sha256Hex, totpUri, verifyPassword, verifyTotp } from "../platform/crypto.js";
 import { conflict, DomainError, isUniqueViolation, notFound } from "../platform/errors.js";
 import { enforceLimit } from "../platform/store.js";
@@ -274,7 +275,14 @@ export async function readSession(ctx: Context, token: string | undefined): Prom
   const { roles, ...user } = session.user;
   if (user.status === "DELETED" || user.status === "BANNED") return null;
   if (user.status === "SUSPENDED" && user.suspendedUntil && user.suspendedUntil <= now) {
-    await ctx.db.user.update({ where: { id: user.id }, data: { status: "ACTIVE", statusReason: null, suspendedUntil: null } });
+    // Fin de suspension : le portefeuille gelé par cette même décision se
+    // dégèle avec elle. Un gel posé pour une autre raison (registre, fraude)
+    // reste en place.
+    await ctx.db.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: user.id }, data: { status: "ACTIVE", statusReason: null, suspendedUntil: null } });
+      await tx.wallet.updateMany({ where: { userId: user.id, status: "FROZEN", frozenReason: user.statusReason }, data: { status: "ACTIVE", frozenReason: null } });
+      await audit(tx, { actorId: null, action: "user.status", entity: "user", entityId: user.id, before: { status: "SUSPENDED" }, after: { status: "ACTIVE" }, reason: "Fin de la suspension" });
+    });
     user.status = "ACTIVE";
   }
   if (now.getTime() - session.lastSeenAt.getTime() > 5 * 60_000) {
@@ -367,7 +375,13 @@ export async function completeMfa(ctx: Context, input: { challenge: string; code
   return openSession(ctx, token.user, origin, { mfa: true });
 }
 
-/** Exigée avant une action sensible : mot de passe, ou code si la double authentification est active. */
+/**
+ * Exigée avant une action sensible (CDC 4.5, protection contre le
+ * détournement de session) : le code de double authentification s'il est
+ * actif, sinon le mot de passe, sinon (compte ouvert par Google, sans l'un ni
+ * l'autre) un code envoyé à l'adresse du compte. Sans ce dernier cas, une
+ * session volée suffirait à ajouter un moyen de retrait.
+ */
 export async function reauthenticate(ctx: Context, user: User, input: { password?: string; code?: string }): Promise<void> {
   await enforceLimit(ctx.store, "reauth", user.id, 10, 900);
   if (user.mfaEnabledAt) {
@@ -378,7 +392,24 @@ export async function reauthenticate(ctx: Context, user: User, input: { password
   if (user.passwordHash) {
     if (!input.password) throw new DomainError("PASSWORD_REQUIRED", "Saisissez votre mot de passe", 401, { field: "password" });
     if (!(await verifyPassword(input.password, user.passwordHash)).valid) throw new DomainError("WRONG_PASSWORD", "Mot de passe incorrect", 401, { field: "password" });
+    return;
   }
+  const code = input.code?.replace(/\s/g, "");
+  if (!code) throw new DomainError("EMAIL_CODE_REQUIRED", "Demandez puis saisissez le code envoyé à votre adresse e-mail", 401, { field: "code" });
+  const key = `reauth-code:${user.id}`;
+  const expected = await ctx.store.get<string>(key);
+  if (!expected || expected !== sha256Hex(`reauth:${user.id}:${code}`)) throw new DomainError("INVALID_CODE", "Code incorrect ou expiré", 401, { field: "code" });
+  // Un code ne sert qu'une fois.
+  await ctx.store.delete(key);
+}
+
+/** Envoie le code de confirmation d'un compte sans mot de passe ni double authentification. Valable dix minutes. */
+export async function sendReauthCode(ctx: Context, user: User): Promise<void> {
+  if (user.mfaEnabledAt || user.passwordHash) throw conflict("REAUTH_CODE_UNNEEDED", "Confirmez avec votre mot de passe ou votre code de double authentification");
+  await enforceLimit(ctx.store, "reauth-code", user.id, 5, 3600);
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  await ctx.store.set(`reauth-code:${user.id}`, sha256Hex(`reauth:${user.id}:${code}`), 600);
+  await queueEmail(ctx, { userId: user.id, to: user.email, locale: user.locale, template: "REAUTH_CODE", params: { code } });
 }
 
 // --- Mot de passe -----------------------------------------------------------
@@ -419,11 +450,14 @@ export async function resetPassword(ctx: Context, input: { token: string; passwo
   await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
 }
 
-export async function changePassword(ctx: Context, user: User, sessionId: string, input: { currentPassword?: string; password: string }, origin: Origin): Promise<void> {
+export async function changePassword(ctx: Context, user: User, sessionId: string, input: { currentPassword?: string; password: string; code?: string }, origin: Origin): Promise<void> {
   await enforceLimit(ctx.store, "password-change", user.id, 10, 3600);
   if (user.passwordHash && !(await verifyPassword(input.currentPassword ?? "", user.passwordHash)).valid) {
     throw new DomainError("WRONG_PASSWORD", "Mot de passe actuel incorrect", 401, { field: "currentPassword" });
   }
+  // Premier mot de passe d'un compte Google : sans confirmation, une session
+  // volée s'en servirait ensuite pour passer toute réauthentification.
+  if (!user.passwordHash) await reauthenticate(ctx, user, { code: input.code });
   await ctx.db.$transaction((tx) => applyPassword(ctx, tx, user, input.password, origin, "PASSWORD_CHANGED"));
   await revokeSessions(ctx, user.id, { except: sessionId, reason: "PASSWORD_CHANGED" });
   await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
@@ -443,8 +477,11 @@ async function newRecoveryCodes(userId: string) {
   return { codes, hashes: codes.map((code) => sha256Hex(`recovery:${userId}:${code.replace("-", "")}`)) };
 }
 
-export async function enableMfa(ctx: Context, user: User, sessionId: string, code: string, origin: Origin): Promise<{ recoveryCodes: string[] }> {
+export async function enableMfa(ctx: Context, user: User, sessionId: string, code: string, origin: Origin, confirm: { password?: string; emailCode?: string } = {}): Promise<{ recoveryCodes: string[] }> {
   await enforceLimit(ctx.store, "mfa-enable", user.id, 10, 900);
+  // La double authentification devient ensuite la seule preuve demandée : elle
+  // ne s'active donc qu'après la preuve actuelle (mot de passe ou code e-mail).
+  await reauthenticate(ctx, user, { password: confirm.password, code: confirm.emailCode });
   const pending = await ctx.store.get<string>(`mfa-setup:${user.id}`);
   if (!pending) throw new DomainError("MFA_EXPIRED", "Recommencez la configuration", 410);
   if (verifyTotp(ctx.cipher.decrypt(pending), code.replace(/\s/g, ""), ctx.now().getTime()) === null) throw new DomainError("INVALID_CODE", "Code incorrect", 401, { field: "code" });

@@ -243,7 +243,7 @@
       "disputes": "Disputes",
       "none": "None.",
       "decide": "Decide",
-      "decideHint": "The decision and its reason are logged; a reversal takes the reward back.",
+      "decideHint": "The decision and its reason are logged. Approving clears the doubt without shortening the partner hold; a reversal takes the reward back.",
       "decision": "Decision",
       "decisions": {
         "APPROVE": "Approve",
@@ -788,7 +788,7 @@
       "connectionLabel": "Connection",
       "connection": {
         "OK": "Working",
-        "FAILING": "Failing",
+        "FAILED": "Failing",
         "UNKNOWN": "Not checked"
       },
       "lastSync": "Last sync",
@@ -1192,7 +1192,7 @@
       "reject": "Reject",
       "approveTitle": "Approve submission",
       "rejectTitle": "Reject submission",
-      "approveHint": "The reward is credited to the member after the validation hold.",
+      "approveHint": "The reward becomes available to the member. If it is under fraud review, it waits for someone allowed to decide on conversions.",
       "rejectHint": "The member sees the reason and can dispute it.",
       "noteOptional": "Note",
       "reasonShown": "Reason shown to the member",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, beforeEach, test } from "node:test";
-import { adjustments, catalog, conversions, credentials, jobs, ledger, payouts, rewards, treasury, wallet, withdrawals, type Actor } from "@taskora/core";
+import { adjustments, auth, catalog, conversions, credentials, jobs, ledger, messages, payouts, rewards, treasury, wallet, withdrawals, type Actor } from "@taskora/core";
 import type { Partner, User } from "@taskora/database";
 import { parseUsd } from "@taskora/shared";
 import { createMember, createSandboxPartner, createStaff, earn, openChannel, origin, quiet, sendPostback, superActor, testContext, type TestContext } from "../support/context.ts";
@@ -36,7 +36,7 @@ async function startSurvey(user: User) {
 }
 
 async function method(user: User, number: string) {
-  const created = await withdrawals.addMethod(ctx, user, { channelCode: "MVOLA", holderName: "Soa Rakoto", destination: number, isPrimary: true }, origin());
+  const created = await withdrawals.addMethod(ctx, user, { channelCode: "MVOLA", holderName: "Soa Rakoto", destination: number, isPrimary: true, password: "un-mot-de-passe-long" }, origin());
   await ctx.db.withdrawalMethod.update({ where: { id: created.id }, data: { usableFrom: new Date(Date.now() - 1000) } });
   return created.id;
 }
@@ -242,7 +242,7 @@ test("paiement manuel : référence exigée et jamais réutilisée", async () =>
   for (const last of ["1234501", "1234502"]) {
     const user = await createMember(ctx);
     await earn(ctx, user, "10.00");
-    const created = await withdrawals.addMethod(ctx, user, { channelCode: "ORANGE_MONEY", holderName: "Soa", destination: `032${last}`, isPrimary: true }, origin());
+    const created = await withdrawals.addMethod(ctx, user, { channelCode: "ORANGE_MONEY", holderName: "Soa", destination: `032${last}`, isPrimary: true, password: "un-mot-de-passe-long" }, origin());
     await ctx.db.withdrawalMethod.update({ where: { id: created.id }, data: { usableFrom: new Date(0) } });
     const withdrawal = await withdrawals.requestWithdrawal(ctx, user, { methodId: created.id, amount: "5.00", clientKey: randomUUID() }, origin());
     await payouts.reviewWithdrawal(ctx, withdrawal.id, { decision: "APPROVE" }, admin);
@@ -330,6 +330,29 @@ test("une conversion signalée attend une décision humaine", async () => {
   assert.equal((await funds(user)).available, 650_000n);
 });
 
+test("une approbation manuelle ne raccourcit pas le délai du partenaire", async () => {
+  const user = await createMember(ctx);
+  const { click, ref } = await startSurvey(user);
+  await ctx.db.offerClick.update({ where: { id: click.id }, data: { createdAt: new Date(Date.now() - 4_000) } });
+  await sendPostback(ctx, { tx: randomUUID(), user: ref, click: click.id, offer: "enquete-1", usd: "1.00" });
+  const conversion = await ctx.db.conversion.findFirstOrThrow({ where: { userId: user.id }, include: { reward: true } });
+  assert.equal(conversion.reward?.status, "UNDER_REVIEW");
+  // Le doute est levé tout de suite, mais le partenaire peut encore annuler
+  // pendant sept jours : rien n'est disponible avant (CDC 32).
+  await conversions.decideConversion(ctx, conversion.id, "APPROVE", "Parcours vérifié", admin.id);
+  const reward = await ctx.db.reward.findUniqueOrThrow({ where: { id: conversion.reward!.id } });
+  assert.equal(reward.status, "PENDING");
+  assert.equal((await funds(user)).available, 0n);
+  const audits = await ctx.db.auditLog.count({ where: { entity: "conversion", entityId: conversion.id, action: "conversion.approve" } });
+  assert.equal(audits, 1);
+  // Une décision refusée par un contrôle ne laisse pas de trace d'audit.
+  await assert.rejects(conversions.decideConversion(ctx, conversion.id, "REVERSE", "Essai", admin.id), { code: "CONVERSION_CLOSED" });
+  assert.equal(await ctx.db.auditLog.count({ where: { entity: "conversion", entityId: conversion.id, action: "conversion.reverse" } }), 0);
+  ctx.clock.advance(8);
+  await jobs.runScheduled(ctx, "rewards.release", { force: true });
+  assert.equal((await funds(user)).available, 650_000n);
+});
+
 test("les exports du portefeuille et les reçus se produisent", async () => {
   const user = await createMember(ctx);
   await earn(ctx, user, "1.00");
@@ -341,4 +364,28 @@ test("les exports du portefeuille et les reçus se produisent", async () => {
   assert.equal(receipt.data.subarray(0, 5).toString(), "%PDF-");
   const other = await createMember(ctx);
   await assert.rejects(wallet.readTransaction(ctx, other.id, list.items[0].id), { code: "NOT_FOUND" });
+});
+
+test("un moyen de retrait ne s'ajoute qu'avec une preuve d'identité, y compris pour un compte Google", async () => {
+  const code = (error: unknown) => (error as { code?: string }).code;
+  const user = await createMember(ctx);
+  const input = { channelCode: "MVOLA", holderName: "Soa Rakoto", destination: number(4), isPrimary: true };
+  await assert.rejects(withdrawals.addMethod(ctx, user, input, origin()), (error) => code(error) === "PASSWORD_REQUIRED");
+  await assert.rejects(withdrawals.addMethod(ctx, user, { ...input, password: "pas-le-bon-mot-de-passe" }, origin()), (error) => code(error) === "WRONG_PASSWORD");
+
+  // Compte ouvert par Google : ni mot de passe ni double authentification.
+  const google = await ctx.db.user.update({ where: { id: (await createMember(ctx)).id }, data: { passwordHash: null } });
+  const googleInput = { ...input, destination: number(4) };
+  await assert.rejects(withdrawals.addMethod(ctx, google, googleInput, origin()), (error) => code(error) === "EMAIL_CODE_REQUIRED");
+  await auth.sendReauthCode(ctx, google);
+  await ctx.queue.idle();
+  const sent = /\b(\d{6})\b/.exec(messages.outbox.findLast((item) => item.to === google.email)?.text ?? "")?.[1];
+  assert.ok(sent, "le code part à l'adresse du compte");
+  await assert.rejects(withdrawals.addMethod(ctx, google, { ...googleInput, code: "000000" === sent ? "111111" : "000000" }, origin()), (error) => code(error) === "INVALID_CODE");
+  const created = await withdrawals.addMethod(ctx, google, { ...googleInput, code: sent }, origin());
+  assert.ok(created.id);
+  // Un code ne sert qu'une fois.
+  await assert.rejects(withdrawals.addMethod(ctx, google, { ...input, destination: number(4), code: sent }, origin()), (error) => code(error) === "INVALID_CODE");
+  // Un compte avec mot de passe n'a pas besoin du code e-mail.
+  await assert.rejects(auth.sendReauthCode(ctx, user), (error) => code(error) === "REAUTH_CODE_UNNEEDED");
 });

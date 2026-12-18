@@ -235,8 +235,11 @@ export async function reviewSubmission(ctx: Context, id: string, input: { decisi
   await ctx.db.manualSubmission.update({ where: { id }, data: { conversionId: outcome.conversionId } });
   const reward = await ctx.db.reward.findUnique({ where: { conversionId: outcome.conversionId } });
   // Une personne a vérifié le travail : le délai de prudence n'a plus d'objet.
-  // Une validation automatique, elle, respecte les signaux antifraude.
-  if (reward && (actor || reward.status === "PENDING")) await releaseReward(ctx, reward.id, actor?.id ?? null);
+  // Mais un gain mis en examen par l'antifraude ne se libère que sur décision
+  // de quelqu'un qui peut trancher une conversion : le support examine les
+  // justificatifs, il ne lève pas un doute de fraude (CDC 2.4, 12).
+  const clearsReview = actor?.permissions.has("conversions.manage") ?? false;
+  if (reward && (reward.status === "PENDING" || clearsReview)) await releaseReward(ctx, reward.id, actor?.id ?? null);
 }
 
 /** Vide-ordures des brouillons et rappel des délais d'examen dépassés. */

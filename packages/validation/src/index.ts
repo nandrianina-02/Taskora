@@ -84,8 +84,11 @@ export const resetPasswordSchema = tokenSchema.extend({ password: passwordSchema
 export const changePasswordSchema = z.object({
   currentPassword: z.string().max(128).optional(),
   password: passwordSchema,
+  // Premier mot de passe d'un compte Google : code envoyé par e-mail, ou de double authentification.
+  code: z.string().trim().max(20).optional(),
 });
 export const mfaCodeSchema = z.object({ code: z.string().trim().min(6, "code").max(20, "code") });
+export const mfaEnableSchema = mfaCodeSchema.extend({ password: z.string().max(128).optional(), emailCode: z.string().trim().max(20).optional() });
 export const reauthSchema = z.object({ password: z.string().max(128).optional(), code: z.string().trim().max(20).optional() });
 export const googleCompleteSchema = z.object({
   ticket: z.string().min(20).max(200),
@@ -114,7 +117,7 @@ export const updateProfileSchema = z
   .partial();
 
 export const changeCountrySchema = z.object({ country: countryCode, reason: trimmed(10, 500) });
-export const changeEmailSchema = z.object({ email: emailSchema, password: z.string().max(128).optional() });
+export const changeEmailSchema = z.object({ email: emailSchema, password: z.string().max(128).optional(), code: z.string().trim().max(20).optional() });
 export const phoneOtpSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "code") });
 
 export const notificationPreferencesSchema = z.object({

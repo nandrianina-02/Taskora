@@ -716,6 +716,16 @@
       "size": "{name} is larger than allowed ({max}).",
       "mb": "{value} MB",
       "kb": "{value} KB"
+    },
+    "reauth": {
+      "password": "Current password",
+      "mfaCode": "Two-step verification code",
+      "mfaHint": "The six-digit code from your app, or a recovery code.",
+      "emailCode": "Code received by email",
+      "send": "Get a code by email",
+      "resend": "Send the code again",
+      "why": "Your account has no password: a code sent to your address confirms it is really you.",
+      "sent": "Code sent. It is valid for ten minutes."
     }
   }
 }

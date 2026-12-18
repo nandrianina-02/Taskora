@@ -243,7 +243,7 @@
       "disputes": "Contestations",
       "none": "Aucune.",
       "decide": "Décider",
-      "decideHint": "La décision et son motif sont journalisés ; une annulation reprend la récompense.",
+      "decideHint": "La décision et son motif sont journalisés. Une validation lève le doute sans raccourcir le délai du partenaire ; une annulation reprend la récompense.",
       "decision": "Décision",
       "decisions": {
         "APPROVE": "Valider",
@@ -788,7 +788,7 @@
       "connectionLabel": "Connexion",
       "connection": {
         "OK": "Opérationnelle",
-        "FAILING": "En échec",
+        "FAILED": "En échec",
         "UNKNOWN": "Non vérifiée"
       },
       "lastSync": "Dernière synchronisation",
@@ -1192,7 +1192,7 @@
       "reject": "Refuser",
       "approveTitle": "Accepter la soumission",
       "rejectTitle": "Refuser la soumission",
-      "approveHint": "Le gain est crédité au membre selon le délai de validation.",
+      "approveHint": "Le gain devient disponible pour le membre. S'il est en examen antifraude, il attend la décision d'une personne habilitée à trancher les conversions.",
       "rejectHint": "Le membre voit le motif et peut contester.",
       "noteOptional": "Note",
       "reasonShown": "Motif communiqué au membre",

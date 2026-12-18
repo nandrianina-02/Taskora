@@ -44,7 +44,7 @@ export class MetricsController {
       db.paymentTransaction.count({ where: { status: "UNKNOWN" } }),
       db.reconciliationRun.findFirst({ where: { kind: "LEDGER" }, orderBy: { createdAt: "desc" }, select: { issues: true, createdAt: true } }),
       db.scheduledJob.count({ where: { lastStatus: "ERROR" } }),
-      db.partner.count({ where: { status: "ACTIVE", connectionStatus: "ERROR" } }),
+      db.partner.count({ where: { status: "ACTIVE", connectionStatus: "FAILED" } }),
       db.emailLog.count({ where: { status: "FAILED", createdAt: { gte: hourAgo } } }),
       this.ctx.settings.get("withdrawals.paused"),
     ]);

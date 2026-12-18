@@ -25,6 +25,10 @@ export const EMAIL_TEMPLATES = {
     fr: { subject: "Réinitialisez votre mot de passe", body: ["Une réinitialisation a été demandée pour votre compte. Ce lien est valable une heure et ne sert qu'une fois.", "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message."], action: "Choisir un nouveau mot de passe" },
     en: { subject: "Reset your password", body: ["A reset was requested for your account. This link is valid for one hour and works only once.", "If you did not request it, ignore this message."], action: "Choose a new password" },
   }),
+  REAUTH_CODE: (p) => ({
+    fr: { subject: `${text(p, "code")} : votre code de confirmation Taskora`, body: [`Votre code de confirmation est ${text(p, "code")}. Il est valable dix minutes et ne sert qu'une fois.`, "Il confirme une action sensible sur votre compte : moyen de retrait, mot de passe, double authentification, adresse ou suppression. Si vous n'êtes pas à l'origine de cette demande, changez la sécurité de votre compte Google et contactez-nous."], action: "" },
+    en: { subject: `${text(p, "code")}: your Taskora confirmation code`, body: [`Your confirmation code is ${text(p, "code")}. It is valid for ten minutes and works only once.`, "It confirms a sensitive action on your account: payout method, password, two-step verification, address or deletion. If you did not request it, secure your Google account and contact us."], action: "" },
+  }),
   CHANGE_EMAIL: () => ({
     fr: { subject: "Confirmez votre nouvelle adresse e-mail", body: ["Confirmez cette adresse pour qu'elle remplace l'ancienne sur votre compte Taskora. Ce lien est valable 24 heures."], action: "Confirmer cette adresse" },
     en: { subject: "Confirm your new email address", body: ["Confirm this address so it replaces the previous one on your Taskora account. This link is valid for 24 hours."], action: "Confirm this address" },

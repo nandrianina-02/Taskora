@@ -165,7 +165,7 @@ export async function statusPage(ctx: Context) {
     ctx.db.partner.findMany({ where: { status: "ACTIVE", internal: false }, select: { connectionStatus: true } }),
     ctx.db.paymentTransaction.count({ where: { status: "UNKNOWN", createdAt: { lt: new Date(now - 6 * 3_600_000) } } }),
   ]);
-  const down = partners.filter((partner) => partner.connectionStatus === "ERROR").length;
+  const down = partners.filter((partner) => partner.connectionStatus === "FAILED").length;
   const open = (component: string) => incidents.find((incident) => incident.component === component && !incident.resolvedAt)?.severity;
   const measured: Record<string, boolean> = { web: !maintenance, api: database, missions: down === 0, rewards: webhooks < 5, withdrawals: !paused && payouts === 0, notifications: emails < 10 };
   return {

@@ -14,6 +14,7 @@ import type { Account, PublicCountries } from "@/lib/api-types";
 import { countryLabel } from "@/lib/format";
 import { applyServerErrors, useFieldError, useZodForm } from "@/lib/forms";
 import { invalidate, useAction, useApi, useErrorText } from "@/lib/hooks";
+import { ReauthFields, reauthKind } from "@/components/member/reauth";
 
 function Avatar({ account }: { account: Account }) {
   const t = useTranslations("member.settings.profile");
@@ -132,11 +133,14 @@ function EmailForm({ account }: { account: Account }) {
   const t = useTranslations("member.settings.profile.email");
   const fieldError = useFieldError();
   const { run, fail, pending } = useAction();
-  const form = useZodForm(changeEmailSchema, { email: "", password: "" });
+  const form = useZodForm(changeEmailSchema, { email: "", password: "", code: "" });
   const { errors } = form.formState;
+  // Le mot de passe s'il existe, même avec la double authentification ; sinon
+  // la preuve que l'API demande à un compte Google.
+  const kind = account.hasPassword ? "password" : reauthKind(account);
   const submit = form.handleSubmit(async (values) => {
     try {
-      await run(() => api("/users/me/email", { body: { email: values.email, password: values.password || undefined } }), { quiet: true, success: t("sent") });
+      await run(() => api("/users/me/email", { body: { email: values.email, password: values.password || undefined, code: values.code || undefined } }), { quiet: true, success: t("sent") });
       form.reset();
     } catch (error) {
       if (!applyServerErrors(form as never, error)) fail(error);
@@ -150,11 +154,15 @@ function EmailForm({ account }: { account: Account }) {
       <Field label={t("new")} error={fieldError(errors.email?.message)}>
         {(props) => <Input type="email" autoComplete="email" {...props} {...form.register("email")} />}
       </Field>
-      {account.hasPassword ? (
-        <Field label={t("password")} error={fieldError(errors.password?.message)}>
-          {(props) => <Input type="password" autoComplete="current-password" {...props} {...form.register("password")} />}
-        </Field>
-      ) : null}
+      <ReauthFields
+        kind={kind}
+        value={{ password: form.watch("password") ?? "", code: form.watch("code") ?? "" }}
+        onChange={(next) => {
+          form.setValue("password", next.password);
+          form.setValue("code", next.code);
+        }}
+        errors={{ password: fieldError(errors.password?.message), code: fieldError(errors.code?.message) }}
+      />
       <div>
         <Button type="submit" variant="secondary" pending={pending}>
           {t("submit")}

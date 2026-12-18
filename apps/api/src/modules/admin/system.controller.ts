@@ -229,15 +229,15 @@ export class AdminSystemController {
   @Post("jobs/:name/run")
   @Need("system.manage")
   @ApiOperation({ summary: "Relance une tâche ; chacune peut tourner plusieurs fois sans doublon" })
-  async run(@Param("name") name: string, @Input(jobRunSchema) body: z.output<typeof jobRunSchema>) {
+  async run(@Param("name") name: string, @Input(jobRunSchema) body: z.output<typeof jobRunSchema>, @ActorOf() actor: Actor) {
     const known = z.enum(Object.keys(jobs.JOBS) as [string, ...string[]]).parse(name);
-    return { result: (await jobs.runScheduled(this.ctx, known, body)) ?? null };
+    return { result: (await lists.runJobManually(this.ctx, known, body, actor)) ?? null };
   }
 
   @Put("jobs/:name")
   @HttpCode(204)
   @Need("system.manage")
-  async toggle(@Param("name") name: string, @Input(flagSchema) body: z.output<typeof flagSchema>): Promise<void> {
-    await lists.setJobEnabled(this.ctx, name, body.enabled);
+  async toggle(@Param("name") name: string, @Input(flagSchema) body: z.output<typeof flagSchema>, @ActorOf() actor: Actor): Promise<void> {
+    await lists.setJobEnabled(this.ctx, name, body.enabled, actor);
   }
 }

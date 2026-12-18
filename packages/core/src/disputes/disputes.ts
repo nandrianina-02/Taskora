@@ -106,7 +106,10 @@ export async function decideDispute(ctx: Context, id: string, input: { decision:
     if (changed.count === 0) throw conflict("DISPUTE_DECIDED", "Cette contestation a déjà été tranchée");
     if (final && current.conversion) {
       await tx.conversion.update({ where: { id: current.conversion.id }, data: { contested: false } });
-      if (current.conversion.offerId) await tx.userOffer.updateMany({ where: { userId: current.userId, offerId: current.conversion.offerId, status: "DISPUTED" }, data: { status: "REJECTED" } });
+      // Acceptée : le travail du membre est reconnu, même si l'indemnisation
+      // éventuelle passe par un ajustement et non par la conversion.
+      const outcome = input.decision === "ACCEPTED" ? ("COMPLETED" as const) : ("REJECTED" as const);
+      if (current.conversion.offerId) await tx.userOffer.updateMany({ where: { userId: current.userId, offerId: current.conversion.offerId, status: "DISPUTED" }, data: { status: outcome } });
     }
     if (final && current.submissionId && input.decision === "REJECTED") {
       const submission = await tx.manualSubmission.findUnique({ where: { id: current.submissionId }, include: { task: true } });

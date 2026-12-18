@@ -1,6 +1,6 @@
-import type { Context } from "../platform/context.js";
+import { audit, type Actor, type Context } from "../platform/context.js";
 import { DomainError, notFound } from "../platform/errors.js";
-import { JOBS } from "../jobs/jobs.js";
+import { JOBS, runScheduled } from "../jobs/jobs.js";
 
 /** Lectures simples de l'administration. Les écritures, elles, vivent dans leur module. */
 
@@ -43,10 +43,20 @@ export async function listJobs(ctx: Context) {
   return Object.entries(JOBS).map(([name, job]) => ({ name, queue: job.queue, cron: job.cron, descriptionFr: job.descriptionFr, descriptionEn: job.descriptionEn, state: byName.get(name) ?? null }));
 }
 
-export async function setJobEnabled(ctx: Context, name: string, enabled: boolean): Promise<void> {
+export async function setJobEnabled(ctx: Context, name: string, enabled: boolean, actor: Actor): Promise<void> {
   if (!(name in JOBS)) throw notFound("Tâche");
-  const { count } = await ctx.db.scheduledJob.updateMany({ where: { name }, data: { enabled } });
-  if (count === 0) throw new DomainError("JOB_UNDECLARED", "Cette tâche n'a pas encore été déclarée par un worker", 409);
+  await ctx.db.$transaction(async (tx) => {
+    const { count } = await tx.scheduledJob.updateMany({ where: { name }, data: { enabled } });
+    if (count === 0) throw new DomainError("JOB_UNDECLARED", "Cette tâche n'a pas encore été déclarée par un worker", 409);
+    await audit(tx, { actorId: actor.id, action: enabled ? "job.enable" : "job.disable", entity: "scheduled_job", entityId: name, after: { enabled }, origin: actor });
+  });
+}
+
+/** Lancement manuel : tracé, car certaines tâches libèrent des gains ou relancent des paiements. */
+export async function runJobManually(ctx: Context, name: string, input: Parameters<typeof runScheduled>[2], actor: Actor) {
+  if (!(name in JOBS)) throw notFound("Tâche");
+  await audit(ctx.db, { actorId: actor.id, action: "job.run", entity: "scheduled_job", entityId: name, after: input ?? {}, origin: actor });
+  return runScheduled(ctx, name, input);
 }
 
 export async function listPageVersions(ctx: Context, slug: string) {

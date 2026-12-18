@@ -1,12 +1,12 @@
 "use client";
 
-import { Button, Dialog, DialogActions, DialogContent, Field, Input, Notice } from "@taskora/ui";
+import { Button, Dialog, DialogActions, DialogContent, Notice } from "@taskora/ui";
 import { Download, FileArchive, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { PasswordInput } from "@/components/auth/parts";
 import { ErrorState, RowsSkeleton, Status } from "@/components/app/data";
 import { SettingsSection } from "@/components/member/settings";
+import { ReauthFields, reauthKind } from "@/components/member/reauth";
 import { useAccount } from "@/components/member/shell";
 import { api } from "@/lib/api";
 import type { DataRequests, PublicSettings } from "@/lib/api-types";
@@ -70,13 +70,12 @@ function Deletion({ days }: { days: number }) {
               });
             }}
           >
-            {account.data?.hasPassword ? <Field label={t("password")}>{(props) => <PasswordInput autoComplete="current-password" value={reauth.password} onChange={(event) => setReauth({ ...reauth, password: event.target.value })} {...props} />}</Field> : null}
-            {account.data?.mfaEnabled ? <Field label={t("code")}>{(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={reauth.code} onChange={(event) => setReauth({ ...reauth, code: event.target.value })} {...props} />}</Field> : null}
+            {account.data ? <ReauthFields kind={reauthKind(account.data)} value={reauth} onChange={setReauth} /> : null}
             <DialogActions>
               <Button type="button" variant="secondary" onClick={() => setOpen(false)}>
                 {tCommon("cancel")}
               </Button>
-              <Button type="submit" variant="danger" pending={pending} disabled={!reauth.password && !reauth.code && (account.data?.hasPassword || account.data?.mfaEnabled)}>
+              <Button type="submit" variant="danger" pending={pending} disabled={!reauth.password && !reauth.code}>
                 {t("submit")}
               </Button>
             </DialogActions>

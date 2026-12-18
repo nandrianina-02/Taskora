@@ -4,7 +4,7 @@ import { notify } from "../communication/notify.js";
 import { conversionSignals, NEEDS_REVIEW, recordFraud } from "../fraud/signals.js";
 import { transact } from "../ledger/ledger.js";
 import { adapterContext } from "../partners/credentials.js";
-import { lockRow, toJson, type Context } from "../platform/context.js";
+import { audit, lockRow, toJson, type Context } from "../platform/context.js";
 import { reference, sha256Hex } from "../platform/crypto.js";
 import { conflict, DomainError, isUniqueViolation, notFound } from "../platform/errors.js";
 import { createReward, releaseReward, reverseReward } from "../rewards/rewards.js";
@@ -391,20 +391,35 @@ async function applyReversal(ctx: Context, partner: Partner, event: NormalizedEv
 
 /** Décision humaine sur une conversion, toujours motivée et journalisée. */
 export async function decideConversion(ctx: Context, conversionId: string, decision: "APPROVE" | "REJECT" | "REVERSE" | "HOLD", reason: string, actorId: string): Promise<void> {
-  const conversion = await ctx.db.conversion.findUnique({ where: { id: conversionId }, include: { reward: true } });
+  const conversion = await ctx.db.conversion.findUnique({ where: { id: conversionId }, include: { reward: { include: { partner: { select: { holdDays: true } } } } } });
   if (!conversion) throw notFound("Conversion");
   const reward = conversion.reward;
+  // L'audit suit la décision effective : une tentative refusée par un contrôle
+  // ne doit pas laisser croire qu'elle a eu lieu.
+  const record = () => audit(ctx.db, { actorId, action: `conversion.${decision.toLowerCase()}`, entity: "conversion", entityId: conversionId, before: { status: conversion.status, reward: reward?.status ?? null }, reason });
   if (decision === "APPROVE") {
     if (conversion.status !== "PENDING" || !reward) throw conflict("CONVERSION_CLOSED", "Cette conversion n'attend plus de décision");
     if (conversion.flags.includes("AWAITING_PARTNER")) throw conflict("AWAITING_PARTNER", "Le partenaire n'a pas encore confirmé cette conversion");
-    await releaseReward(ctx, reward.id, actorId);
     await ctx.db.fraudEvent.updateMany({ where: { conversionId, status: { in: ["OPEN", "REVIEWING"] } }, data: { status: "DISMISSED", handledBy: actorId, handledAt: ctx.now(), resolution: reason } });
+    // L'examen lève le doute, pas le délai du partenaire : tant que celui-ci
+    // court, le revenu n'est pas acquis (CDC 32). Le délai d'examen ajouté à
+    // la création, lui, n'a plus d'objet.
+    const partnerDue = new Date(reward.createdAt.getTime() + reward.partner.holdDays * 86_400_000);
+    if (partnerDue > ctx.now()) {
+      await ctx.db.reward.updateMany({ where: { id: reward.id, status: { in: ["PENDING", "UNDER_REVIEW"] } }, data: { status: "PENDING", availableAt: partnerDue } });
+      await ctx.db.conversionEvent.create({ data: { conversionId, kind: "REVIEWED", actorId, details: { reason, availableAt: partnerDue.toISOString() } } });
+      await record();
+      return;
+    }
+    await releaseReward(ctx, reward.id, actorId);
+    await record();
     return;
   }
   if (decision === "HOLD") {
     const held = await ctx.db.reward.updateMany({ where: { conversionId, status: "PENDING" }, data: { status: "UNDER_REVIEW" } });
     if (held.count === 0) throw conflict("CONVERSION_CLOSED", "Cette conversion n'attend plus de décision");
     await ctx.db.conversionEvent.create({ data: { conversionId, kind: "HELD", actorId, details: { reason } } });
+    await record();
     return;
   }
   const amount = await transact(ctx, async (tx) => {
@@ -419,6 +434,7 @@ export async function decideConversion(ctx: Context, conversionId: string, decis
     if (fresh.offerId) await tx.userOffer.updateMany({ where: { userId: fresh.userId, offerId: fresh.offerId }, data: { status: "REJECTED" } });
     return reversed?.amount ?? 0n;
   });
+  await record();
   await notify(ctx, {
     userId: conversion.userId,
     type: decision === "REJECT" ? "OFFER_REJECTED" : "REWARD_REVERSED",

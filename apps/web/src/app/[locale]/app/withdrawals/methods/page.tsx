@@ -9,6 +9,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/app/page";
 import { ConfirmAction } from "@/components/app/confirm";
 import { Empty, ErrorState, RowsSkeleton } from "@/components/app/data";
+import { ReauthFields, reauthKind } from "@/components/member/reauth";
 import { useAccount } from "@/components/member/shell";
 import { channelName } from "@/components/member/withdrawals";
 import { api } from "@/lib/api";
@@ -76,18 +77,17 @@ function AddMethod({ channels, open, onOpenChange }: { channels: Channels; open:
           </label>
           <div className="border-t border-line pt-4">
             <p className="mb-3 text-[13px] text-muted">{t("reauth")}</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {account.data?.hasPassword ? (
-                <Field label={t("password")} error={fieldError(errors.password?.message)}>
-                  {(props) => <Input type="password" autoComplete="current-password" {...props} {...form.register("password")} />}
-                </Field>
-              ) : null}
-              {account.data?.mfaEnabled ? (
-                <Field label={t("code")} error={fieldError(errors.code?.message)}>
-                  {(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} {...props} {...form.register("code")} />}
-                </Field>
-              ) : null}
-            </div>
+            {account.data ? (
+              <ReauthFields
+                kind={reauthKind(account.data)}
+                value={{ password: form.watch("password") ?? "", code: form.watch("code") ?? "" }}
+                onChange={(next) => {
+                  form.setValue("password", next.password);
+                  form.setValue("code", next.code);
+                }}
+                errors={{ password: fieldError(errors.password?.message), code: fieldError(errors.code?.message) }}
+              />
+            ) : null}
           </div>
           <DialogActions>
             <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>

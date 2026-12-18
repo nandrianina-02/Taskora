@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button, Dialog, DialogActions, DialogContent, Field, Input, Notice, cn, toast } from "@taskora/ui";
-import { changePasswordSchema, mfaCodeSchema } from "@taskora/validation";
+import { changePasswordSchema, mfaEnableSchema } from "@taskora/validation";
 import { Ban, Copy, Download, KeyRound, LogOut, Monitor, ShieldCheck, ShieldOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
@@ -17,16 +17,17 @@ import { countryLabel, date, relative } from "@/lib/format";
 import { applyServerErrors, useFieldError, useZodForm } from "@/lib/forms";
 import { invalidate, useAction, useApi } from "@/lib/hooks";
 import { useSearch } from "@/lib/search";
+import { ReauthFields, reauthKind } from "@/components/member/reauth";
 
 function PasswordForm({ account }: { account: Account }) {
   const t = useTranslations("member.settings.security.password");
   const fieldError = useFieldError();
   const { run, fail, pending } = useAction();
-  const form = useZodForm(changePasswordSchema, { currentPassword: "", password: "" });
+  const form = useZodForm(changePasswordSchema, { currentPassword: "", password: "", code: "" });
   const { errors } = form.formState;
   const submit = form.handleSubmit(async (values) => {
     try {
-      await run(() => api("/auth/password", { body: { password: values.password, currentPassword: values.currentPassword || undefined } }), { quiet: true, success: t("done"), refresh: ["/users/me", "/auth/sessions"] });
+      await run(() => api("/auth/password", { body: { password: values.password, currentPassword: values.currentPassword || undefined, code: values.code || undefined } }), { quiet: true, success: t("done"), refresh: ["/users/me", "/auth/sessions"] });
       form.reset();
     } catch (error) {
       if (!applyServerErrors(form as never, error)) fail(error);
@@ -43,6 +44,15 @@ function PasswordForm({ account }: { account: Account }) {
       <Field label={t("new")} error={fieldError(errors.password?.message)}>
         {(props) => <PasswordInput autoComplete="new-password" {...props} {...form.register("password")} />}
       </Field>
+      {/* Premier mot de passe d'un compte Google : il faut d'abord prouver son identité. */}
+      {!account.hasPassword ? (
+        <ReauthFields
+          kind={reauthKind(account)}
+          value={{ password: "", code: form.watch("code") ?? "" }}
+          onChange={(next) => form.setValue("code", next.code)}
+          errors={{ code: fieldError(errors.code?.message) }}
+        />
+      ) : null}
       <div>
         <Button type="submit" variant="secondary" pending={pending}>
           <KeyRound />
@@ -112,7 +122,7 @@ function MfaSection({ account }: { account: Account }) {
   const [codes, setCodes] = useState<string[] | null>(null);
   const [disabling, setDisabling] = useState(false);
   const [reauth, setReauth] = useState({ password: "", code: "" });
-  const form = useZodForm(mfaCodeSchema, { code: "" });
+  const form = useZodForm(mfaEnableSchema, { code: "", password: "", emailCode: "" });
 
   useEffect(() => {
     if (!setup) return;
@@ -130,7 +140,8 @@ function MfaSection({ account }: { account: Account }) {
 
   const enable = form.handleSubmit(async (values) => {
     try {
-      const result = await run(() => api<MfaEnabled>("/auth/mfa/enable", { body: values }), { quiet: true, success: t("enabled") });
+      const body = { code: values.code, password: values.password || undefined, emailCode: values.emailCode || undefined };
+      const result = await run(() => api<MfaEnabled>("/auth/mfa/enable", { body }), { quiet: true, success: t("enabled") });
       if (result) {
         setCodes(result.recoveryCodes);
         setSetup(null);
@@ -174,10 +185,7 @@ function MfaSection({ account }: { account: Account }) {
                 });
               }}
             >
-              {account.hasPassword ? (
-                <Field label={t("password")}>{(props) => <PasswordInput autoComplete="current-password" value={reauth.password} onChange={(event) => setReauth({ ...reauth, password: event.target.value })} {...props} />}</Field>
-              ) : null}
-              <Field label={t("code")}>{(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} value={reauth.code} onChange={(event) => setReauth({ ...reauth, code: event.target.value })} {...props} />}</Field>
+              <ReauthFields kind="mfa" value={reauth} onChange={setReauth} />
               <DialogActions>
                 <Button type="button" variant="secondary" onClick={() => setDisabling(false)}>
                   {tCommon("cancel")}
@@ -209,13 +217,25 @@ function MfaSection({ account }: { account: Account }) {
             <p className="mt-1 break-all font-mono text-sm text-ink">{setup.secret}</p>
           </div>
         </div>
-        <form onSubmit={enable} noValidate className="flex flex-wrap items-end gap-3">
-          <Field label={t("code")} error={fieldError(form.formState.errors.code?.message)}>
-            {(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} className="tabular w-40" {...props} {...form.register("code")} />}
-          </Field>
-          <Button type="submit" pending={pending}>
-            {t("confirm")}
-          </Button>
+        <form onSubmit={enable} noValidate className="flex max-w-md flex-col gap-4">
+          {/* La preuve actuelle d'abord : la double authentification la remplacera ensuite. */}
+          <ReauthFields
+            kind={account.hasPassword ? "password" : "email"}
+            value={{ password: form.watch("password") ?? "", code: form.watch("emailCode") ?? "" }}
+            onChange={(next) => {
+              form.setValue("password", next.password);
+              form.setValue("emailCode", next.code);
+            }}
+            errors={{ password: fieldError(form.formState.errors.password?.message), code: fieldError(form.formState.errors.emailCode?.message) }}
+          />
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label={t("code")} error={fieldError(form.formState.errors.code?.message)}>
+              {(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} className="tabular w-40" {...props} {...form.register("code")} />}
+            </Field>
+            <Button type="submit" pending={pending}>
+              {t("confirm")}
+            </Button>
+          </div>
         </form>
       </div>
     );

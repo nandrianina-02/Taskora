@@ -22,13 +22,14 @@ import type { Adapter, FieldSpec, PartnerFile, Partners } from "../types";
 
 const STATUSES = ["DRAFT", "TESTING", "ACTIVE", "PAUSED", "DISABLED"] as const;
 
+/** États écrits par le test de connexion et la synchronisation (packages/core). */
 function Connection({ value }: { value: string }) {
   const t = useTranslations("admin.partners.connection");
-  const known = ["OK", "FAILING", "UNKNOWN"].includes(value);
+  const known = ["OK", "FAILED", "UNKNOWN"].includes(value);
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[13px]", value === "OK" ? "text-ink" : value === "FAILING" ? "text-danger" : "text-muted")}>
-      <span className={cn("size-1.5 rounded-full", value === "OK" ? "bg-gain" : value === "FAILING" ? "bg-danger" : "bg-line-strong")} aria-hidden="true" />
-      {known ? t(value as "OK" | "FAILING" | "UNKNOWN") : value}
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px]", value === "OK" ? "text-ink" : value === "FAILED" ? "text-danger" : "text-muted")}>
+      <span className={cn("size-1.5 rounded-full", value === "OK" ? "bg-gain" : value === "FAILED" ? "bg-danger" : "bg-line-strong")} aria-hidden="true" />
+      {known ? t(value as "OK" | "FAILED" | "UNKNOWN") : value}
     </span>
   );
 }

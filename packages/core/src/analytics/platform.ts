@@ -83,7 +83,7 @@ export async function workQueues(ctx: Context) {
     ctx.db.webhookEvent.count({ where: { status: "FAILED" } }),
     ctx.db.financialAdjustment.count({ where: { status: "PENDING_APPROVAL" } }),
     ctx.db.contactMessage.count({ where: { handledAt: null } }),
-    ctx.db.partner.count({ where: { status: "ACTIVE", connectionStatus: "ERROR" } }),
+    ctx.db.partner.count({ where: { status: "ACTIVE", connectionStatus: "FAILED" } }),
     ctx.db.userVerification.count({ where: { status: "PENDING", type: { in: ["IDENTITY", "ACCOUNT"] } } }),
   ]);
   return {
@@ -165,7 +165,7 @@ export async function partnerReport(ctx: Context, from: Date, to: Date) {
       userMicros: BigInt(delay?.users ?? 0n),
       conversionRate: ratio(total, started),
       validationHours: delay?.hours ?? null,
-      syncErrors: syncs.filter((item) => item.status === "ERROR").reduce((sum, item) => sum + item._count, 0),
+      syncErrors: syncs.filter((item) => item.status === "FAILED").reduce((sum, item) => sum + item._count, 0),
     };
   });
 }

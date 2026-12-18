@@ -103,12 +103,17 @@ export async function setUserStatus(ctx: Context, id: string, input: { status: "
     await audit(tx, { actorId: actor.id, action: "user.status", entity: "user", entityId: id, before: { status: target.status }, after: { status, until: input.until }, reason: input.reason, origin: actor });
   });
   if (input.status === "BANNED") await revokeSessions(ctx, id, { reason: "BANNED" });
-  await notify(ctx, { userId: id, type: "ACCOUNT_STATUS", params: { status: input.status, reason: input.reason }, link: "/app/disputes" });
+  // Un compte fermé n'a plus de session : sa contestation passe par la page Contact, publique.
+  await notify(ctx, { userId: id, type: "ACCOUNT_STATUS", params: { status: input.status, reason: input.reason }, link: input.status === "BANNED" ? "/contact" : "/app/disputes" });
 }
 
 export async function addNote(ctx: Context, userId: string, body: string, actor: Actor): Promise<void> {
   if (!(await ctx.db.user.count({ where: { id: userId } }))) throw notFound("Utilisateur");
-  await ctx.db.userNote.create({ data: { userId, authorId: actor.id, body } });
+  await ctx.db.$transaction(async (tx) => {
+    const note = await tx.userNote.create({ data: { userId, authorId: actor.id, body } });
+    // Le texte reste dans la note : le journal garde qui a écrit, quand et sur qui.
+    await audit(tx, { actorId: actor.id, action: "user.note", entity: "user", entityId: userId, after: { noteId: note.id }, origin: actor });
+  });
 }
 
 /** Changement de pays instruit par l'équipe, après échange avec le membre. */
