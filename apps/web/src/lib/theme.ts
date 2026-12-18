@@ -28,11 +28,11 @@ function subscribe(onChange: () => void): () => void {
 }
 
 export function useTheme(): { theme: ThemeChoice; resolved: "light" | "dark"; setTheme: (choice: ThemeChoice) => void } {
-  const theme = useSyncExternalStore(subscribe, () => (localStorage.getItem(KEY) as ThemeChoice | null) ?? "system", () => "system" as ThemeChoice);
+  const theme = useSyncExternalStore(subscribe, () => (localStorage.getItem(KEY) as ThemeChoice | null) ?? "system", (): ThemeChoice => "system");
   const resolved = useSyncExternalStore(
     subscribe,
-    () => (document.documentElement.classList.contains("dark") ? "dark" : "light"),
-    () => "light" as const,
+    (): "light" | "dark" => (document.documentElement.classList.contains("dark") ? "dark" : "light"),
+    (): "light" | "dark" => "light",
   );
   const setTheme = useCallback((choice: ThemeChoice) => {
     localStorage.setItem(KEY, choice);

@@ -4,11 +4,12 @@ import { Link } from "@/i18n/navigation";
 import type { PublicPath } from "@/i18n/routing";
 import type { PublicSettings } from "@/lib/api-types";
 import { publicApi } from "@/lib/server-api";
+import { settingText } from "@/lib/format";
 
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations("site");
   const settings = await publicApi<PublicSettings>("/settings", locale);
-  const legalName = String(settings?.values["platform.legalName"] ?? "").trim();
+  const legalName = settingText(settings?.values["platform.legalName"]);
   const columns: { title: string; links: { href: PublicPath; label: string }[] }[] = [
     {
       title: t("footer.platform"),

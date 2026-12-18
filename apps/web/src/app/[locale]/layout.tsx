@@ -50,7 +50,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       </head>
       <body className="min-h-screen antialiased">
         {/* Le site public et les écrans de connexion n'ont besoin que de ces textes ; l'espace membre et l'administration ajoutent les leurs. */}
-        <NextIntlClientProvider messages={pick(messages, ["meta", "common", "states", "status", "categories", "categoryHints", "levels", "ledger", "ticketCategories", "errors", "cookies", "site", "auth"])}>
+        <NextIntlClientProvider messages={pick(messages, ["meta", "common", "states", "status", "categories", "categoryHints", "levels", "ledger", "ticketCategories", "errors", "validation", "cookies", "site", "auth"])}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>
       </body>

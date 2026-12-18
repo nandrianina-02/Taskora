@@ -5,7 +5,7 @@ import { PageIntro, Section } from "@/components/site/blocks";
 import { ChannelTable } from "@/components/site/channels";
 import type { Locale } from "@/i18n/routing";
 import type { PublicChannels, PublicSettings } from "@/lib/api-types";
-import { usd } from "@/lib/format";
+import { settingText, usd } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { publicApi } from "@/lib/server-api";
 
@@ -23,7 +23,7 @@ export default async function PayoutsPage({ params }: Props) {
   const t = await getTranslations("site.payoutsPage");
   const [channels, settings] = await Promise.all([publicApi<PublicChannels>("/payout-channels", locale), publicApi<PublicSettings>("/settings", locale)]);
   const values = settings?.values ?? {};
-  const identityAbove = String(values["withdrawals.identityAbove"] ?? "");
+  const identityAbove = settingText(values["withdrawals.identityAbove"]);
   const checks = [
     t("checks.items.age", { days: Number(values["withdrawals.minAccountAgeDays"] ?? 7) }),
     t("checks.items.password", { hours: Number(values["withdrawals.passwordCooldownHours"] ?? 24) }),

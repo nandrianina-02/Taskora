@@ -16,7 +16,7 @@ export function ContactForm({ siteKey }: { siteKey: string | null }) {
   const t = useTranslations("site.contactPage");
   const locale = useLocale();
   const fieldError = useFieldError();
-  const { run, pending } = useAction();
+  const { run, fail, pending } = useAction();
   const [sent, setSent] = useState(false);
   const [captcha, setCaptcha] = useState<string | undefined>();
   const form = useZodForm(contactSchema, { name: "", email: "", topic: "GENERAL", message: "", website: "" });
@@ -27,7 +27,7 @@ export function ContactForm({ siteKey }: { siteKey: string | null }) {
       await run(() => api("/public/contact", { body: { ...values, captchaToken: captcha } }), { quiet: true });
       setSent(true);
     } catch (error) {
-      if (!applyServerErrors(form as never, error)) await run(() => Promise.reject(error));
+      if (!applyServerErrors(form as never, error)) fail(error);
     }
   });
 

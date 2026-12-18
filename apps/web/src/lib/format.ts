@@ -55,3 +55,8 @@ export function countryLabel(code: string | null | undefined, locale: string): s
     return code;
   }
 }
+
+/** Valeur d'un réglage public en texte : seules les chaînes et les nombres s'affichent, jamais un objet. */
+export function settingText(value: unknown): string {
+  return typeof value === "string" ? value.trim() : typeof value === "number" || typeof value === "boolean" ? String(value) : "";
+}

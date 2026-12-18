@@ -33,3 +33,33 @@ export function storeValue(key: string, value: string): void {
   window.localStorage.setItem(key, value);
   window.dispatchEvent(new Event(`taskora:${key}`));
 }
+
+// Horloge partagée, relue chaque minute : les écrans comparent des échéances
+// (« utilisable à partir de ») sans appeler Date.now pendant le rendu.
+let clock = 0;
+const ticking = new Set<() => void>();
+let timer: number | undefined;
+
+function subscribeClock(onChange: () => void): () => void {
+  ticking.add(onChange);
+  if (ticking.size === 1) {
+    clock = Date.now();
+    timer = window.setInterval(() => {
+      clock = Date.now();
+      for (const listener of ticking) listener();
+    }, 60_000);
+  }
+  return () => {
+    ticking.delete(onChange);
+    if (!ticking.size) window.clearInterval(timer);
+  };
+}
+
+/** Heure courante en millisecondes, 0 tant que la page n'est pas affichée dans le navigateur. */
+export function useNow(): number {
+  return useSyncExternalStore(
+    subscribeClock,
+    () => clock,
+    () => 0,
+  );
+}

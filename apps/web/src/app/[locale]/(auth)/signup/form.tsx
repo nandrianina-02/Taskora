@@ -34,7 +34,7 @@ export function SignupForm({ countries, referral, googleEnabled, siteKey }: { co
     email: "",
     password: "",
     country: "",
-    locale: locale as "fr" | "en",
+    locale,
     birthDate: "",
     referralCode: referral,
     website: "",

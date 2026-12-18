@@ -9,7 +9,7 @@ export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
 
-export function DialogContent({ className, children, title, description, closeLabel, wide, ...props }: ComponentProps<typeof D.Content> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
+export function DialogContent({ className, children, title, description, closeLabel, wide, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
   return (
     <D.Portal>
       <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45" />

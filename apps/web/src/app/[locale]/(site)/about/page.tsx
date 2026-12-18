@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing";
 import type { PublicSettings } from "@/lib/api-types";
 import { pageMetadata } from "@/lib/seo";
 import { publicApi } from "@/lib/server-api";
+import { settingText } from "@/lib/format";
 
 type Props = { params: Promise<{ locale: Locale }> };
 
@@ -19,7 +20,7 @@ export default async function AboutPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("site.about");
   const settings = await publicApi<PublicSettings>("/settings", locale);
-  const value = (key: string) => String(settings?.values[key] ?? "").trim();
+  const value = (key: string) => settingText(settings?.values[key]);
   const operator = [
     { label: t("operator.name"), value: value("platform.legalName") },
     { label: t("operator.address"), value: value("platform.legalAddress") },

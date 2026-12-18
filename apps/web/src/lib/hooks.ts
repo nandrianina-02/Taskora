@@ -3,7 +3,7 @@
 import { toast } from "@taskora/ui";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
-import { api, ApiError, toApiError } from "./api";
+import { api, toApiError, type ApiError } from "./api";
 
 interface Entry {
   data?: unknown;
@@ -56,7 +56,9 @@ export function useApi<T>(path: string | null, options: { keep?: boolean } = {})
   // Pendant une pagination, garder la page précédente évite un clignotement.
   const data = (current?.data ?? (options.keep ? state.entry.data : undefined)) as T | undefined;
   const reload = useCallback(() => setTick((value) => value + 1), []);
-  return { data, error: current?.error, loading: data === undefined && !current?.error, reload };
+  // Vrai quand on affiche l'ancienne réponse en attendant la nouvelle : l'écran l'atténue au lieu de la vider.
+  const stale = Boolean(options.keep && current?.data === undefined && !current?.error && state.entry.data !== undefined);
+  return { data, error: current?.error, loading: data === undefined && !current?.error, stale, reload };
 }
 
 /** Traduit une erreur de l'API : texte connu par code, sinon message du serveur. */
@@ -101,5 +103,19 @@ export function useAction() {
     },
     [errorText],
   );
-  return { run, pending };
+  /** Variante qui dit seulement si l’écriture a réussi : pratique pour fermer une boîte de dialogue. */
+  const attempt = useCallback(
+    async (task: () => Promise<unknown>, options: { success?: string; refresh?: string | string[] } = {}): Promise<boolean> => {
+      let ok = false;
+      await run(async () => {
+        await task();
+        ok = true;
+      }, options);
+      return ok;
+    },
+    [run],
+  );
+  /** Affiche une erreur déjà reçue, avec le même texte qu'une écriture qui échoue. */
+  const fail = useCallback((error: unknown) => void toast.error(errorText(error)), [errorText]);
+  return { run, attempt, fail, pending };
 }

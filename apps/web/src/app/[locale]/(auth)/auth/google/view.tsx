@@ -44,7 +44,7 @@ function CompleteForm({ ticket, countries }: { ticket: string; countries: Countr
   const errorText = useErrorText();
   const { run, pending } = useAction();
   const [failure, setFailure] = useState<string | null>(null);
-  const form = useZodForm(googleCompleteSchema, { ticket, country: "", birthDate: "", locale: locale as "fr" | "en" });
+  const form = useZodForm(googleCompleteSchema, { ticket, country: "", birthDate: "", locale });
   const { errors } = form.formState;
   const minAge = countries.find((country) => country.code === form.watch("country"))?.minAge ?? 18;
   const submit = form.handleSubmit(async (values) => {
