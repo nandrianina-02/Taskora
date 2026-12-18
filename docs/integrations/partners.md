@@ -26,9 +26,11 @@ l'administration.
    statut `DRAFT` ou `DISABLED` reçoivent 404. Les statuts `TESTING`, `ACTIVE`
    et `PAUSED` sont acceptés.
 3. Si la liste « Adresses IP autorisées » n'est pas vide, l'adresse de l'appelant
-   doit y figurer **à l'identique** : la comparaison est une égalité de chaînes,
-   sans notation CIDR (`process.ts`, `allowedIps.includes`). Une plage doit donc
-   être saisie adresse par adresse.
+   doit y figurer, seule ou dans une plage CIDR (`203.0.113.0/24`,
+   `2001:db8::/32`). La vérification (`packages/core/src/partners/addresses.ts`)
+   ramène la forme IPv6 d'une adresse IPv4 (`::ffff:203.0.113.9`) à sa forme
+   IPv4. Chaque entrée est validée à l'enregistrement. Derrière un proxy,
+   `TRUST_PROXY` doit être réglé, sinon l'adresse vue est celle du proxy.
 4. La signature est vérifiée sur l'URL reconstituée à partir de `API_URL` et de
    la chaîne de paramètres reçue telle quelle. Pour les partenaires qui signent
    l'URL entière (BitLabs, AdGem, modes `url-hmac` du connecteur configurable),

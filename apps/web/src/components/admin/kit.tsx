@@ -237,7 +237,8 @@ interface FieldProps<T extends FieldValues, O> {
 function useError<T extends FieldValues, O>(form: UseFormReturn<T, unknown, O>, name: Path<T>) {
   const translate = useFieldError();
   const found: unknown = get(form.formState.errors, name);
-  const error = found as { message?: string } | undefined;
+  // Une liste porte ses erreurs élément par élément : on montre la première.
+  const error = (Array.isArray(found) ? found.find(Boolean) : found) as { message?: string } | undefined;
   return translate(error?.message);
 }
 

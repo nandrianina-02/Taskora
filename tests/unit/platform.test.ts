@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCipher, hashPassword, loadConfig, period, toCsv, totpCode, verifyPassword, verifyTotp, inspectFile } from "@taskora/core";
+import { createCipher, hashPassword, ipAllowed, loadConfig, period, toCsv, totpCode, verifyPassword, verifyTotp, inspectFile } from "@taskora/core";
 import { DEFAULT_ROLES, SENSITIVE_PERMISSIONS } from "@taskora/shared";
-import { passwordSchema, registerSchema, withdrawalRequestSchema, usdAmount } from "@taskora/validation";
+import { partnerSchema, passwordSchema, registerSchema, withdrawalRequestSchema, usdAmount } from "@taskora/validation";
 import { TEST_ENV } from "../support/context.ts";
 
 test("mot de passe : empreinte salée et vérification", async () => {
@@ -80,4 +80,23 @@ test("un fichier est jugé sur son contenu, pas sur son nom", () => {
   assert.throws(() => inspectFile("avatar", Buffer.from("<svg onload=alert(1)>")), /Format/);
   assert.throws(() => inspectFile("avatar", Buffer.from("%PDF-1.7")), /Format/);
   assert.throws(() => inspectFile("avatar", Buffer.concat([png, Buffer.alloc(3 * 1024 * 1024)])), /volumineux/);
+});
+
+test("adresses des partenaires : adresses isolées et plages CIDR", () => {
+  const list = ["203.0.113.0/24", "198.51.100.7", "2001:db8::/32"];
+  assert.equal(ipAllowed([], undefined), true, "une liste vide laisse la signature décider");
+  assert.equal(ipAllowed(list, undefined), false);
+  assert.equal(ipAllowed(list, "203.0.113.42"), true);
+  assert.equal(ipAllowed(list, "203.0.114.1"), false);
+  assert.equal(ipAllowed(list, "198.51.100.7"), true);
+  assert.equal(ipAllowed(list, "198.51.100.8"), false);
+  assert.equal(ipAllowed(list, "::ffff:203.0.113.9"), true, "forme IPv6 d'une adresse IPv4");
+  assert.equal(ipAllowed(list, "2001:db8:1::5"), true);
+  assert.equal(ipAllowed(list, "pas-une-adresse"), false);
+  assert.equal(ipAllowed(["10.0.0.0/99", "10.0.0.1"], "10.0.0.1"), true, "une entrée invalide est ignorée");
+  const base = { slug: "essai", adapter: "sandbox", name: "Essai" };
+  assert.equal(partnerSchema.safeParse({ ...base, allowedIps: [" 203.0.113.0/24 ", "2001:db8::1"] }).success, true);
+  const refused = partnerSchema.safeParse({ ...base, allowedIps: ["203.0.113.0/33"] });
+  assert.equal(refused.success, false);
+  assert.equal(refused.error?.issues[0]?.message, "ipAddress");
 });

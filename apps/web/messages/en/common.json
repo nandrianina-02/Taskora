@@ -426,6 +426,7 @@
     "url": "Invalid web address.",
     "phone": "Invalid number: include the country code.",
     "csv": "Invalid list.",
-    "invalid": "Invalid value."
+    "invalid": "Invalid value.",
+    "ipAddress": "Invalid IP address or CIDR range."
   }
 }

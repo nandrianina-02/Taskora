@@ -484,6 +484,10 @@
                     "type": "string",
                     "minLength": 12,
                     "maxLength": 128
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 20
                   }
                 },
                 "required": [
@@ -543,6 +547,14 @@
                     "type": "string",
                     "minLength": 6,
                     "maxLength": 20
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  },
+                  "emailCode": {
+                    "type": "string",
+                    "maxLength": 20
                   }
                 },
                 "required": [
@@ -562,6 +574,27 @@
             "cookie": []
           }
         ],
+        "summary": "Active la double authentification : code de l'application, plus mot de passe ou code e-mail",
+        "tags": [
+          "Authentification"
+        ]
+      }
+    },
+    "/api/v1/auth/reauth-code": {
+      "post": {
+        "operationId": "AuthController_reauthCode",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Envoie un code de confirmation par e-mail, pour un compte sans mot de passe ni double authentification",
         "tags": [
           "Authentification"
         ]
@@ -1038,6 +1071,10 @@
                   "password": {
                     "type": "string",
                     "maxLength": 128
+                  },
+                  "code": {
+                    "type": "string",
+                    "maxLength": 20
                   }
                 },
                 "required": [
@@ -4672,8 +4709,7 @@
                     "maxItems": 50,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 50
+                      "type": "string"
                     }
                   },
                   "settings": {
@@ -4852,8 +4888,7 @@
                     "maxItems": 50,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 50
+                      "type": "string"
                     }
                   },
                   "settings": {
@@ -6312,6 +6347,45 @@
           }
         ],
         "summary": "Transmet au prestataire ; jamais deux fois pour le même retrait (CDC 10.5)",
+        "tags": [
+          "Administration : retraits"
+        ]
+      }
+    },
+    "/api/v1/admin/withdrawals/files": {
+      "post": {
+        "operationId": "AdminWithdrawalsController_proof",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Dépose la preuve d'un virement manuel, à joindre ensuite au constat (proofFileId)",
         "tags": [
           "Administration : retraits"
         ]

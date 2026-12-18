@@ -307,6 +307,7 @@
     "url": "Adresse web invalide.",
     "phone": "Numéro invalide : indiquez l’indicatif du pays.",
     "csv": "Liste invalide.",
-    "invalid": "Valeur invalide."
+    "invalid": "Valeur invalide.",
+    "ipAddress": "Adresse IP ou plage CIDR invalide."
   }
 }

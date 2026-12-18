@@ -816,7 +816,7 @@
         "countriesHint": "Two-letter codes separated by commas: MG, FR.",
         "categories": "Categories",
         "allowedIps": "Allowed IP addresses",
-        "allowedIpsHint": "One per line. Empty: any address, the signature decides.",
+        "allowedIpsHint": "One address or CIDR range per line, for example 203.0.113.0/24. Empty: any address, the signature decides.",
         "settings": "Connector settings"
       },
       "adapter": {

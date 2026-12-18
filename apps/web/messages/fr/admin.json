@@ -816,7 +816,7 @@
         "countriesHint": "Codes à deux lettres séparés par des virgules : MG, FR.",
         "categories": "Catégories",
         "allowedIps": "Adresses IP autorisées",
-        "allowedIpsHint": "Une par ligne. Vide : toute adresse, la signature faisant foi.",
+        "allowedIpsHint": "Une adresse ou une plage CIDR par ligne, par exemple 203.0.113.0/24. Vide : toute adresse, la signature faisant foi.",
         "settings": "Réglages du connecteur"
       },
       "adapter": {

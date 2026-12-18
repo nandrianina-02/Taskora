@@ -340,7 +340,7 @@ test("une approbation manuelle ne raccourcit pas le délai du partenaire", async
   // Le doute est levé tout de suite, mais le partenaire peut encore annuler
   // pendant sept jours : rien n'est disponible avant (CDC 32).
   await conversions.decideConversion(ctx, conversion.id, "APPROVE", "Parcours vérifié", admin.id);
-  const reward = await ctx.db.reward.findUniqueOrThrow({ where: { id: conversion.reward!.id } });
+  const reward = await ctx.db.reward.findFirstOrThrow({ where: { conversionId: conversion.id } });
   assert.equal(reward.status, "PENDING");
   assert.equal((await funds(user)).available, 0n);
   const audits = await ctx.db.auditLog.count({ where: { entity: "conversion", entityId: conversion.id, action: "conversion.approve" } });

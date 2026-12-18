@@ -328,7 +328,8 @@ export const partnerSchema = z.object({
   allCountries: z.boolean().default(false),
   countries: z.array(countryCode).max(250).default([]),
   categories: z.array(z.enum(CATEGORY_CODES)).max(6).default([]),
-  allowedIps: z.array(z.string().trim().max(50)).max(50).default([]),
+  // Adresse isolée ou plage CIDR, en IPv4 comme en IPv6 (CDC 7.5).
+  allowedIps: z.array(z.string().trim().pipe(z.union([z.ipv4(), z.ipv6(), z.cidrv4(), z.cidrv6()], { error: "ipAddress" }))).max(50).default([]),
   settings: z.record(z.string().max(60), z.union([z.string().max(500), z.number(), z.boolean()])).default({}),
 });
 export const partnerUpdateSchema = partnerSchema.omit({ slug: true, adapter: true }).partial();

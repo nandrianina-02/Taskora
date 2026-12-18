@@ -20,6 +20,7 @@ export * as emails from "./communication/emails.js";
 export * as support from "./communication/support.js";
 export * as partners from "./partners/manage.js";
 export * as credentials from "./partners/credentials.js";
+export { ipAllowed } from "./partners/addresses.js";
 export * as sync from "./offers/sync.js";
 export * as catalog from "./offers/catalog.js";
 export * as tasks from "./tasks/tasks.js";

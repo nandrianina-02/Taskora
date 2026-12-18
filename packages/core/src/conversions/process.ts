@@ -3,6 +3,7 @@ import { PostbackFormatError, type AdapterContext, type NormalizedEvent, type Pa
 import { notify } from "../communication/notify.js";
 import { conversionSignals, NEEDS_REVIEW, recordFraud } from "../fraud/signals.js";
 import { transact } from "../ledger/ledger.js";
+import { ipAllowed as callerAllowed } from "../partners/addresses.js";
 import { adapterContext } from "../partners/credentials.js";
 import { audit, lockRow, toJson, type Context } from "../platform/context.js";
 import { reference, sha256Hex } from "../platform/crypto.js";
@@ -36,7 +37,7 @@ export async function receiveWebhook(ctx: Context, incoming: IncomingWebhook) {
   const { adapter, context } = await adapterContext(ctx, partner);
   const request: PostbackRequest = { ...incoming, rawUrl: `${context.webhookUrl}${incoming.rawQuery}` };
 
-  const ipAllowed = partner.allowedIps.length === 0 || (incoming.ip !== undefined && partner.allowedIps.includes(incoming.ip));
+  const ipAllowed = callerAllowed(partner.allowedIps, incoming.ip);
   let verification: { valid: boolean; reason?: string };
   try {
     verification = ipAllowed ? adapter.verify(context, request) : { valid: false, reason: "Adresse IP non autorisée" };
