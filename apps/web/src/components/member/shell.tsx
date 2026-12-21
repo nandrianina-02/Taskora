@@ -57,13 +57,6 @@ function Banners({ account, wallet }: { account?: Account; wallet?: WalletSummar
       </Notice>,
     );
   }
-  if (account.deletionScheduledAt) {
-    items.push(
-      <Notice key="deletion" tone="danger">
-        {t("deletion", { date: date(account.deletionScheduledAt, locale, "day") })}
-      </Notice>,
-    );
-  }
   if (account.status === "SUSPENDED") {
     items.push(
       <Notice key="suspended" tone="danger">

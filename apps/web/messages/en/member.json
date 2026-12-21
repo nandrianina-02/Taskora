@@ -30,7 +30,6 @@
       "unverified": "Confirm your email address to access missions.",
       "resend": "Send the link again",
       "resent": "Link sent.",
-      "deletion": "Your account is scheduled for deletion on {date}. You can cancel it by signing in again.",
       "suspended": "Your account is suspended until {date}. Reason: {reason}",
       "limited": "Some features of your account are limited. Reason: {reason}",
       "frozen": "Your wallet is frozen. Reason: {reason}. Withdrawals are not possible while it is.",
@@ -264,7 +263,9 @@
         "IDENTITY_REQUIRED": "Above {amount} per year, identity verification is required.",
         "INSUFFICIENT_FUNDS": "Insufficient available balance.",
         "FEES_TOO_HIGH": "The fees exceed the requested amount.",
-        "UNKNOWN": "Withdrawal not possible right now."
+        "UNKNOWN": "Withdrawal not possible right now.",
+        "ACCOUNT_UNDER_REVIEW": "Your account is being reviewed: withdrawals will resume once the review is complete.",
+        "ACCOUNT_RESTRICTED": "Your account is restricted: withdrawals are unavailable. Contact support to learn why."
       },
       "fix": {
         "verify": "Verify my identity",
@@ -438,7 +439,8 @@
         "REFERRAL_JOINED": "A referee just signed up with your link.",
         "REFERRAL_REWARDED": "Referral bonus: {amount}.",
         "DATA_EXPORT_READY": "Your data export is ready.",
-        "OTHER": "New message on your account."
+        "OTHER": "New message on your account.",
+        "DELETION_CANCELLED": "The scheduled deletion of your account is cancelled."
       }
     },
     "support": {

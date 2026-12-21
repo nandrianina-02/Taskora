@@ -70,6 +70,7 @@ export const NOTIFICATION_TYPES = {
   REFERRAL_JOINED: "referrals",
   REFERRAL_REWARDED: "referrals",
   DATA_EXPORT_READY: "security",
+  DELETION_CANCELLED: "security",
 } as const satisfies Record<string, NotificationGroup>;
 export type NotificationType = keyof typeof NOTIFICATION_TYPES;
 

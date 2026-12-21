@@ -105,6 +105,10 @@ export const EMAIL_TEMPLATES = {
     fr: { subject: `Réponse à votre demande ${text(p, "reference")}`, body: ["L'équipe vous a répondu :", text(p, "excerpt")], action: "Lire la réponse" },
     en: { subject: `Reply to your request ${text(p, "reference")}`, body: ["The team replied:", text(p, "excerpt")], action: "Read the reply" },
   }),
+  DELETION_CANCELLED: () => ({
+    fr: { subject: "La suppression de votre compte est annulée", body: ["Vous vous êtes reconnecté : la suppression programmée de votre compte est annulée et vos gains sont conservés.", "Si ce n'était pas vous, changez votre mot de passe et écrivez-nous."], action: "Vérifier mes appareils" },
+    en: { subject: "Your account deletion is cancelled", body: ["You signed in again: the scheduled deletion of your account is cancelled and your earnings are kept.", "If it was not you, change your password and contact us."], action: "Check my devices" },
+  }),
   DATA_EXPORT_READY: () => ({
     fr: { subject: "Vos données sont prêtes", body: ["La copie de vos données personnelles peut être téléchargée depuis vos paramètres pendant sept jours."], action: "Télécharger" },
     en: { subject: "Your data is ready", body: ["The copy of your personal data can be downloaded from your settings for seven days."], action: "Download" },

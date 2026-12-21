@@ -30,7 +30,6 @@
       "unverified": "Confirmez votre adresse e-mail pour accéder aux missions.",
       "resend": "Renvoyer le lien",
       "resent": "Lien envoyé.",
-      "deletion": "La suppression de votre compte est prévue le {date}. Vous pouvez l'annuler en vous reconnectant.",
       "suspended": "Votre compte est suspendu jusqu'au {date}. Motif : {reason}",
       "limited": "Certaines fonctions de votre compte sont limitées. Motif : {reason}",
       "frozen": "Votre portefeuille est gelé. Motif : {reason}. Les retraits sont impossibles tant qu'il l'est.",
@@ -264,7 +263,9 @@
         "IDENTITY_REQUIRED": "Au-delà de {amount} par an, une vérification d'identité est demandée.",
         "INSUFFICIENT_FUNDS": "Solde disponible insuffisant.",
         "FEES_TOO_HIGH": "Les frais dépassent le montant demandé.",
-        "UNKNOWN": "Retrait impossible pour le moment."
+        "UNKNOWN": "Retrait impossible pour le moment.",
+        "ACCOUNT_UNDER_REVIEW": "Votre compte est en cours de vérification : les retraits reprendront une fois l'examen terminé.",
+        "ACCOUNT_RESTRICTED": "Votre compte est restreint : les retraits sont indisponibles. Écrivez au support pour en connaître la raison."
       },
       "fix": {
         "verify": "Vérifier mon identité",
@@ -438,7 +439,8 @@
         "REFERRAL_JOINED": "Un filleul vient de s'inscrire avec votre lien.",
         "REFERRAL_REWARDED": "Bonus de parrainage : {amount}.",
         "DATA_EXPORT_READY": "L'export de vos données est prêt.",
-        "OTHER": "Nouveau message sur votre compte."
+        "OTHER": "Nouveau message sur votre compte.",
+        "DELETION_CANCELLED": "La suppression programmée de votre compte est annulée."
       }
     },
     "support": {

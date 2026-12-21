@@ -229,6 +229,7 @@ export async function openSession(ctx: Context, user: User, origin: Origin, opti
   const ipHash = origin.ip ? ctx.cipher.fingerprint("ip", origin.ip) : null;
   const label = deviceLabel(origin.userAgent);
 
+  let deletionCancelled = false;
   const isNewDevice = await ctx.db.$transaction(async (tx) => {
     let deviceId: string | null = null;
     let fresh = false;
@@ -244,11 +245,16 @@ export async function openSession(ctx: Context, user: User, origin: Origin, opti
       data: { userId: user.id, tokenHash: sha256Hex(token), deviceId, ip: origin.ip, country: origin.country, userAgent: origin.userAgent?.slice(0, 400), mfaVerifiedAt: options.mfa ? now : null, expiresAt },
     });
     await tx.user.update({ where: { id: user.id }, data: { lastLoginAt: now } });
-    // Se reconnecter vaut renoncement à une suppression programmée.
-    await tx.dataRequest.updateMany({ where: { userId: user.id, type: "DELETION", status: "PENDING" }, data: { status: "CANCELLED", completedAt: now } });
+    // Se reconnecter vaut renoncement à une suppression programmée ; le membre
+    // en est prévenu, car la demande avait coupé toutes ses sessions.
+    const cancelled = await tx.dataRequest.updateMany({ where: { userId: user.id, type: "DELETION", status: "PENDING" }, data: { status: "CANCELLED", completedAt: now } });
+    deletionCancelled = cancelled.count > 0;
     await securityEvent(tx, "LOGIN_SUCCESS", user.id, origin, { device: label, newDevice: fresh });
     return fresh;
   });
+  if (deletionCancelled) {
+    await notify(ctx, { userId: user.id, type: "DELETION_CANCELLED", params: {}, link: "/app/settings/security", dedupeKey: `deletion-cancelled:${user.id}:${now.getTime()}` });
+  }
   if (isNewDevice) {
     await notify(ctx, { userId: user.id, type: "SECURITY_NEW_LOGIN", params: { device: label, country: origin.country ?? "" }, link: "/app/settings/security", dedupeKey: `new-device:${user.id}:${deviceHash}` });
   }

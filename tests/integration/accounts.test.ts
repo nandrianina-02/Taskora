@@ -175,6 +175,7 @@ test("export des données puis suppression différée, annulée par une reconnex
   await users.requestDeletion(ctx, member, { password: PASSWORD }, origin(91));
   await auth.login(ctx, { email: member.email, password: PASSWORD }, origin(91));
   assert.equal((await ctx.db.dataRequest.findFirstOrThrow({ where: { userId: member.id, type: "DELETION" } })).status, "CANCELLED");
+  assert.equal(await ctx.db.notification.count({ where: { userId: member.id, type: "DELETION_CANCELLED" } }), 1, "le membre apprend que la suppression est annulée");
 
   // Nouvelle demande, laissée à son terme : le compte est anonymisé.
   await users.requestDeletion(ctx, member, { password: PASSWORD }, origin(91));
