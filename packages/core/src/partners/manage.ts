@@ -1,10 +1,31 @@
 import type { PartnerStatus, Prisma } from "@taskora/database";
 import { COMPLIANCE_ITEMS, isKnownCountry } from "@taskora/shared";
+import type { AdapterSettings, ConnectionTest, PartnerAdapter } from "@taskora/partner-engine";
 import type { partnerSchema, partnerUpdateSchema, z } from "@taskora/validation";
 import { alertTeam } from "../communication/notify.js";
 import { audit, type Actor, type Context } from "../platform/context.js";
 import { conflict, DomainError, isUniqueViolation, notFound } from "../platform/errors.js";
 import { adapterContext, webhookUrl } from "./credentials.js";
+
+const settingsOf = (settings: unknown): AdapterSettings => ({ settings: (settings ?? {}) as AdapterSettings["settings"] });
+
+/**
+ * Un partenaire dont la signature laisse la transaction ou le montant hors de
+ * son champ ne peut recevoir de notifications que de ses propres serveurs :
+ * sinon, une seule notification valide suffirait à en fabriquer d'autres
+ * (CDC 7.5, 32 : ne jamais payer deux fois ni inventer une conversion).
+ */
+/** Une notification signée reçue avec les clés en vigueur prouve la configuration. */
+async function signedSinceKeys(ctx: Context, partnerId: string, credentials: readonly { updatedAt: Date }[]): Promise<boolean> {
+  const since = new Date(Math.max(0, ...credentials.map((item) => item.updatedAt.getTime())));
+  return (await ctx.db.webhookEvent.count({ where: { partnerId, signatureValid: true, receivedAt: { gte: since } } })) > 0;
+}
+
+function requireSenders(adapter: PartnerAdapter, settings: unknown, allowedIps: readonly string[]): void {
+  const unsigned = adapter.unsignedFields?.(settingsOf(settings)) ?? [];
+  if (unsigned.length === 0 || allowedIps.length > 0) return;
+  throw conflict("SENDERS_REQUIRED", "La signature de ce partenaire ne protège pas tous les champs d'une notification : renseignez les adresses de ses serveurs d'envoi");
+}
 
 export async function createPartner(ctx: Context, input: z.output<typeof partnerSchema>, actor: Actor) {
   const adapter = ctx.partners.get(input.adapter);
@@ -34,6 +55,9 @@ export async function createPartner(ctx: Context, input: z.output<typeof partner
 export async function updatePartner(ctx: Context, id: string, input: z.output<typeof partnerUpdateSchema>, actor: Actor): Promise<void> {
   const before = await ctx.db.partner.findUnique({ where: { id }, include: { countries: true, categories: true } });
   if (!before) throw notFound("Partenaire");
+  if (before.status === "ACTIVE" && !before.internal) {
+    requireSenders(ctx.partners.get(before.adapter), input.settings ?? before.settings, input.allowedIps ?? before.allowedIps);
+  }
   await ctx.db.$transaction(async (tx) => {
     const { countries, categories, settings, ...data } = input;
     await tx.partner.update({
@@ -79,7 +103,8 @@ export async function setCredentials(ctx: Context, id: string, credentials: Reco
       const data = { valueEnc: ctx.cipher.encrypt(value), hint: field.secret ? value.slice(-4).padStart(8, "•") : value, updatedBy: actor.id };
       await tx.partnerCredential.upsert({ where: { partnerId_key: { partnerId: id, key } }, create: { partnerId: id, key, ...data }, update: data });
     }
-    await tx.partner.update({ where: { id }, data: { connectionStatus: "UNKNOWN" } });
+    // De nouvelles clés annulent le test précédent et les notifications reçues avant.
+    await tx.partner.update({ where: { id }, data: { connectionStatus: "UNKNOWN", connectionCheckedAt: null } });
     await audit(tx, { actorId: actor.id, action: "partner.credentials", entity: "partner", entityId: id, after: { keys: Object.keys(credentials) }, origin: actor });
   });
 }
@@ -117,7 +142,14 @@ export async function setPartnerStatus(ctx: Context, id: string, status: Partner
     const adapter = ctx.partners.get(partner.adapter);
     const missing = adapter.credentials.filter((field) => field.required && !partner.credentials.some((item) => item.key === field.key));
     if (missing.length) throw conflict("PARTNER_INCOMPLETE", `Clés manquantes : ${missing.map((field) => field.labelFr).join(", ")}`);
-    if (partner.connectionStatus !== "OK") throw conflict("PARTNER_UNTESTED", "Testez la connexion avant d'activer ce partenaire");
+    if (partner.connectionStatus === "UNKNOWN" && partner.connectionCheckedAt) {
+      // Rien n'a pu être interrogé chez le partenaire : seule une notification
+      // signée, reçue pendant les essais, prouve que la configuration est juste.
+      if (!(await signedSinceKeys(ctx, id, partner.credentials))) throw conflict("PARTNER_UNTESTED", "Envoyez une notification de test depuis l'espace du partenaire, puis réessayez");
+    } else if (partner.connectionStatus !== "OK") {
+      throw conflict("PARTNER_UNTESTED", "Testez la connexion avant d'activer ce partenaire");
+    }
+    requireSenders(adapter, partner.settings, partner.allowedIps);
     if (!partner.complianceConfirmedAt && ctx.config.isProduction) {
       throw conflict("PARTNER_COMPLIANCE", "La liste de conformité doit être entièrement confirmée avant l'activation");
     }
@@ -129,10 +161,10 @@ export async function setPartnerStatus(ctx: Context, id: string, status: Partner
   if (status === "ACTIVE" || status === "TESTING") await ctx.queue.add("offers", "offers.sync", { partnerId: id });
 }
 
-export async function testPartner(ctx: Context, id: string): Promise<{ ok: boolean; detail: string }> {
+export async function testPartner(ctx: Context, id: string): Promise<ConnectionTest> {
   const partner = await ctx.db.partner.findUnique({ where: { id } });
   if (!partner) throw notFound("Partenaire");
-  let result: { ok: boolean; detail: string };
+  let result: ConnectionTest;
   try {
     const { adapter, context } = await adapterContext(ctx, partner);
     result = await adapter.testConnection(context);
@@ -141,7 +173,11 @@ export async function testPartner(ctx: Context, id: string): Promise<{ ok: boole
   }
   await ctx.db.partner.update({
     where: { id },
-    data: { connectionStatus: result.ok ? "OK" : "FAILED", connectionCheckedAt: ctx.now(), lastSyncError: result.ok ? undefined : result.detail.slice(0, 500) },
+    data: {
+      connectionStatus: !result.ok ? "FAILED" : result.verified === false ? "UNKNOWN" : "OK",
+      connectionCheckedAt: ctx.now(),
+      lastSyncError: result.ok ? undefined : result.detail.slice(0, 500),
+    },
   });
   return result;
 }
@@ -175,12 +211,13 @@ export async function partnerDetail(ctx: Context, id: string) {
   if (!partner) throw notFound("Partenaire");
   const adapter = ctx.partners.get(partner.adapter);
   const url = webhookUrl(ctx, partner.slug);
-  const [offers, conversions, rewards, accounts, errors] = await Promise.all([
+  const [offers, conversions, rewards, accounts, errors, signedTest] = await Promise.all([
     ctx.db.offer.count({ where: { partnerId: id, status: "ACTIVE", personal: false } }),
     ctx.db.conversion.groupBy({ by: ["status"], where: { partnerId: id }, _count: true }),
     ctx.db.reward.aggregate({ where: { partnerId: id, status: { in: ["PENDING", "UNDER_REVIEW", "AVAILABLE"] } }, _sum: { grossMicros: true, userMicros: true, commissionMicros: true, reserveMicros: true } }),
     ctx.db.ledgerAccount.findMany({ where: { partnerId: id }, select: { kind: true, balanceMicros: true } }),
     ctx.db.webhookEvent.findMany({ where: { partnerId: id, status: { in: ["FAILED", "REJECTED"] } }, orderBy: { receivedAt: "desc" }, take: 15, select: { id: true, status: true, lastError: true, receivedAt: true, attempts: true } }),
+    signedSinceKeys(ctx, id, partner.credentials),
   ]);
   return {
     ...partner,
@@ -194,7 +231,9 @@ export async function partnerDetail(ctx: Context, id: string) {
       settings: adapter.settings,
     },
     webhookUrl: url,
-    callbackUrl: adapter.callbackTemplate(url),
+    callbackUrl: adapter.callbackTemplate(url, settingsOf(partner.settings)),
+    unsignedFields: adapter.unsignedFields?.(settingsOf(partner.settings)) ?? [],
+    signedTest,
     stats: {
       offers,
       conversions: Object.fromEntries(conversions.map((row) => [row.status, row._count])),

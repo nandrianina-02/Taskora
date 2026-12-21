@@ -1,6 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { parsePartnerUsd, type CategoryCode } from "@taskora/shared";
-import { PostbackFormatError, type AckKind, type Acknowledgement, type AdapterContext, type PostbackRequest } from "./types.js";
+import { PostbackFormatError, type AckKind, type Acknowledgement, type AdapterContext, type AdapterSettings, type PostbackRequest } from "./types.js";
 
 /** Comparaison à temps constant : un écart de durée révélerait la signature octet par octet. */
 export function safeEqual(received: string, expected: string): boolean {
@@ -41,7 +41,7 @@ export function need(context: AdapterContext, key: string): string {
   return value;
 }
 
-export function setting(context: AdapterContext, key: string): string | undefined {
+export function setting(context: AdapterSettings, key: string): string | undefined {
   const value = context.settings[key];
   return value === undefined || value === "" ? undefined : String(value);
 }

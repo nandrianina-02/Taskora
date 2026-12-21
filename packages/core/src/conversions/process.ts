@@ -82,15 +82,15 @@ export async function receiveWebhook(ctx: Context, incoming: IncomingWebhook) {
       await ctx.db.securityEvent.create({
         data: { type: "WEBHOOK_REJECTED", severity: "WARNING", ip: incoming.ip, details: { partner: partner.slug, reason: verification.reason ?? "" } },
       });
-      return adapter.acknowledge("invalid");
+      return adapter.acknowledge("invalid", context);
     }
-    if (status === "FAILED") return adapter.acknowledge("error");
+    if (status === "FAILED") return adapter.acknowledge("error", context);
     await ctx.queue.add("conversions", "conversions.webhook", { eventId: stored.id }, { jobId: `webhook:${stored.id}` });
-    return adapter.acknowledge("accepted");
+    return adapter.acknowledge("accepted", context);
   } catch (error) {
     if (!isUniqueViolation(error)) throw error;
     await ctx.db.webhookEvent.update({ where: { dedupeKey }, data: { duplicates: { increment: 1 } } });
-    return adapter.acknowledge(verification.valid ? (parseError ? "error" : "duplicate") : "invalid");
+    return adapter.acknowledge(verification.valid ? (parseError ? "error" : "duplicate") : "invalid", context);
   }
 }
 

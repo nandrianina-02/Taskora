@@ -38,8 +38,26 @@ test("Lootably : empreinte, annulation et réponse attendue", () => {
   const event = adapter.parse(context(credentials), request(url));
   assert.equal(event.outcome, "REVERSED");
   assert.equal(event.grossMicros, 1_250_000n);
-  assert.equal(adapter.acknowledge("accepted").body, "1");
-  assert.equal(adapter.acknowledge("duplicate").body, "1");
+  assert.equal(adapter.acknowledge("accepted", { settings: {} }).body, "1");
+  assert.equal(adapter.acknowledge("duplicate", { settings: {} }).body, "1");
+});
+
+test("champs non signés : Torox, Lootably, CPX et connecteur configurable", () => {
+  const none = { settings: {} };
+  assert.deepEqual(registry.get("torox").unsignedFields?.(none), ["transaction", "amount"]);
+  assert.deepEqual(registry.get("lootably").unsignedFields?.(none), ["transaction"]);
+  assert.deepEqual(registry.get("cpx").unsignedFields?.(none), ["amount"]);
+  assert.equal("unsignedFields" in registry.get("bitlabs"), false);
+  const configurable = registry.get("configurable");
+  const settings = { paramTransaction: "tx", paramUser: "uid", paramPayout: "usd", signatureParam: "sig", signatureMode: "md5", signatureTemplate: "{uid}{tx}{usd}{secret}", ackBody: "OK" };
+  assert.deepEqual(configurable.unsignedFields?.({ settings }), []);
+  assert.deepEqual(configurable.unsignedFields?.({ settings: { ...settings, signatureTemplate: "{uid}{secret}" } }), ["transaction", "amount"]);
+  assert.deepEqual(configurable.unsignedFields?.({ settings: { ...settings, signatureMode: "url-hmac-sha256", signatureTemplate: "" } }), []);
+  assert.equal(configurable.callbackTemplate("https://a.b/c", { settings }), "https://a.b/c?tx={tx}&uid={uid}&usd={usd}&sig={sig}");
+  assert.equal(configurable.acknowledge("accepted", { settings }).body, "OK");
+  assert.equal(configurable.acknowledge("duplicate", { settings }).body, "OK");
+  assert.equal(configurable.acknowledge("invalid", { settings }).status, 403);
+  assert.equal(configurable.acknowledge("accepted", none).body, "1");
 });
 
 test("le bac à sable n'existe pas en production", () => {
@@ -53,7 +71,7 @@ test("chaque adaptateur déclare ses secrets et son modèle de notification", ()
   for (const key of ["bitlabs", "cpx", "adgem", "torox", "lootably"]) {
     const adapter = registry.get(key);
     assert.ok(adapter.credentials.some((field) => field.secret), key);
-    assert.match(adapter.callbackTemplate("https://a.b/c"), /^https:\/\/a\.b\/c\?/, key);
+    assert.match(adapter.callbackTemplate("https://a.b/c", { settings: {} }), /^https:\/\/a\.b\/c\?/, key);
     assert.equal(adapter.verify(context(Object.fromEntries(adapter.credentials.map((field) => [field.key, "x"]))), request("https://a.b/c?x=1")).valid, false, key);
   }
 });

@@ -24,6 +24,8 @@ export const cpx: PartnerAdapter = {
     { key: "appId", labelFr: "Identifiant de l'application (App ID)", labelEn: "App ID", secret: false, required: true },
     { key: "secureHash", labelFr: "Clé de hachage (Secure Hash)", labelEn: "Secure hash key", secret: true, required: true },
   ],
+  // L'empreinte ne couvre que la transaction : le montant n'est pas protégé.
+  unsignedFields: () => ["amount"],
   settings: [{ key: "apiUrl", labelFr: "Adresse de l'API des sondages", labelEn: "Survey API address", secret: false, required: false, helpFr: "À renseigner si CPX vous en communique une autre.", helpEn: "Fill in if CPX gives you a different one." }],
 
   callbackTemplate: (url) =>

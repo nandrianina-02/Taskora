@@ -243,6 +243,9 @@ export function PartnerScreen({ id }: { id: string }) {
   const refresh = "/admin/partners";
   const missing = data.adapterInfo.credentials.filter((spec) => spec.required && !data.credentials.some((item) => item.key === spec.key));
   const conversions = Object.entries(data.stats.conversions);
+  // Un test réussi qui n'a rien pu interroger laisse l'état « inconnu » : la
+  // preuve attendue est alors une notification signée (packages/core).
+  const unverified = data.connectionStatus === "UNKNOWN" && Boolean(data.connectionCheckedAt);
   return (
     <>
       <PageHeader
@@ -266,8 +269,9 @@ export function PartnerScreen({ id }: { id: string }) {
                 variant="secondary"
                 onClick={() =>
                   void attempt(async () => {
-                    const result = await api<{ ok: boolean; detail: string }>(`/admin/partners/${id}/test`, { method: "POST" });
-                    if (result.ok) toast.success(t("testOk"));
+                    const result = await api<{ ok: boolean; detail: string; verified?: boolean }>(`/admin/partners/${id}/test`, { method: "POST" });
+                    if (result.ok && result.verified === false) toast.info(t("testUnverified"));
+                    else if (result.ok) toast.success(t("testOk"));
                     else toast.error(t("testFailed", { detail: result.detail }));
                   }, { refresh })
                 }
@@ -289,7 +293,12 @@ export function PartnerScreen({ id }: { id: string }) {
         <Notice tone="info" title={t("activationTitle")} className="mb-8">
           <ul className="mt-1 flex flex-col gap-1">
             <Requirement done={missing.length === 0}>{missing.length ? t("needKeys", { keys: missing.map((spec) => (locale === "fr" ? spec.labelFr : spec.labelEn)).join(", ") }) : t("keysOk")}</Requirement>
-            <Requirement done={data.connectionStatus === "OK"}>{t("needConnection")}</Requirement>
+            {unverified ? (
+              <Requirement done={data.signedTest}>{t("needSignedTest")}</Requirement>
+            ) : (
+              <Requirement done={data.connectionStatus === "OK"}>{t("needConnection")}</Requirement>
+            )}
+            {data.unsignedFields.length ? <Requirement done={data.allowedIps.length > 0}>{t("needSenders")}</Requirement> : null}
             <Requirement done={Boolean(data.complianceConfirmedAt)}>{t("needCompliance")}</Requirement>
           </ul>
         </Notice>
@@ -326,7 +335,10 @@ export function PartnerScreen({ id }: { id: string }) {
                 { label: t("form.syncInterval"), value: t("minutes", { count: data.syncIntervalMinutes }) },
                 { label: t("form.countries"), value: data.allCountries ? t("allCountries") : data.countries.filter((row) => row.enabled).map((row) => row.country).join(", ") || "—" },
                 { label: t("form.categories"), value: data.categories.filter((row) => row.enabled).map((row) => tCategory(row.categoryCode as (typeof CATEGORY_CODES)[number])).join(", ") || "—" },
-                { label: t("form.allowedIps"), value: data.allowedIps.length ? <Mono>{data.allowedIps.join(", ")}</Mono> : t("anyIp") },
+                {
+                  label: t("form.allowedIps"),
+                  value: data.allowedIps.length ? <Mono>{data.allowedIps.join(", ")}</Mono> : data.unsignedFields.length ? <span className="text-danger">{t("sendersRequired")}</span> : t("anyIp"),
+                },
                 { label: t("form.website"), value: data.websiteUrl ? <a href={data.websiteUrl} target="_blank" rel="noreferrer" className="text-accent hover:underline">{data.websiteUrl}</a> : "—" },
               ]}
             />

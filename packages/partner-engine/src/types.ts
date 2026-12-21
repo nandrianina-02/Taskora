@@ -13,6 +13,23 @@ export interface AdapterContext {
   webhookUrl: string;
 }
 
+/** Ce que voit un connecteur hors de toute requête : ses seuls réglages. */
+export type AdapterSettings = Pick<AdapterContext, "settings">;
+
+/**
+ * Résultat d'un test de connexion. `verified: false` signale qu'aucun service du
+ * partenaire n'a pu être interrogé (pas de catalogue, connecteur configurable) :
+ * la configuration est complète, mais rien ne prouve qu'elle est juste.
+ */
+export interface ConnectionTest {
+  ok: boolean;
+  detail: string;
+  verified?: boolean;
+}
+
+/** Champ économique d'une notification que la signature du partenaire ne couvre pas. */
+export type UnsignedField = "transaction" | "amount";
+
 export interface FieldSpec {
   key: string;
   labelFr: string;
@@ -122,8 +139,14 @@ export interface PartnerAdapter {
   credentials: FieldSpec[];
   settings: FieldSpec[];
   /** Adresse à coller dans le tableau de bord du partenaire. */
-  callbackTemplate(webhookUrl: string): string;
-  testConnection(context: AdapterContext): Promise<{ ok: boolean; detail: string }>;
+  callbackTemplate(webhookUrl: string, context: AdapterSettings): string;
+  testConnection(context: AdapterContext): Promise<ConnectionTest>;
+  /**
+   * Champs que la signature ne protège pas. Une notification rejouée avec une
+   * autre transaction ou un autre montant resterait valide : seule la liste
+   * des adresses d'envoi l'arrête, elle devient donc obligatoire (CDC 7.5, 32).
+   */
+  unsignedFields?(context: AdapterSettings): readonly UnsignedField[];
   fetchOffers?(context: AdapterContext): Promise<NormalizedOffer[]>;
   fetchPersonalOffers?(context: AdapterContext, user: PartnerUserContext): Promise<NormalizedOffer[]>;
   /** Porte d'entrée du mur d'offres, présentée comme une mission du catalogue. */
@@ -131,7 +154,7 @@ export interface PartnerAdapter {
   launchUrl(context: AdapterContext, request: LaunchRequest): string;
   verify(context: AdapterContext, request: PostbackRequest): Verification;
   parse(context: AdapterContext, request: PostbackRequest): NormalizedEvent;
-  acknowledge(kind: AckKind): Acknowledgement;
+  acknowledge(kind: AckKind, context: AdapterSettings): Acknowledgement;
 }
 
 export class PostbackFormatError extends Error {

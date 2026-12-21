@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, test } from "node:test";
-import { adjustments, catalog, credentials, disputes, ledger, support, system, tasks, type Actor, type DomainError } from "@taskora/core";
+import { adjustments, catalog, conversions, credentials, disputes, ledger, partners, support, system, tasks, type Actor, type DomainError } from "@taskora/core";
+import { md5 } from "@taskora/partner-engine";
 import type { Partner, User } from "@taskora/database";
 import { manualTaskSchema, offersQuery } from "@taskora/validation";
 import { createMember, createSandboxPartner, createStaff, earn, origin, quiet, sendPostback, superActor, testContext, type TestContext } from "../support/context.ts";
@@ -251,4 +252,30 @@ test("les pages légales reprennent l'identité de l'exploitant, ou signalent qu
     await settings({ "platform.legalName": "" });
   }
   await assert.rejects(system.publishedPage(ctx, "inexistante", "fr"));
+});
+
+test("un partenaire sans service à interroger s'active sur preuve signée et avec ses adresses d'envoi", async () => {
+  // Texte signé volontairement incomplet : ni la transaction ni le montant.
+  const settings = { wallUrl: "https://reseau.example/mur?u={USER_ID}", wallTitle: "Mur d'essai", signatureMode: "md5", signatureParam: "sig", signatureTemplate: "{uid}{secret}", paramTransaction: "tx", paramUser: "uid", paramPayout: "usd", ackBody: "OK" };
+  const created = await partners.createPartner(ctx, { slug: "reseau-essai", adapter: "configurable", name: "Réseau d'essai", syncIntervalMinutes: 60, holdDays: 7, allCountries: true, countries: [], categories: ["SPONSORED"], allowedIps: [], settings }, admin);
+  await partners.setCredentials(ctx, created.id, { secret: "cle-essai" }, admin);
+  await partners.setPartnerStatus(ctx, created.id, "TESTING", "Essais", admin);
+  const tested = await partners.testPartner(ctx, created.id);
+  assert.equal(tested.verified, false);
+  assert.equal((await ctx.db.partner.findUniqueOrThrow({ where: { id: created.id } })).connectionStatus, "UNKNOWN");
+  await assert.rejects(partners.setPartnerStatus(ctx, created.id, "ACTIVE", "Mise en service", admin), { code: "PARTNER_UNTESTED" });
+
+  const query = { tx: "essai-1", uid: "inconnu", usd: "0.10", sig: md5("inconnucle-essai") };
+  const answer = await conversions.receiveWebhook(ctx, { slug: "reseau-essai", method: "GET", rawQuery: `?${new URLSearchParams(query).toString()}`, query, headers: {}, rawBody: "", ip: "198.51.100.7" });
+  assert.equal(answer.body, "OK", "la réponse attendue par le partenaire est renvoyée");
+  await ctx.queue.idle();
+  await assert.rejects(partners.setPartnerStatus(ctx, created.id, "ACTIVE", "Mise en service", admin), { code: "SENDERS_REQUIRED" });
+
+  await partners.updatePartner(ctx, created.id, { allowedIps: ["198.51.100.0/24"] }, admin);
+  await partners.setPartnerStatus(ctx, created.id, "ACTIVE", "Mise en service", admin);
+  await assert.rejects(partners.updatePartner(ctx, created.id, { allowedIps: [] }, admin), { code: "SENDERS_REQUIRED" });
+  const detail = await partners.partnerDetail(ctx, created.id);
+  assert.deepEqual(detail.unsignedFields, ["transaction", "amount"]);
+  assert.equal(detail.signedTest, true);
+  assert.match(detail.callbackUrl, /\?tx=\{tx\}&uid=\{uid\}&usd=\{usd\}&sig=\{sig\}$/);
 });

@@ -26,6 +26,7 @@ export const configurable: PartnerAdapter = {
   settings: [
     field("wallUrl", "Lien du mur d'offres", "Offerwall link", true, "{USER_ID} et {CLICK_ID} seront remplacés.", "{USER_ID} and {CLICK_ID} will be replaced."),
     field("wallTitle", "Titre affiché", "Displayed title", true),
+    field("wallDescription", "Description affichée", "Displayed description"),
     field("wallCategory", "Catégorie (SURVEY, APP_GAME, SPONSORED, VISIT, VIDEO)", "Category (SURVEY, APP_GAME, SPONSORED, VISIT, VIDEO)"),
     field("signatureMode", "Signature : md5, sha1, sha256, hmac-sha1, hmac-sha256, url-hmac-sha1, url-hmac-sha256", "Signature: md5, sha1, sha256, hmac-sha1, hmac-sha256, url-hmac-sha1, url-hmac-sha256", true),
     field("signatureParam", "Nom du paramètre de signature", "Signature parameter name", true),
@@ -38,15 +39,41 @@ export const configurable: PartnerAdapter = {
     field("paramOfferName", "Paramètre : titre de l'offre", "Parameter: offer title"),
     field("paramStatus", "Paramètre : statut", "Parameter: status"),
     field("reversedValues", "Valeurs de statut signifiant une annulation", "Status values meaning a reversal", false, "Séparées par des virgules.", "Comma separated."),
-    field("ackBody", "Réponse attendue par le partenaire", "Answer expected by the partner"),
+    field("ackBody", "Réponse attendue par le partenaire", "Answer expected by the partner", false, "Texte renvoyé quand la notification est acceptée. Par défaut : 1.", "Text returned when the notification is accepted. Default: 1."),
   ],
 
-  callbackTemplate: (url) => `${url}?...`,
+  // L'adresse se déduit des noms de paramètres saisis : chaque partenaire a ses
+  // propres macros, que l'équipe remplace par celles de son tableau de bord.
+  callbackTemplate(url, context) {
+    const names = ["paramTransaction", "paramUser", "paramPayout", "paramClick", "paramOffer", "paramOfferName", "paramStatus", "signatureParam"]
+      .map((key) => setting(context, key))
+      .filter((name): name is string => name !== undefined);
+    if (names.length === 0) return url;
+    return `${url}?${[...new Set(names)].map((name) => `${encodeURIComponent(name)}={${name}}`).join("&")}`;
+  },
 
+  // Un texte signé qui omet la transaction ou le montant les laisse modifiables
+  // par quiconque a vu une notification valide.
+  unsignedFields(context) {
+    const mode = setting(context, "signatureMode") ?? "";
+    if (mode.startsWith("url-hmac")) return [];
+    const template = setting(context, "signatureTemplate") ?? "";
+    const covered = (key: string) => {
+      const name = setting(context, key);
+      return name !== undefined && template.includes(`{${name}}`);
+    };
+    const missing: ("transaction" | "amount")[] = [];
+    if (!covered("paramTransaction")) missing.push("transaction");
+    if (!covered("paramPayout")) missing.push("amount");
+    return missing;
+  },
+
+  // Rien à interroger chez le partenaire : seule une notification de test
+  // signée prouvera que la configuration est juste.
   async testConnection(context) {
     need(context, "secret");
     const missing = this.settings.filter((spec) => spec.required && !setting(context, spec.key)).map((spec) => spec.labelFr);
-    return missing.length ? { ok: false, detail: `À renseigner : ${missing.join(", ")}` } : { ok: true, detail: "Configuration complète" };
+    return missing.length ? { ok: false, detail: `À renseigner : ${missing.join(", ")}` } : { ok: true, verified: false, detail: "Configuration complète ; envoyez une notification de test depuis le partenaire" };
   },
 
   wallOffer: (context) => ({
@@ -118,7 +145,12 @@ export const configurable: PartnerAdapter = {
     };
   },
 
-  acknowledge: plainAck(),
+  // Un doublon reçoit la même réponse qu'une première réception : sinon le
+  // partenaire le renverrait sans fin.
+  acknowledge(kind, context) {
+    const body = setting(context, "ackBody");
+    return plainAck(body ? { accepted: { body }, duplicate: { body } } : {})(kind);
+  },
 };
 
 /** Missions créées par Taskora : aucune notification externe n'est recevable. */

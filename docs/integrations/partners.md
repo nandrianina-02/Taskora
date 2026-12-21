@@ -63,9 +63,27 @@ notification non signée ou déjà traitée.
 | Signature ou adresse refusée | 403, `invalid signature` | 403 | 422 |
 | Erreur de lecture | 500, `error` | 500 | 500 |
 
-Le connecteur configurable déclare un réglage « Réponse attendue par le
-partenaire » (`ackBody`), mais il n'est pas lu : la réponse reste celle par
-défaut.
+Le connecteur configurable renvoie le texte du réglage « Réponse attendue par
+le partenaire » (`ackBody`) pour une notification acceptée ou un doublon, et
+`1` si ce réglage est vide.
+
+### Champs non signés
+
+Plusieurs partenaires signent une partie seulement de la notification. Une
+notification valide, une fois connue, permettrait alors d'en fabriquer
+d'autres en changeant la transaction ou le montant. Pour ces partenaires, la
+liste des adresses d'envoi est **obligatoire** : l'activation est refusée
+sans elle (`SENDERS_REQUIRED`), et elle ne peut plus être vidée tant que le
+partenaire est actif.
+
+| Partenaire | Champs hors signature |
+|---|---|
+| Torox | transaction, montant |
+| Lootably | transaction |
+| CPX Research | montant |
+| Connecteur configurable | ceux que le texte signé n'inclut pas (aucun en mode `url-hmac`) |
+
+La fiche du partenaire signale l'exigence dans « Avant l'activation ».
 
 ## Attribution et contrôles
 
@@ -213,7 +231,8 @@ qu'un 200 n'est pas reçu). La plage /29 se saisit comme les huit adresses
 
 La documentation de CPX Research n'est accessible qu'aux éditeurs inscrits
 (espace éditeur `publisher.cpx-research.com`) : le schéma de signature est à
-confirmer avec le contrat avant activation.
+confirmer avec le contrat avant activation. Elle ne couvre pas le montant :
+les adresses d'envoi de CPX sont exigées avant l'activation.
 
 ### AdGem
 
@@ -243,8 +262,11 @@ Source : [configuration du postback web](https://docs.adgem.com/publisher-suppor
 | Annulation | `payout` négatif ou `status=chargeback` |
 
 Torox ne publie pas sa documentation : elle est réservée aux éditeurs inscrits.
-Telle qu'elle est codée, la signature ne couvre ni `id` ni `payout` : le filtre
-d'adresses IP est à renseigner dès que Torox communique ses adresses.
+Telle qu'elle est codée, la signature ne couvre ni `id` ni `payout` : les
+adresses d'envoi de Torox sont exigées avant l'activation (voir « Champs non
+signés »). Sans catalogue configuré, le test de connexion n'interroge rien et
+laisse l'état « Non vérifiée » ; la preuve attendue est une notification de
+test signée.
 
 ### Lootably
 
@@ -262,7 +284,8 @@ d'adresses IP est à renseigner dès que Torox communique ses adresses.
 Source : [postbacks Lootably](https://documentation.lootably.com/docs/postbacks).
 Lootably y indique qu'un statut `0` signifie un chargeback mais que seuls des
 statuts `1` sont envoyés aujourd'hui, et attend le corps de réponse `1`, ce que
-renvoie le connecteur. La signature ne couvre pas `transactionID`.
+renvoie le connecteur. La signature ne couvre pas `transactionID` : les
+adresses d'envoi de Lootably sont exigées avant l'activation.
 
 ### Connecteur configurable
 
@@ -273,6 +296,8 @@ schéma courant, sans développement (CDC 32).
 |---|---|
 | Clé secrète de signature (`secret`) | obligatoire |
 | Lien du mur d'offres, titre affiché | obligatoires ; `{USER_ID}` et `{CLICK_ID}` sont remplacés |
+| Description affichée | facultative |
+| Réponse attendue (`ackBody`) | renvoyée au partenaire ; `1` par défaut |
 | Catégorie | `SURVEY`, `APP_GAME`, `SPONSORED`, `VISIT` ou `VIDEO` |
 | Mode de signature | `md5`, `sha1`, `sha256`, `hmac-sha1`, `hmac-sha256`, `url-hmac-sha1`, `url-hmac-sha256` |
 | Nom du paramètre de signature | obligatoire |
@@ -281,8 +306,14 @@ schéma courant, sans développement (CDC 32).
 | Paramètres clic, offre, titre, statut | facultatifs |
 | Valeurs d'annulation | liste séparée par des virgules ; un revenu négatif annule aussi |
 
+L'adresse de retour affichée sur la fiche se construit à partir des noms de
+paramètres saisis (`?tx={tx}&uid={uid}…`) ; il reste à remplacer chaque
+`{…}` par la macro correspondante du partenaire.
+
 Son test de connexion vérifie seulement que les champs obligatoires sont
-remplis : il ne contacte pas le partenaire.
+remplis : il ne contacte pas le partenaire et laisse donc l'état « Non
+vérifiée ». L'activation demande alors une notification signée reçue avec les
+clés en vigueur.
 
 ### Bac à sable
 
@@ -305,20 +336,26 @@ bout. L'ordre à suivre :
    quatre derniers caractères reste visible. Enregistrer des clés remet la
    connexion à « Non vérifiée ».
 3. **Côté partenaire.** Déclarer l'adresse de retour affichée sur la fiche, à
-   l'identique. Renseigner les adresses IP autorisées si le partenaire les
-   publie.
+   l'identique. Renseigner les adresses IP autorisées (adresses ou plages
+   CIDR) ; elles sont obligatoires pour les partenaires listés dans « Champs
+   non signés ».
 4. **Statut `TESTING`.** Les missions du partenaire ne sont visibles que de
    l'équipe, et ses notifications sont acceptées. « Tester la connexion » doit
    répondre « Opérationnelle ». Ce test interroge l'API du partenaire avec les
    clés ; il ne prouve pas que la signature des notifications est correcte.
+   Quand rien ne peut être interrogé (connecteur configurable, Torox ou AdGem
+   sans catalogue), l'état reste « Non vérifiée » et une notification de test
+   signée, reçue depuis le dernier enregistrement des clés, en tient lieu.
 5. **Test de bout en bout.** Depuis un compte de l'équipe, démarrer une mission
    du partenaire, la terminer ou faire envoyer une notification de test, puis
    vérifier : la notification est « traitée » dans Notifications reçues, la
    conversion apparaît dans Conversions, le gain apparaît en attente dans le
    portefeuille du compte. Confirmer alors le point « Signature testée ».
 6. **Activation.** Passer au statut `ACTIVE` avec un motif. L'activation est
-   refusée si une clé obligatoire manque (`PARTNER_INCOMPLETE`) ou si la
-   connexion n'est pas « OK » (`PARTNER_UNTESTED`). La liste de conformité
+   refusée si une clé obligatoire manque (`PARTNER_INCOMPLETE`), si la
+   connexion n'est ni « OK » ni prouvée par une notification signée
+   (`PARTNER_UNTESTED`), ou si les adresses d'envoi exigées manquent
+   (`SENDERS_REQUIRED`). La liste de conformité
    complète n'est exigée qu'en production (`PARTNER_COMPLIANCE`) : en
    préproduction, il faut la tenir sans que le code l'impose.
 

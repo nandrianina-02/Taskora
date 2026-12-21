@@ -123,6 +123,8 @@ export const lootably: PartnerAdapter = {
     { key: "postbackSecret", labelFr: "Secret des notifications (Postback Secret)", labelEn: "Postback secret", secret: true, required: true },
   ],
   settings: [wallUrlField],
+  // L'empreinte couvre le membre, l'adresse et les montants, pas la transaction.
+  unsignedFields: () => ["transaction"],
 
   callbackTemplate: (url) =>
     `${url}?userID={userID}&transactionID={transactionID}&ip={ip}&offerID={offerID}&offerName={offerName}&goalID={goalID}&goalName={goalName}&revenue={revenue}&currencyReward={currencyReward}&status={status}&sid2={sid2}&hash={hash}`,
@@ -224,7 +226,7 @@ export const adgem: PartnerAdapter = {
     if (!hasCatalog(context)) {
       need(context, "appId");
       need(context, "postbackKey");
-      return { ok: true, detail: "Clés présentes ; aucun catalogue à interroger" };
+      return { ok: true, verified: false, detail: "Clés présentes ; aucun catalogue à interroger" };
     }
     return probe(() => context.http(setting(context, "catalogUrl")!, { headers: authHeader(context), timeoutMs: 12_000 }));
   },
@@ -308,6 +310,8 @@ export const torox: PartnerAdapter = {
     { key: "secretKey", labelFr: "Clé secrète", labelEn: "Secret key", secret: true, required: true },
   ],
   settings: [catalogUrlField, wallUrlField],
+  // La signature ne couvre que l'offre et le membre.
+  unsignedFields: () => ["transaction", "amount"],
 
   callbackTemplate: (url) =>
     `${url}?id={id}&oid={oid}&oname={o_name}&event={event}&payout={payout}&amount={amount}&user_id={user_id}&subid1={subid1}&ip={ip_address}&sig={sig}`,
@@ -315,7 +319,7 @@ export const torox: PartnerAdapter = {
   async testConnection(context) {
     if (!hasCatalog(context)) {
       for (const key of ["publisherId", "appId", "secretKey"]) need(context, key);
-      return { ok: true, detail: "Clés présentes ; aucun catalogue à interroger" };
+      return { ok: true, verified: false, detail: "Clés présentes ; aucun catalogue à interroger" };
     }
     return probe(() => context.http(setting(context, "catalogUrl")!, { query: toroxQuery(context), timeoutMs: 12_000 }));
   },

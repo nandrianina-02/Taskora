@@ -952,7 +952,11 @@
             "help": "Une notification signée a été reçue et vérifiée en test."
           }
         }
-      }
+      },
+      "testUnverified": "Configuration complète, mais rien n'a pu être interrogé chez le partenaire. Envoyez une notification de test depuis son espace.",
+      "needSignedTest": "Notification de test signée reçue avec les clés en vigueur",
+      "needSenders": "Adresses des serveurs d'envoi renseignées : la signature de ce partenaire ne couvre pas tous les champs",
+      "sendersRequired": "Obligatoires avant l'activation"
     },
     "permissions": {
       "dashboard_read": "Consulter les statistiques générales",

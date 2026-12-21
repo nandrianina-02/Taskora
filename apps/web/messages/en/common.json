@@ -374,7 +374,7 @@
     "OFFER_DONE": "You have already completed this mission.",
     "OFFER_UNAVAILABLE": "This mission is no longer available.",
     "PARTNER_COMPLIANCE": "The compliance checklist must be fully confirmed before activation.",
-    "PARTNER_UNTESTED": "Test the connection before activating this partner.",
+    "PARTNER_UNTESTED": "Test the connection before activating this partner. If nothing can be queried, send a signed test notification from the partner's dashboard.",
     "PHONE_TAKEN": "This number is already linked to another account.",
     "PHONE_VERIFIED": "This number is already verified.",
     "REASON_REQUIRED": "A reason is required to close an alert.",
@@ -396,7 +396,8 @@
     "WITHDRAWALS_PAUSED": "Withdrawals are paused.",
     "WITHDRAWAL_CLOSED": "This withdrawal has already been handled.",
     "WITHDRAWAL_LOCKED": "This withdrawal is already being processed.",
-    "WITHDRAWAL_PENDING": "Wait until your current withdrawal is finished."
+    "WITHDRAWAL_PENDING": "Wait until your current withdrawal is finished.",
+    "SENDERS_REQUIRED": "This partner's signature does not protect every field of a notification: fill in the addresses of its sender servers."
   },
   "cookies": {
     "text": "Taskora only uses necessary cookies: session, language, device and security. No advertising cookies and no third-party audience measurement.",

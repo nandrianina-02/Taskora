@@ -952,7 +952,11 @@
             "help": "A signed webhook was received and verified in testing."
           }
         }
-      }
+      },
+      "testUnverified": "Configuration complete, but nothing could be queried at the partner. Send a test notification from their dashboard.",
+      "needSignedTest": "Signed test notification received with the current keys",
+      "needSenders": "Sender server addresses filled in: this partner's signature does not cover every field",
+      "sendersRequired": "Required before activation"
     },
     "permissions": {
       "dashboard_read": "View general statistics",
