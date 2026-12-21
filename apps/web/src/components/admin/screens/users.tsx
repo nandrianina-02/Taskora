@@ -1,5 +1,6 @@
 "use client";
 
+import { SENSITIVE_PERMISSIONS } from "@taskora/shared";
 import { Badge, Button, Checkbox, Notice, Textarea, cn } from "@taskora/ui";
 import { changeCountrySchema, noteSchema, roleDefinitionSchema, userStatusSchema, verificationDecisionSchema } from "@taskora/validation";
 import { KeyRound, LogOut, MapPin, NotebookPen, Plus, ShieldCheck, UserCog, Users } from "lucide-react";
@@ -634,7 +635,10 @@ function PermissionPicker({ form }: { form: UseFormReturn<z.input<typeof roleDef
                 <label key={code} className="flex items-start gap-2.5 border-b border-line py-2 text-sm">
                   <input type="checkbox" value={code} className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]" {...form.register("permissions")} />
                   <span>
-                    <span className="text-ink">{tPermission.has(key) ? tPermission(key) : code}</span>
+                    <span className="flex items-center gap-1.5 text-ink">
+                      {tPermission.has(key) ? tPermission(key) : code}
+                      {(SENSITIVE_PERMISSIONS as readonly string[]).includes(code) ? <KeyRound className="size-3.5 text-danger" aria-label={t("sensitive")} /> : null}
+                    </span>
                     <span className="block font-mono text-[11px] text-muted">{code}</span>
                   </span>
                 </label>

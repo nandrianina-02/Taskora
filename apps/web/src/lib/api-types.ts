@@ -44,6 +44,8 @@ export interface SessionState {
   permissions?: string[];
   mfa?: boolean;
   mfaEnabled?: boolean;
+  /** Rôle de l'équipe sans double authentification là où elle est exigée. */
+  mfaRequired?: boolean;
 }
 
 export type Account = Out<typeof users.accountView>;

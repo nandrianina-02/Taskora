@@ -95,6 +95,9 @@ export class AuthController {
       permissions: [...session.permissions],
       mfa: session.mfa,
       mfaEnabled: Boolean(session.user.mfaEnabledAt),
+      // Même règle que la garde : l'interface l'annonce d'emblée, quel que soit
+      // l'écran auquel le rôle a droit (CDC 4.5).
+      mfaRequired: this.ctx.config.isStrict && session.roles.some((role) => role !== "USER") && !session.mfa,
     };
   }
 

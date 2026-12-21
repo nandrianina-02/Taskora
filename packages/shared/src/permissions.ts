@@ -70,8 +70,8 @@ export const DEFAULT_ROLES: Record<RoleCode, { nameFr: string; nameEn: string; d
     permissions: [],
   },
   SUPPORT: {
-    nameFr: "Support",
-    nameEn: "Support",
+    nameFr: "Modérateur / Support",
+    nameEn: "Moderator / Support",
     description: "Répond aux demandes et examine les justificatifs, sans toucher à l'argent (CDC 2.4).",
     permissions: [
       "users.read",

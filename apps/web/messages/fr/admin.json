@@ -1039,14 +1039,15 @@
       "summary": "{users, plural, =0 {aucun compte} one {# compte} other {# comptes}} · {permissions, plural, one {# permission} other {# permissions}}",
       "create": "Nouveau rôle",
       "editTitle": "Rôle {code}",
-      "dialogHint": "Les permissions sensibles exigent la double authentification sur le compte.",
+      "dialogHint": "En préproduction et en production, tout accès à l'administration exige une session ouverte avec la double authentification. Les permissions marquées sensibles touchent à l'argent ou aux secrets : attribuez-les avec parcimonie.",
       "code": "Code",
       "codeHint": "Majuscules et soulignés, par exemple MODERATION.",
       "descriptionField": "Description",
       "nameFr": "Nom en français",
       "nameEn": "Nom en anglais",
       "permissions": "Permissions",
-      "saved": "Rôle enregistré."
+      "saved": "Rôle enregistré.",
+      "sensitive": "Permission sensible"
     },
     "settings": {
       "tabs": {

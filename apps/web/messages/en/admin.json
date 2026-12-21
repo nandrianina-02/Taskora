@@ -1039,14 +1039,15 @@
       "summary": "{users, plural, =0 {no account} one {# account} other {# accounts}} · {permissions, plural, one {# permission} other {# permissions}}",
       "create": "New role",
       "editTitle": "Role {code}",
-      "dialogHint": "Sensitive permissions require two-factor authentication on the account.",
+      "dialogHint": "In staging and production, any access to the admin area requires a session opened with two-factor authentication. Permissions marked sensitive touch money or secrets: grant them sparingly.",
       "code": "Code",
       "codeHint": "Capitals and underscores, for example MODERATION.",
       "descriptionField": "Description",
       "nameFr": "French name",
       "nameEn": "English name",
       "permissions": "Permissions",
-      "saved": "Role saved."
+      "saved": "Role saved.",
+      "sensitive": "Sensitive permission"
     },
     "settings": {
       "tabs": {

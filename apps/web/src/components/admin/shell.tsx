@@ -133,7 +133,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <AppShell groups={nav} top={top} home="/admin" tag={t("tag")}>
-      {queues.error?.code === "MFA_REQUIRED" ? <MfaRequired /> : children}
+      {session.mfaRequired || queues.error?.code === "MFA_REQUIRED" ? <MfaRequired /> : children}
     </AppShell>
   );
 }
