@@ -24,7 +24,10 @@ export async function AuthShell({ children }: { children: ReactNode }) {
           <div className="mx-auto w-full max-w-[400px]">{children}</div>
         </main>
       </div>
-      <aside className="hidden flex-col justify-end bg-night p-12 text-night-ink lg:flex">
+      {/* Fixé à la hauteur de l'écran : sur un formulaire long (inscription), le
+          rappel restait au pied de la colonne, sous la ligne de flottaison. Le filet
+          le sépare du formulaire en thème sombre, où les deux fonds se rapprochent. */}
+      <aside className="sticky top-0 hidden h-screen flex-col justify-end self-start border-l border-night-2 bg-night p-12 text-night-ink lg:flex">
         <div className="max-w-md">
           <p className="animate-rise font-display text-3xl font-bold leading-tight tracking-tight">{t("title")}</p>
           <p className="animate-rise stagger-1 mt-4 text-[15px] leading-relaxed text-night-muted">{t("body")}</p>
