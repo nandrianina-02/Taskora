@@ -27,6 +27,7 @@
     "db:migrate": "npm run migrate -w @taskora/database",
     "db:deploy": "npm run deploy -w @taskora/database",
     "db:seed": "npm run seed -w @taskora/database",
+    "db:release": "npm run db:deploy && npm run db:seed",
     "db:backup": "node scripts/backup.mjs",
     "db:restore-test": "node scripts/restore-test.mjs",
     "admin:create": "node scripts/create-admin.mjs",

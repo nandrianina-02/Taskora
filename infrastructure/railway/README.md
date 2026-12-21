@@ -17,7 +17,7 @@ préproduction.
 
 Railway ne choisit pas de cible dans un Dockerfile : les trois services
 construisent la même image et ne diffèrent que par leur commande de démarrage.
-Chaque service pointe vers son fichier par le réglage « Config file path ».
+Les fichiers JSON décrivent le réglage attendu de chaque service (commande, contrôle de santé, préparation) ; il a été appliqué service par service, ils ne sont pas lus par Railway. Les modifier ne change rien au déploiement tant que le réglage n'est pas reporté sur le service.
 
 Le site relaie `/api/v1` vers l'API par le réseau privé (`API_INTERNAL_URL`) :
 l'API n'a pas d'adresse publique, et `API_URL` vaut l'adresse du site.
@@ -39,7 +39,12 @@ Communes à `api`, `workers` et `web` (variables partagées de l'environnement) 
 | `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION` | identifiants du bucket Railway |
 | `TRUST_PROXY` | `2` (périphérie Railway puis site) |
 
-Propre à `api` : `API_HOST=::` (le réseau privé de Railway passe par IPv6).
+Propre à `api` : `API_HOST=::` (le réseau privé de Railway passe par IPv6) et `PORT=4000`.
+Propre à `web` : `PORT=3000`.
+
+La commande de préparation de `api` est `npm run db:release` : Railway l'exécute sans shell, si bien qu'un `&&` écrit directement y serait passé comme simple argument et les données de référence ne seraient jamais ajoutées.
+
+Railway contrôle la santé d'un service sur le port de sa variable `PORT`, 8080 par défaut. Sans elle, le contrôle échoue alors que le service répond sur son propre port, et le déploiement est annulé.
 
 ## Ordre de mise en service
 

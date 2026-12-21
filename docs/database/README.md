@@ -82,6 +82,7 @@ nouvelle version et une seule est courante par page et par langue.
 | Commande | Usage |
 |---|---|
 | `npm run db:migrate` | développement : crée et applique une migration à partir du schéma (`prisma migrate dev`) |
+| `npm run db:release` | mise en service : migrations puis données de référence. Une seule commande, car Railway lance la commande de préparation sans shell et ne comprend pas `&&` |
 | `npm run db:deploy` | préproduction, production, CI : applique les migrations existantes, sans en créer (`prisma migrate deploy`) |
 | `npm run db:generate` | régénère le client Prisma |
 | `npm run status -w @taskora/database` | état des migrations appliquées |
