@@ -50,7 +50,13 @@ if (existsSync(`${file}.sha256`)) {
   console.log("Empreinte vérifiée.");
 }
 
-const server = new URL(process.env.RESTORE_SERVER_URL ?? process.env.DIRECT_DATABASE_URL ?? process.env.DATABASE_URL ?? "");
+// « || » : une variable laissée vide dans .env doit retomber sur la suivante.
+const serverUrl = process.env.RESTORE_SERVER_URL || process.env.DIRECT_DATABASE_URL || process.env.DATABASE_URL;
+if (!serverUrl) {
+  console.error("Aucun serveur où restaurer : indiquez RESTORE_SERVER_URL ou DATABASE_URL.");
+  process.exit(1);
+}
+const server = new URL(serverUrl);
 const name = `taskora_restore_${Date.now()}_${randomBytes(3).toString("hex")}`;
 const admin = new URL(server);
 admin.pathname = "/postgres";
