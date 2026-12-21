@@ -20,6 +20,9 @@ const schema = z
     WEB_URL: z.url().default("http://localhost:3000"),
     API_URL: z.url().default("http://localhost:4000"),
     API_PORT: z.coerce.number().int().default(4000),
+    // « :: » écoute aussi en IPv6 : certains réseaux privés d'hébergeurs
+    // (Railway) ne joignent les services qu'ainsi.
+    API_HOST: z.string().default("0.0.0.0"),
     ALLOWED_ORIGINS: optional,
     // Nombre de répartiteurs de confiance devant l'API, pour lire la vraie adresse IP.
     TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
@@ -39,6 +42,11 @@ const schema = z
     R2_ACCESS_KEY_ID: optional,
     R2_SECRET_ACCESS_KEY: optional,
     R2_BUCKET: optional,
+    // Tout stockage compatible S3 (bucket Railway, MinIO…) : son adresse remplace
+    // celle déduite de R2_ACCOUNT_ID ; les clés restent celles des variables R2_*.
+    S3_ENDPOINT: z.union([z.url(), z.literal("")]).optional(),
+    S3_REGION: z.string().default("auto"),
+    S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
     LOCAL_STORAGE_DIR: z.string().default(".local/files"),
     VAPID_PUBLIC_KEY: optional,
     VAPID_PRIVATE_KEY: optional,

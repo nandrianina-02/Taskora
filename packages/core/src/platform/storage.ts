@@ -15,11 +15,19 @@ export interface Storage {
   delete(key: string): Promise<void>;
 }
 
+/** Adresse du stockage objet : explicite (tout service compatible S3), sinon celle de R2. */
+export function objectStorageEndpoint(config: Pick<Config, "S3_ENDPOINT" | "R2_ACCOUNT_ID">): string | undefined {
+  if (config.S3_ENDPOINT) return config.S3_ENDPOINT;
+  return config.R2_ACCOUNT_ID ? `https://${config.R2_ACCOUNT_ID}.r2.cloudflarestorage.com` : undefined;
+}
+
 export function createStorage(config: Config): Storage {
-  if (config.R2_BUCKET && config.R2_ACCOUNT_ID && config.R2_ACCESS_KEY_ID && config.R2_SECRET_ACCESS_KEY) {
+  const endpoint = objectStorageEndpoint(config);
+  if (config.R2_BUCKET && endpoint && config.R2_ACCESS_KEY_ID && config.R2_SECRET_ACCESS_KEY) {
     const client = new S3Client({
-      region: "auto",
-      endpoint: `https://${config.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      region: config.S3_REGION,
+      endpoint,
+      forcePathStyle: config.S3_FORCE_PATH_STYLE === "true",
       credentials: { accessKeyId: config.R2_ACCESS_KEY_ID, secretAccessKey: config.R2_SECRET_ACCESS_KEY },
     });
     const Bucket = config.R2_BUCKET;

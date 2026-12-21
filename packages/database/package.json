@@ -18,10 +18,10 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@taskora/shared": "*",
-    "pg": "^8.23.0"
+    "pg": "^8.23.0",
+    "prisma": "7.10.1"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.0",
-    "prisma": "7.10.1"
+    "@types/pg": "^8.23.0"
   }
 }

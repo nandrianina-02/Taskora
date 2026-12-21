@@ -38,6 +38,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `API_INTERNAL_URL` | | | x | Adresse de l'API vue du serveur web. **Figée à la construction** du site (réécritures Next). |
 | `NEXT_PUBLIC_WEB_URL` | | | x | Adresse publique inscrite dans les pages, à la construction. |
 | `API_PORT` | x | | | Port d'écoute (4000). |
+| `API_HOST` | x | | | Adresse d'écoute (`0.0.0.0`) ; `::` pour écouter aussi en IPv6, comme l'exige le réseau privé de Railway. |
 | `ALLOWED_ORIGINS` | x | | | Origines supplémentaires, séparées par des virgules. |
 | `TRUST_PROXY` | x | | | Nombre exact de répartiteurs devant l'API. Trop haut, un client peut choisir son adresse IP. |
 | `GEO_HEADER` | x | | | En-tête du pays posé par le CDN (`cf-ipcountry`). |
@@ -54,6 +55,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `SUPPORT_EMAIL` | x | | | Adresse de contact affichée. |
 | `ALERT_EMAIL` | x | x | | Alertes d'exploitation et point quotidien. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | x | x | | Stockage privé des fichiers. |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_FORCE_PATH_STYLE` | x | x | | Tout stockage compatible S3 (bucket Railway, MinIO) à la place de R2 : l'adresse remplace celle déduite de `R2_ACCOUNT_ID`, les clés restent dans `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` et `R2_BUCKET`. |
 | `LOCAL_STORAGE_DIR` | x | x | | Stockage sur disque sans R2 (développement). |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | x | x | | Notifications push. |
 | `SENTRY_DSN` | x | x | | Suivi des erreurs. |

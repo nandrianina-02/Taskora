@@ -82,8 +82,9 @@ console.log(`Taille ${(content.length / 1_048_576).toFixed(1)} Mo, SHA-256 ${dig
 if (process.env.BACKUP_R2_BUCKET) {
   const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
   const client = new S3Client({
-    region: "auto",
-    endpoint: `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    region: process.env.S3_REGION || "auto",
+    endpoint: process.env.S3_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
     credentials: { accessKeyId: process.env.R2_ACCESS_KEY_ID ?? "", secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? "" },
   });
   const key = `${environment}/${file.split(/[\\/]/).pop()}`;

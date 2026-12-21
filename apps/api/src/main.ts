@@ -11,7 +11,7 @@ const ctx = createContext(config, "api");
 if (config.inlineJobs) await jobs.startWorkers(ctx, QUEUES);
 
 const app = await createApp(ctx);
-await app.listen(config.API_PORT, "0.0.0.0");
+await app.listen(config.API_PORT, config.API_HOST);
 ctx.logger.info({ port: config.API_PORT, env: config.APP_ENV, inlineJobs: config.inlineJobs }, "API Taskora démarrée");
 
 let stopping = false;
