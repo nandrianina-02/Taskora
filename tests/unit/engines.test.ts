@@ -11,6 +11,21 @@ const http: HttpClient = async () => {
 const context = (credentials: Record<string, string>, webhookUrl = "https://api.exemple.com/api/v1/webhooks/x"): AdapterContext => ({ credentials, settings: {}, http, webhookUrl });
 const request = (rawUrl: string): PostbackRequest => ({ method: "GET", rawUrl, query: Object.fromEntries(new URL(rawUrl).searchParams), headers: {}, rawBody: "" });
 
+test("BitLabs : un compte non validé ne se fait pas passer pour un jeton faux", async () => {
+  const refusing = (body: unknown): AdapterContext => ({
+    ...context({ appToken: "t", appSecret: "s" }),
+    http: async () => {
+      throw new HttpError("refus", 403, body);
+    },
+  });
+  // Réponse réelle de BitLabs pour un compte éditeur en attente de validation.
+  const pending = await registry.get("bitlabs").testConnection(refusing({ error: { details: { http: "403 Forbidden", msg: "publisher not verified" } }, status: "error" }));
+  assert.equal(pending.ok, false);
+  assert.match(pending.detail ?? "", /pas encore validé/);
+  const wrong = await registry.get("bitlabs").testConnection(refusing(null));
+  assert.equal(wrong.detail, "Jeton refusé");
+});
+
 test("BitLabs : vecteur publié dans sa documentation", () => {
   // https://developer.bitlabs.ai/docs/securing-callbacks-through-hashing
   const url = "https://publisher.com/complete?uid=8cc877ee-af19-488d-b28d-216fb866b996&val=500";

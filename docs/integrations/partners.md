@@ -213,8 +213,13 @@ Sources :
 sans encoder ni décoder l'URL) ;
 [callbacks](https://developer.bitlabs.ai/docs/callbacks) (adresses d'envoi
 20.76.54.40/29, 18.199.243.90, 18.157.62.114, 18.193.24.206 ; reprise tant
-qu'un 200 n'est pas reçu). La plage /29 se saisit comme les huit adresses
-20.76.54.40 à 20.76.54.47.
+qu'un 200 n'est pas reçu). La plage se saisit telle quelle : `20.76.54.40/29`.
+
+Tant que BitLabs n'a pas validé le compte éditeur, son API répond 403
+« publisher not verified » : le test de connexion l'affiche comme tel, le jeton
+n'est pas en cause. Les réglages de monnaie de l'application BitLabs : multiplicateur
+1, part du membre 65 %, décimales visibles, « Overriding Rewards » sur « Yes » (Taskora
+calcule lui-même le gain à partir du revenu en dollars).
 
 ### CPX Research
 

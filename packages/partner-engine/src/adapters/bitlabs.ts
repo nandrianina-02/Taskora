@@ -34,6 +34,20 @@ interface Offer {
  * l'utilisateur consulte la page, sans rien transmettre d'autre que son
  * pseudonyme et son adresse IP, exigée pour le ciblage.
  */
+/**
+ * Raison d'un refus de l'API. BitLabs répond 403 aussi bien pour un jeton
+ * faux que pour un compte éditeur pas encore validé : sans son message, on
+ * ferait chercher une erreur de saisie qui n'existe pas.
+ */
+function refusal(error: unknown): string {
+  if (!(error instanceof HttpError)) return error instanceof Error ? error.message : String(error);
+  if (error.status !== 401 && error.status !== 403) return error.message;
+  const body = error.body as { error?: { details?: { msg?: unknown } } } | null;
+  const reason = typeof body?.error?.details?.msg === "string" ? body.error.details.msg : "";
+  if (/not verified/i.test(reason)) return "Compte éditeur pas encore validé par BitLabs : l'API reste fermée jusqu'à sa validation";
+  return reason ? `Accès refusé par BitLabs (${reason.slice(0, 120)})` : "Jeton refusé";
+}
+
 export const bitlabs: PartnerAdapter = {
   key: "bitlabs",
   name: "BitLabs",
@@ -58,8 +72,7 @@ export const bitlabs: PartnerAdapter = {
       });
       return { ok: true, detail: `Réponse ${status}` };
     } catch (error) {
-      const status = error instanceof HttpError ? error.status : null;
-      return { ok: false, detail: status === 401 || status === 403 ? "Jeton refusé" : error instanceof Error ? error.message : String(error) };
+      return { ok: false, detail: refusal(error) };
     }
   },
 
