@@ -190,8 +190,9 @@ export function JobsScreen() {
   const run = (name: string, force: boolean) =>
     attempt(async () => {
       const { result } = await api<{ result: unknown }>(`/admin/system/jobs/${name}/run`, { method: "POST", body: { force } });
-      const skipped = typeof result === "object" && result !== null && "skipped" in result;
-      if (skipped) toast.info(t("skipped"));
+      const is = (key: string) => typeof result === "object" && result !== null && key in result;
+      if (is("queued")) toast.info(t("queued"));
+      else if (is("skipped")) toast.info(t("skipped"));
       else toast.success(t("done"));
       invalidate("/admin/system/jobs");
     });

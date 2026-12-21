@@ -1304,6 +1304,7 @@
         "runDisabledHint": "This job is switched off: it will run once, without being switched back on.",
         "done": "Job run.",
         "skipped": "The job is already running: nothing was started.",
+        "queued": "Job handed to the workers. Its result will show here once it finishes; reload the page in a moment.",
         "enabledDone": "Job switched on.",
         "disabledDone": "Job switched off.",
         "result": "Result",

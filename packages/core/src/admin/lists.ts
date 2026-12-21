@@ -56,6 +56,12 @@ export async function setJobEnabled(ctx: Context, name: string, enabled: boolean
 export async function runJobManually(ctx: Context, name: string, input: Parameters<typeof runScheduled>[2], actor: Actor) {
   if (!(name in JOBS)) throw notFound("Tâche");
   await audit(ctx.db, { actorId: actor.id, action: "job.run", entity: "scheduled_job", entityId: name, after: input ?? {}, origin: actor });
+  const definition = JOBS[name as keyof typeof JOBS];
+  if ("workerOnly" in definition && definition.workerOnly) {
+    // Le résultat arrive dans la table des tâches une fois le worker passé.
+    await ctx.queue.add(definition.queue, "scheduled.run", { name, force: input?.force ?? false }, { jobId: `manual-${name}-${Date.now()}` });
+    return { queued: true };
+  }
   return runScheduled(ctx, name, input);
 }
 

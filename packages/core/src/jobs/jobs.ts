@@ -26,6 +26,12 @@ interface Job {
   descriptionEn: string;
   /** Au-delà, un autre processus peut reprendre la tâche. */
   lockMinutes: number;
+  /**
+   * Ne tourne que dans les workers : un lancement manuel depuis l'administration
+   * passe alors par la file au lieu de s'exécuter dans l'API, qui n'a ni les
+   * outils ni les variables nécessaires.
+   */
+  workerOnly?: boolean;
   run(ctx: Context): Promise<unknown>;
 }
 
@@ -41,7 +47,7 @@ export const JOBS = {
   "tasks.overdue": job("conversions", "15 * * * *", "Signaler les micro-tâches à examiner en retard", "Flag overdue micro-task reviews", 5, reportOverdue),
   "payouts.reconcile": job("payouts", "*/10 * * * *", "Vérifier les paiements dont l'issue est incertaine", "Check payments with an uncertain outcome", 10, reconcilePayouts),
   "rates.refresh": job("payouts", "5 */6 * * *", "Relever les taux de change", "Refresh exchange rates", 5, refreshRates),
-  "database.backup": job("reports", "15 2 * * *", "Sauvegarder la base (si BACKUP_IN_WORKERS est actif)", "Back up the database (when BACKUP_IN_WORKERS is on)", 60, backupDatabase),
+  "database.backup": { ...job("reports", "15 2 * * *", "Sauvegarder la base (si BACKUP_IN_WORKERS est actif)", "Back up the database (when BACKUP_IN_WORKERS is on)", 60, backupDatabase), workerOnly: true },
   "ledger.check": job("payouts", "30 2 * * *", "Contrôler l'intégrité du registre", "Check ledger integrity", 30, checkLedger),
   "fraud.assess": job("fraud", "0 3 * * *", "Réévaluer le risque des comptes actifs", "Reassess the risk of active accounts", 30, assessActiveUsers),
   "emails.retry": job("notifications", "*/10 * * * *", "Signaler les e-mails en échec", "Flag failed e-mails", 5, checkEmails),
@@ -176,7 +182,7 @@ export async function handleJob(ctx: Context, name: JobName, payload: unknown): 
   const of = <N extends JobName>() => payload as JobPayloads[N];
   switch (name) {
     case "scheduled.run":
-      return runScheduled(ctx, of<"scheduled.run">().name);
+      return runScheduled(ctx, of<"scheduled.run">().name, { force: of<"scheduled.run">().force });
     case "offers.sync":
       return syncPartner(ctx, of<"offers.sync">().partnerId);
     case "conversions.webhook":

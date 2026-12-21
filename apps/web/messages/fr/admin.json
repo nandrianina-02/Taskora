@@ -1304,6 +1304,7 @@
         "runDisabledHint": "Cette tâche est coupée : elle sera exécutée une fois, sans être réactivée.",
         "done": "Tâche exécutée.",
         "skipped": "La tâche est déjà en cours : rien n'a été lancé.",
+        "queued": "Tâche confiée aux workers. Son résultat apparaîtra ici une fois terminée ; rechargez la page dans quelques instants.",
         "enabledDone": "Tâche réactivée.",
         "disabledDone": "Tâche coupée.",
         "result": "Résultat",

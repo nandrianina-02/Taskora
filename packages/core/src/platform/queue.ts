@@ -14,7 +14,7 @@ export interface JobPayloads {
   "notifications.push": { userId: string; type: string; params: Record<string, unknown>; link?: string };
   "reports.generate": { kind: string; period: string; format: string; actorId?: string };
   /** Tâche programmée, désignée par son nom (CDC 22). */
-  "scheduled.run": { name: string };
+  "scheduled.run": { name: string; force?: boolean };
 }
 export type JobName = keyof JobPayloads;
 

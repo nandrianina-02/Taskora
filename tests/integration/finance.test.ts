@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, before, beforeEach, test } from "node:test";
-import { adjustments, auth, catalog, conversions, credentials, jobs, ledger, messages, payouts, rewards, treasury, wallet, withdrawals, type Actor } from "@taskora/core";
+import { adjustments, auth, catalog, conversions, credentials, jobs, ledger, lists, messages, payouts, rewards, treasury, wallet, withdrawals, type Actor } from "@taskora/core";
 import type { Partner, User } from "@taskora/database";
 import { parseUsd } from "@taskora/shared";
 import { createMember, createSandboxPartner, createStaff, earn, openChannel, origin, quiet, sendPostback, superActor, testContext, type TestContext } from "../support/context.ts";
@@ -388,4 +388,17 @@ test("un moyen de retrait ne s'ajoute qu'avec une preuve d'identité, y compris 
   await assert.rejects(withdrawals.addMethod(ctx, google, { ...input, destination: number(4), code: sent }, origin()), (error) => code(error) === "INVALID_CODE");
   // Un compte avec mot de passe n'a pas besoin du code e-mail.
   await assert.rejects(auth.sendReauthCode(ctx, user), (error) => code(error) === "REAUTH_CODE_UNNEEDED");
+});
+
+test("la sauvegarde lancée à la main passe par les workers, pas par l'API", async () => {
+  const admin = superActor((await createStaff(ctx)).id);
+  // L'API n'a ni pg_dump ni les clés du bucket : elle confie la tâche à la file.
+  assert.deepEqual(await lists.runJobManually(ctx, "database.backup", { force: true }, { ...admin, ...origin() }), { queued: true });
+  await ctx.queue.idle();
+  // Sans BACKUP_IN_WORKERS, le worker ne fait rien et le dit.
+  const row = await ctx.db.scheduledJob.findUniqueOrThrow({ where: { name: "database.backup" } });
+  assert.equal(row.lastStatus, "OK");
+  assert.deepEqual(row.lastResult, { enabled: false });
+  // Les autres tâches restent exécutées sur place, résultat compris.
+  assert.notDeepEqual(await lists.runJobManually(ctx, "rewards.release", { force: true }, { ...admin, ...origin() }), { queued: true });
 });
