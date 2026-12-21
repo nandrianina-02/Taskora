@@ -21,10 +21,16 @@ npm run db:backup -- --label avant-migration
 | Nom | `taskora-<APP_ENV>-<horodatage UTC>[-<étiquette>].dump` dans `BACKUP_DIR` (par défaut `backups/`) |
 | Empreinte | fichier `<nom>.dump.sha256` au format de `sha256sum` |
 | Copie distante | si `BACKUP_R2_BUCKET` est défini, envoi vers `r2://<bucket>/<APP_ENV>/<nom>.dump`, avec l'empreinte en métadonnée ; identifiants `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` |
-| Rotation | suppression des fichiers locaux commençant par `taskora-` plus vieux que `BACKUP_KEEP_DAYS` jours (14 par défaut) |
+| Droits | dossier en `700`, sauvegarde et empreinte en `600` (sans effet sous Windows) |
+| Rotation | suppression des fichiers locaux commençant par `taskora-` plus vieux que `BACKUP_KEEP_DAYS` jours (14 par défaut) ; sur R2, suppression des copies de `<APP_ENV>/` plus vieilles que `BACKUP_R2_KEEP_DAYS` jours, si cette durée est donnée |
 
-Le script ne supprime jamais rien sur R2 : la durée de conservation distante se
-règle par une règle de cycle de vie sur le bucket. Si `pg_dump` échoue, aucune
+Sans `BACKUP_R2_KEEP_DAYS`, le script ne supprime rien sur R2 : la durée de
+conservation distante peut alors se régler par une règle de cycle de vie sur le
+bucket. La copie qui vient d'être envoyée n'est jamais supprimée.
+
+Avec `--from <fichier>`, le script reprend un fichier déjà produit par
+`pg_dump` et n'en fait que la suite : empreinte, droits, copie distante,
+rotation. Si `pg_dump` échoue, aucune
 sauvegarde n'est produite et le script sort en erreur.
 
 ## Vérifier : `npm run db:restore-test`
@@ -63,8 +69,20 @@ planifiée qui alerte.
 | Avant chaque mise en production | une sauvegarde étiquetée |
 | Avant toute opération manuelle sur la base | une sauvegarde étiquetée |
 
-Le dépôt ne planifie rien lui-même : la sauvegarde quotidienne est à programmer
-sur le serveur ou dans l'orchestrateur. La liste de contrôle de
+### Programmer la sauvegarde quotidienne
+
+Sur l'hôte Docker, `infrastructure/deployment/backup.sh` lance `pg_dump` dans
+le conteneur de la base, puis `scripts/backup.mjs --from` dans l'image
+`migrate` sous le compte de l'hôte. Il reste à le programmer, par exemple avec
+cron, sous le compte qui exploite Taskora :
+
+```
+15 2 * * * /opt/taskora/infrastructure/deployment/backup.sh >> /var/log/taskora-backup.log 2>&1
+```
+
+Rien ne prévient si la tâche ne tourne plus : surveiller la date du dernier
+fichier (par exemple avec un service de pulsation appelé en fin de script) fait
+partie de la mise en production. La liste de contrôle de
 `infrastructure/deployment/production.md` exige une sauvegarde quotidienne
 programmée et un test de restauration réussi avant l'ouverture.
 
@@ -122,8 +140,8 @@ de rapprochement est la plus importante.
 
 - Chiffrer le stockage des sauvegardes et en limiter l'accès aux personnes qui
   exploitent la base. Sur le serveur, le dossier de sauvegarde ne doit être
-  lisible que par le compte qui les produit ; `deploy.sh` le fait pour ses
-  propres fichiers, `backup.mjs` ne change pas les droits.
+  lisible que par le compte qui les produit ; `deploy.sh`, `backup.sh` et
+  `backup.mjs` posent ces droits eux-mêmes.
 - Bucket R2 de sauvegarde distinct du bucket des fichiers de l'application,
   privé, avec des identifiants qui ne servent qu'à cela.
 - Ne jamais copier une sauvegarde de production sur un poste de développement

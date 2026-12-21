@@ -59,7 +59,7 @@
 
 - [ ] Supervision branchée (`infrastructure/monitoring`) et alertes reçues par
       une personne joignable.
-- [ ] Sauvegarde quotidienne programmée et **un test de restauration réussi**
+- [ ] Sauvegarde quotidienne programmée (`infrastructure/deployment/backup.sh` dans cron, `BACKUP_R2_BUCKET` et `BACKUP_R2_KEEP_DAYS` renseignés) et **un test de restauration réussi**
       (`npm run db:restore-test`).
 - [ ] Page de statut publique vérifiée (`/fr/status`).
 - [ ] Procédure d'incident connue : qui coupe les retraits (réglage

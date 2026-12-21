@@ -88,6 +88,19 @@ Un petit récepteur comme `webhook` (adnanh/webhook) suffit ; on peut aussi
 remplacer l'étape par une connexion SSH. `deploy.sh` sauvegarde la base, applique
 les migrations, puis seulement redémarre les processus.
 
+## Sauvegarde quotidienne
+
+`backup.sh` sauvegarde la base depuis l'hôte : `pg_dump` dans le conteneur de
+la base, puis empreinte, droits, copie vers R2 et rotation par
+`scripts/backup.mjs` dans l'image `migrate` de la version en service. À
+programmer avec cron sous le compte qui exploite Taskora :
+
+```
+15 2 * * * /opt/taskora/infrastructure/deployment/backup.sh >> /var/log/taskora-backup.log 2>&1
+```
+
+Détails et restauration : [../../docs/database/backups.md](../../docs/database/backups.md).
+
 ## Changements financiers : jamais de déploiement automatique (CDC 27)
 
 Le déploiement de production est manuel (`.github/workflows/deploy-production.yml`)

@@ -68,8 +68,10 @@ se règlent dans l'administration et chaque changement est historisé.
 
 ## Sauvegardes
 
-Lues par `npm run db:backup` et `npm run db:restore-test` : `BACKUP_DIR`,
-`BACKUP_KEEP_DAYS`, `BACKUP_R2_BUCKET`, `RESTORE_SERVER_URL`. Voir
+Lues par `npm run db:backup`, `infrastructure/deployment/backup.sh` et
+`npm run db:restore-test` : `BACKUP_DIR`, `BACKUP_KEEP_DAYS`,
+`BACKUP_R2_BUCKET`, `BACKUP_R2_KEEP_DAYS` (rien n'est effacé sur R2 sans
+elle), `RESTORE_SERVER_URL`. Voir
 [../database/backups.md](../database/backups.md).
 
 ## Composition Docker
