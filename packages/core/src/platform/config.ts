@@ -35,6 +35,8 @@ const schema = z
     TURNSTILE_SITE_KEY: optional,
     TURNSTILE_SECRET_KEY: optional,
     SMTP_URL: optional,
+    // Envoi par l'API HTTPS de Brevo ; prioritaire sur SMTP_URL quand les deux sont donnés.
+    BREVO_API_KEY: optional,
     MAIL_FROM: z.string().default("Taskora <ne-pas-repondre@localhost>"),
     SUPPORT_EMAIL: optional,
     ALERT_EMAIL: optional,
@@ -89,7 +91,7 @@ const schema = z
     if (!env.REDIS_URL) issue("REDIS_URL", "Redis est obligatoire hors développement");
     if (!env.WEB_URL.startsWith("https://")) issue("WEB_URL", "HTTPS est obligatoire (CDC 21)");
     if (!env.API_URL.startsWith("https://")) issue("API_URL", "HTTPS est obligatoire (CDC 21)");
-    if (!env.SMTP_URL) issue("SMTP_URL", "Sans messagerie, aucun compte ne peut être vérifié");
+    if (!env.SMTP_URL && !env.BREVO_API_KEY) issue("SMTP_URL", "Sans messagerie (SMTP_URL ou BREVO_API_KEY), aucun compte ne peut être vérifié");
     if (env.APP_ENV === "production") {
       if (!env.R2_BUCKET) issue("R2_BUCKET", "Le stockage R2 est requis en production");
       if (!env.TURNSTILE_SECRET_KEY) issue("TURNSTILE_SECRET_KEY", "La protection contre les robots est requise en production");

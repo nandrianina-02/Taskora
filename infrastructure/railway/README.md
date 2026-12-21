@@ -36,7 +36,7 @@ Communes à `api`, `workers` et `web` (variables partagées de l'environnement) 
 | `DATABASE_URL`, `DIRECT_DATABASE_URL` | `${{postgres.DATABASE_URL}}` |
 | `REDIS_URL` | `${{redis.REDIS_URL}}` |
 | `HASH_SECRET`, `ENCRYPTION_KEYS`, `INTERNAL_TOKEN` | `npm run secrets:generate`, un jeu propre à l'environnement |
-| `SMTP_URL`, `MAIL_FROM` | messagerie, obligatoire hors développement |
+| `BREVO_API_KEY`, `MAIL_FROM` | messagerie par l'API HTTPS de Brevo (SMTP est fermé hors formule Pro) ; `MAIL_FROM` doit être un expéditeur validé chez Brevo |
 | `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION` | identifiants du bucket Railway |
 | `TRUST_PROXY` | `2` (périphérie Railway puis site) |
 
@@ -85,5 +85,5 @@ restauration mensuel (`docs/database/backups.md`) se fait sur une copie
 téléchargée, jamais sur la base en service.
 
 Aucun envoi SMTP ne sort de Railway sur Hobby (« SMTP is only available on the
-Pro plan and above ») : la messagerie demande la formule Pro ou un service
-d'envoi par HTTPS.
+Pro plan and above ») : la messagerie passe par l'API HTTPS de Brevo
+(`BREVO_API_KEY`), prioritaire sur `SMTP_URL`.

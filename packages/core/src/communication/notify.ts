@@ -1,4 +1,4 @@
-import { MANDATORY_GROUPS, NOTIFICATION_TYPES, asLocale, type NotificationType } from "@taskora/shared";
+import { HttpError, MANDATORY_GROUPS, NOTIFICATION_TYPES, asLocale, type NotificationType } from "@taskora/shared";
 import { createTransport, type Transporter } from "nodemailer";
 import { sendNotification } from "web-push";
 import { toJson, type Context } from "../platform/context.js";
@@ -72,19 +72,58 @@ export async function sendEmail(ctx: Context, emailLogId: string, params: Record
   const { subject, html, text } = renderEmail(ctx.config.WEB_URL, log.template as EmailTemplate, asLocale(log.locale), params as Record<string, string | number>, link);
   try {
     let messageId: string | undefined;
-    if (ctx.config.SMTP_URL) {
+    if (ctx.config.BREVO_API_KEY) {
+      messageId = await sendWithBrevo(ctx, ctx.config.BREVO_API_KEY, { to: log.recipient, subject, html, text });
+    } else if (ctx.config.SMTP_URL) {
       transporter ??= createTransport(ctx.config.SMTP_URL, { pool: true, maxConnections: 3 } as never);
       const info = (await transporter.sendMail({ from: ctx.config.MAIL_FROM, to: log.recipient, replyTo: ctx.config.SUPPORT_EMAIL, subject, html, text })) as { messageId?: string };
       messageId = info.messageId;
     } else {
       outbox.push({ to: log.recipient, template: log.template, subject, text });
       if (outbox.length > 200) outbox.shift();
-      ctx.logger.info({ to: log.recipient, subject }, `E-mail non envoyé (SMTP_URL absent)\n${text}`);
+      ctx.logger.info({ to: log.recipient, subject }, `E-mail non envoyé (aucune messagerie configurée)\n${text}`);
     }
     await ctx.db.emailLog.update({ where: { id: log.id }, data: { status: "SENT", messageId, sentAt: ctx.now(), attempts: { increment: 1 }, error: null } });
   } catch (error) {
     await ctx.db.emailLog.update({ where: { id: log.id }, data: { status: "FAILED", attempts: { increment: 1 }, error: (error instanceof Error ? error.message : String(error)).slice(0, 500) } });
     throw error;
+  }
+}
+
+/** « Taskora <adresse> » ou une adresse seule, comme les accepte nodemailer. */
+export function parseAddress(value: string): { email: string; name?: string } {
+  const match = /^\s*(.*?)\s*<([^<>\s]+@[^<>\s]+)>\s*$/.exec(value);
+  if (!match) return { email: value.trim() };
+  const name = match[1].replace(/^"(.*)"$/, "$1").trim();
+  return name ? { email: match[2], name } : { email: match[2] };
+}
+
+export function brevoPayload(config: Pick<Context["config"], "MAIL_FROM" | "SUPPORT_EMAIL">, mail: { to: string; subject: string; html: string; text: string }) {
+  return {
+    sender: parseAddress(config.MAIL_FROM),
+    to: [{ email: mail.to }],
+    ...(config.SUPPORT_EMAIL ? { replyTo: { email: config.SUPPORT_EMAIL } } : {}),
+    subject: mail.subject,
+    htmlContent: mail.html,
+    textContent: mail.text,
+  };
+}
+
+/**
+ * Envoi par l'API HTTPS de Brevo. Certains hébergeurs ferment les ports SMTP
+ * (Railway hors formule Pro) : HTTPS passe partout. Pas de nouvelle tentative
+ * ici : un délai dépassé ne dit pas si le message est parti, et la file
+ * relance déjà la tâche.
+ */
+async function sendWithBrevo(ctx: Context, key: string, mail: { to: string; subject: string; html: string; text: string }): Promise<string | undefined> {
+  try {
+    const { data } = await ctx.http<{ messageId?: string }>("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": key, accept: "application/json" }, json: brevoPayload(ctx.config, mail), timeoutMs: 15_000 });
+    return data.messageId;
+  } catch (error) {
+    if (!(error instanceof HttpError)) throw error;
+    // Brevo explique son refus (expéditeur non validé, clé révoquée) : c'est ce message qui aide.
+    const reason = (error.body as { message?: unknown } | null)?.message;
+    throw new Error(`Brevo a refusé l'envoi (${error.status ?? "sans réponse"}${typeof reason === "string" ? ` : ${reason.slice(0, 200)}` : ""})`, { cause: error });
   }
 }
 

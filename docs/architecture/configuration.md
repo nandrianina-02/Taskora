@@ -21,7 +21,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `DATABASE_URL`, `HASH_SECRET`, `ENCRYPTION_KEYS` | requis | requis | requis |
 | `REDIS_URL` | facultatif | requis | requis |
 | `WEB_URL`, `API_URL` en `https://` | non | requis | requis |
-| `SMTP_URL` | facultatif (journal) | requis | requis |
+| `SMTP_URL` ou `BREVO_API_KEY` | facultatif (journal) | l'un des deux | l'un des deux |
 | `R2_BUCKET` et identifiants R2 | facultatif (disque local) | facultatif | requis |
 | `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY` | facultatif | facultatif | requis |
 | `INTERNAL_TOKEN` | facultatif | conseillé | requis |
@@ -52,6 +52,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | x | | | Connexion Google. Retour : `${WEB_URL}/api/v1/auth/google/callback`. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | x | | | Protection anti-robot des formulaires publics. |
 | `SMTP_URL`, `MAIL_FROM` | x | x | | Courriels. |
+| `BREVO_API_KEY` | x | x | | Courriels par l'API HTTPS de Brevo, prioritaire sur `SMTP_URL` ; pour un hébergeur qui ferme SMTP (Railway hors Pro). L'adresse de `MAIL_FROM` doit être un expéditeur validé chez Brevo. |
 | `SUPPORT_EMAIL` | x | | | Adresse de contact affichée. |
 | `ALERT_EMAIL` | x | x | | Alertes d'exploitation et point quotidien. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | x | x | | Stockage privé des fichiers. |

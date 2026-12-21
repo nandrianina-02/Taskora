@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createCipher, hashPassword, ipAllowed, loadConfig, period, toCsv, totpCode, verifyPassword, verifyTotp, inspectFile } from "@taskora/core";
+import { createCipher, hashPassword, ipAllowed, loadConfig, messages, period, toCsv, totpCode, verifyPassword, verifyTotp, inspectFile } from "@taskora/core";
 import { DEFAULT_ROLES, SENSITIVE_PERMISSIONS } from "@taskora/shared";
 import { partnerSchema, passwordSchema, registerSchema, withdrawalRequestSchema, usdAmount } from "@taskora/validation";
 import { TEST_ENV } from "../support/context.ts";
@@ -107,4 +107,22 @@ test("adresses des partenaires : adresses isolées et plages CIDR", () => {
   const refused = partnerSchema.safeParse({ ...base, allowedIps: ["203.0.113.0/33"] });
   assert.equal(refused.success, false);
   assert.equal(refused.error?.issues[0]?.message, "ipAddress");
+});
+
+test("Brevo : expéditeur lu dans MAIL_FROM, réponse vers le support", () => {
+  assert.deepEqual(messages.parseAddress("Taskora <envoi@exemple.mg>"), { name: "Taskora", email: "envoi@exemple.mg" });
+  assert.deepEqual(messages.parseAddress("\"Taskora, préproduction\" <envoi@exemple.mg>"), { name: "Taskora, préproduction", email: "envoi@exemple.mg" });
+  assert.deepEqual(messages.parseAddress("envoi@exemple.mg"), { email: "envoi@exemple.mg" });
+  const mail = { to: "membre@exemple.mg", subject: "Objet", html: "<p>Corps</p>", text: "Corps" };
+  assert.deepEqual(messages.brevoPayload({ MAIL_FROM: "Taskora <envoi@exemple.mg>", SUPPORT_EMAIL: "aide@exemple.mg" }, mail), {
+    sender: { name: "Taskora", email: "envoi@exemple.mg" },
+    to: [{ email: "membre@exemple.mg" }],
+    replyTo: { email: "aide@exemple.mg" },
+    subject: "Objet",
+    htmlContent: "<p>Corps</p>",
+    textContent: "Corps",
+  });
+  assert.equal("replyTo" in messages.brevoPayload({ MAIL_FROM: "envoi@exemple.mg", SUPPORT_EMAIL: undefined }, mail), false);
+  // La préproduction accepte Brevo seul, sans serveur SMTP.
+  assert.throws(() => loadConfig({ ...TEST_ENV, APP_ENV: "staging" }), /SMTP_URL ou BREVO_API_KEY/);
 });
