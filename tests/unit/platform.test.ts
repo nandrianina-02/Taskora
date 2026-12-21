@@ -37,6 +37,14 @@ test("la production refuse une configuration incomplète", () => {
   assert.equal(loadConfig(TEST_ENV).sandbox, true);
 });
 
+test("la sauvegarde par les workers exige un bucket, et reste éteinte par défaut", () => {
+  assert.throws(() => loadConfig({ ...TEST_ENV, BACKUP_IN_WORKERS: "true" }), /BACKUP_R2_BUCKET/);
+  assert.equal(loadConfig({ ...TEST_ENV, BACKUP_IN_WORKERS: "true", BACKUP_R2_BUCKET: "sauvegardes" }).BACKUP_IN_WORKERS, true);
+  const defaults = loadConfig(TEST_ENV);
+  assert.equal(defaults.BACKUP_IN_WORKERS, false);
+  assert.equal(defaults.BACKUP_R2_KEEP_DAYS, 14);
+});
+
 test("le support ne touche ni aux soldes ni aux paiements", () => {
   const support = new Set<string>(DEFAULT_ROLES.SUPPORT.permissions);
   for (const permission of SENSITIVE_PERMISSIONS) assert.equal(support.has(permission), false, permission);

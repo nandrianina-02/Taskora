@@ -1,3 +1,4 @@
+export * from "./platform/backup.js";
 export * from "./platform/config.js";
 export * from "./platform/context.js";
 export * from "./platform/crypto.js";

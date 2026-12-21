@@ -73,7 +73,14 @@ se règlent dans l'administration et chaque changement est historisé.
 Lues par `npm run db:backup`, `infrastructure/deployment/backup.sh` et
 `npm run db:restore-test` : `BACKUP_DIR`, `BACKUP_KEEP_DAYS`,
 `BACKUP_R2_BUCKET`, `BACKUP_R2_KEEP_DAYS` (rien n'est effacé sur R2 sans
-elle), `RESTORE_SERVER_URL`. Voir
+elle), `RESTORE_SERVER_URL`.
+
+Sauvegarde par les workers (tâche `database.backup`, 02:15 UTC), pour un
+hébergeur sans tâche système comme Railway : `BACKUP_IN_WORKERS=true`, avec
+`BACKUP_R2_BUCKET` obligatoire, et `BACKUP_R2_ACCESS_KEY_ID` /
+`BACKUP_R2_SECRET_ACCESS_KEY` quand ce bucket a ses propres clés (sinon celles
+de `R2_*`). Laisser désactivé quand `backup.sh` est programmé, pour ne pas
+sauvegarder deux fois. Voir
 [../database/backups.md](../database/backups.md).
 
 ## Composition Docker

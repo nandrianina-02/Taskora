@@ -71,6 +71,7 @@ Heures en UTC. File BullMQ entre parenthèses.
 | `tasks.overdue` (conversions) | chaque heure | Signale les micro-tâches en attente d'examen depuis trop longtemps. |
 | `payouts.reconcile` (payouts) | toutes les 10 min | Vérifie les paiements à l'issue incertaine. |
 | `rates.refresh` (payouts) | toutes les 6 h | Relève et historise les taux de change (CDC 17). |
+| `database.backup` (reports) | 02:15 | Sauvegarde la base vers un bucket, si `BACKUP_IN_WORKERS` est actif (Railway) ; sinon ne fait rien, `backup.sh` s'en charge. |
 | `ledger.check` (payouts) | 02:30 | Contrôle l'équilibre du registre ; suspend les retraits en cas d'écart. |
 | `fraud.assess` (fraud) | 03:00 | Réévalue le risque des comptes actifs. |
 | `emails.retry` (notifications) | toutes les 10 min | Signale les e-mails en échec. |

@@ -6,6 +6,7 @@ import { processWebhook, sweepWebhooks } from "../conversions/process.js";
 import { assessActiveUsers, assessUser } from "../fraud/risk.js";
 import { queueDueSyncs, retireOffers, syncPartner } from "../offers/sync.js";
 import { checkPartners } from "../partners/manage.js";
+import { backupDatabase } from "../platform/backup.js";
 import { toJson, type Context } from "../platform/context.js";
 import { notFound } from "../platform/errors.js";
 import type { JobName, JobPayloads, QueueName } from "../platform/queue.js";
@@ -40,6 +41,7 @@ export const JOBS = {
   "tasks.overdue": job("conversions", "15 * * * *", "Signaler les micro-tâches à examiner en retard", "Flag overdue micro-task reviews", 5, reportOverdue),
   "payouts.reconcile": job("payouts", "*/10 * * * *", "Vérifier les paiements dont l'issue est incertaine", "Check payments with an uncertain outcome", 10, reconcilePayouts),
   "rates.refresh": job("payouts", "5 */6 * * *", "Relever les taux de change", "Refresh exchange rates", 5, refreshRates),
+  "database.backup": job("reports", "15 2 * * *", "Sauvegarder la base (si BACKUP_IN_WORKERS est actif)", "Back up the database (when BACKUP_IN_WORKERS is on)", 60, backupDatabase),
   "ledger.check": job("payouts", "30 2 * * *", "Contrôler l'intégrité du registre", "Check ledger integrity", 30, checkLedger),
   "fraud.assess": job("fraud", "0 3 * * *", "Réévaluer le risque des comptes actifs", "Reassess the risk of active accounts", 30, assessActiveUsers),
   "emails.retry": job("notifications", "*/10 * * * *", "Signaler les e-mails en échec", "Flag failed e-mails", 5, checkEmails),

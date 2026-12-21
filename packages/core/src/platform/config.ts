@@ -48,6 +48,13 @@ const schema = z
     S3_REGION: z.string().default("auto"),
     S3_FORCE_PATH_STYLE: z.enum(["true", "false"]).default("false"),
     LOCAL_STORAGE_DIR: z.string().default(".local/files"),
+    // Sauvegarde quotidienne par les workers, là où aucune tâche système ne
+    // peut tourner (Railway) ; voir platform/backup.ts.
+    BACKUP_IN_WORKERS: bool(false),
+    BACKUP_R2_BUCKET: optional,
+    BACKUP_R2_ACCESS_KEY_ID: optional,
+    BACKUP_R2_SECRET_ACCESS_KEY: optional,
+    BACKUP_R2_KEEP_DAYS: z.coerce.number().int().min(1).max(3650).default(14),
     VAPID_PUBLIC_KEY: optional,
     VAPID_PRIVATE_KEY: optional,
     SENTRY_DSN: optional,
@@ -75,6 +82,7 @@ const schema = z
     INLINE_JOBS: optional,
   })
   .superRefine((env, context) => {
+    if (env.BACKUP_IN_WORKERS && !env.BACKUP_R2_BUCKET) context.addIssue({ code: "custom", path: ["BACKUP_R2_BUCKET"], message: "Une sauvegarde qui reste sur le disque du conteneur disparaît avec lui" });
     const strict = env.APP_ENV === "production" || env.APP_ENV === "staging";
     if (!strict) return;
     const issue = (path: string, message: string) => context.addIssue({ code: "custom", path: [path], message });

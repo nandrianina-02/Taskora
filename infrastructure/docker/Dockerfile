@@ -44,6 +44,20 @@ RUN npm prune --omit=dev --no-audit --no-fund
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# Client PostgreSQL pour la sauvegarde lancée par les workers (BACKUP_IN_WORKERS),
+# là où aucune tâche système ne peut tourner. pg_dump refuse un serveur plus
+# récent que lui : sa version suit celle de la base (18). Debian bookworm ne
+# fournit que la 15, d'où le dépôt officiel de PostgreSQL.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl \
+  && install -d /usr/share/postgresql-common/pgdg \
+  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends postgresql-client-18 \
+  && apt-get purge -y curl \
+  && apt-get autoremove -y \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=pruned --chown=node:node /app /app
 USER node
 ENTRYPOINT ["/usr/bin/tini", "--"]

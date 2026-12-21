@@ -80,11 +80,13 @@ cron, sous le compte qui exploite Taskora :
 15 2 * * * /opt/taskora/infrastructure/deployment/backup.sh >> /var/log/taskora-backup.log 2>&1
 ```
 
-Sur Railway, les sauvegardes de volume demandent la formule Pro. Le service
-`sauvegarde` construit `infrastructure/railway/backup.Dockerfile` (Node et le
-client PostgreSQL 18) et lance `scripts/backup.mjs` chaque nuit, en tâche
-planifiée ; la copie part dans le bucket `sauvegardes`, distinct de celui des
-fichiers des membres (voir `infrastructure/railway/README.md`).
+Sur Railway, les sauvegardes de volume demandent la formule Pro. Ce sont donc
+les workers qui lancent `scripts/backup.mjs` chaque nuit à 02:15 UTC (tâche
+`database.backup`, activée par `BACKUP_IN_WORKERS=true`) ; l'image porte le
+client PostgreSQL 18. La copie part dans le bucket `sauvegardes`, distinct de
+celui des fichiers des membres (voir `infrastructure/railway/README.md`).
+L'administration montre la dernière exécution et son résultat, comme pour les
+autres tâches, et un échec prévient l'équipe.
 
 Rien ne prévient si la tâche ne tourne plus : surveiller la date du dernier
 fichier (par exemple avec un service de pulsation appelé en fin de script) fait

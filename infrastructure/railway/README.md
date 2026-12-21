@@ -14,8 +14,7 @@ préproduction.
 | `workers` | `infrastructure/railway/workers.json` | tâches planifiées et files |
 | `web` | `infrastructure/railway/web.json` | site ; seul service exposé publiquement |
 | `fichiers` | bucket Railway | justificatifs et pièces jointes (compatible S3) |
-| `sauvegarde` | `infrastructure/railway/backup.Dockerfile` | tâche planifiée : `pg_dump` chaque nuit à 2 h 15 UTC, copie dans le bucket `sauvegardes` |
-| `sauvegardes` | bucket Railway | copies de la base, gardées 14 jours |
+| `sauvegardes` | bucket Railway | copies de la base, déposées chaque nuit par `workers`, gardées 14 jours |
 
 Railway ne choisit pas de cible dans un Dockerfile : les trois services
 construisent la même image et ne diffèrent que par leur commande de démarrage.
@@ -64,17 +63,21 @@ Railway contrôle la santé d'un service sur le port de sa variable `PORT`, 8080
 
 ## Sauvegardes
 
-Les sauvegardes de volume de Railway sont réservées à la formule Pro. Sur
-Hobby, le service `sauvegarde` en tient lieu : une tâche planifiée
-(`15 2 * * *`, en UTC) qui construit sa propre image, lance `pg_dump` sur `DATABASE_URL`, envoie le
-fichier et son empreinte dans le bucket `sauvegardes` puis s'arrête. Variables :
+Les sauvegardes de volume de Railway sont réservées à la formule Pro, et la
+formule actuelle n'admet pas de service de plus. Les workers s'en chargent :
+la tâche `database.backup` lance chaque nuit à 02:15 UTC `scripts/backup.mjs`
+(`pg_dump` 18 inclus dans l'image), qui envoie le fichier et son empreinte dans
+le bucket `sauvegardes`. Variables du service `workers` :
 
 | Variable | Valeur |
 |---|---|
-| `APP_ENV` | `staging` (préfixe des fichiers dans le bucket) |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-| `BACKUP_R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION` | identifiants du bucket `sauvegardes` |
+| `BACKUP_IN_WORKERS` | `true` |
+| `BACKUP_R2_BUCKET` | nom du bucket `sauvegardes` |
+| `BACKUP_R2_ACCESS_KEY_ID`, `BACKUP_R2_SECRET_ACCESS_KEY` | clés du bucket `sauvegardes` |
 | `BACKUP_R2_KEEP_DAYS` | `14` |
+
+Le nom des fichiers commence par `APP_ENV` ; l'adresse du stockage est celle
+de `S3_ENDPOINT`, commune aux buckets Railway.
 
 Un bucket à part garde les sauvegardes hors de portée des identifiants de
 l'API : une fuite de ceux-ci n'expose pas la base entière. Le test de
