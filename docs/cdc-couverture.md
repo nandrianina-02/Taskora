@@ -9,7 +9,7 @@ validations relèvent de l'exploitant (CDC 29, phase 7).
 
 | CDC | Sujet | État | Remarque |
 |---|---|---|---|
-| 2 | Rôles, permissions | Fait | Visiteur, membre, administrateur, modérateur, support ; RBAC par permissions, rôles personnalisables. Le support et la modération ne touchent ni aux soldes ni aux paiements. |
+| 2 | Rôles, permissions | Fait | Visiteur, membre, administrateur, « Modérateur / Support » prédéfini, finance ; RBAC par permissions, rôles personnalisables, permissions sensibles signalées. Le support et la modération ne touchent ni aux soldes ni aux paiements. |
 | 3.1–3.2 | Site public | Fait | Accueil, fonctionnement, missions, moyens de retrait, FAQ, contact, aide, CGU, confidentialité, cookies, récompenses, retraits, antifraude, parrainage, statut, à propos. Statistiques calculées sur la base, jamais inventées ; témoignages publiés seulement s'ils viennent de membres et sont approuvés. |
 | 3.3 | SEO | Fait | Plan du site, robots, Open Graph, JSON-LD, adresses localisées ; espaces privés non indexés. |
 | 4 | Comptes | Fait | Inscription, Google, vérification d'adresse, Turnstile, limites de tentatives, réinitialisation, sessions, appareils, alertes, double authentification TOTP et codes de secours, niveaux de vérification (adresse, téléphone, identité déléguée), suspension. |

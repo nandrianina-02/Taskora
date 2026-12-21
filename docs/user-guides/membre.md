@@ -228,6 +228,13 @@ pouvez contester de nouveau. Un compte suspendu peut toujours contester.
 
 ## La sécurité du compte
 
+Avant une action sensible (ajouter un moyen de retrait, activer ou désactiver
+la double authentification, changer d'adresse e-mail, supprimer le compte),
+Taskora vous redemande votre code de double authentification, sinon votre mot
+de passe. Un compte créé avec Google, sans mot de passe, reçoit à la place un
+code à six chiffres par courriel : **Recevoir un code par e-mail**, puis saisissez-le dans
+les dix minutes.
+
 **Paramètres** > **Sécurité** :
 
 - **Mot de passe** : le changer ferme vos autres sessions et suspend les
@@ -267,7 +274,8 @@ réécrit.
   le fichier est prêt ; il reste téléchargeable 7 jours.
 - **Supprimer mon compte** : confirmez avec votre mot de passe ou votre code.
   La suppression a lieu après le délai affiché ; pendant ce délai, vous
-  reconnecter annule la demande. Elle n'est pas possible tant qu'un retrait est
+  reconnecter annule la demande, et vous recevez une notification qui le
+  confirme. Elle n'est pas possible tant qu'un retrait est
   en cours. **Le solde restant est perdu** : retirez-le avant. Les écritures
   comptables sont conservées sous forme anonyme, comme la loi l'exige.
 

@@ -27,13 +27,15 @@ depuis sa fiche.
 
 | Rôle | Peut | Ne peut pas |
 |---|---|---|
-| Support | lire les membres, missions, conversions, contestations et retraits ; examiner les soumissions de micro-tâches ; répondre aux demandes d'assistance et aux messages de contact | modifier un solde, approuver ou payer un retrait, trancher une contestation, décider d'une conversion |
+| Modérateur / Support | lire les membres, missions, conversions, contestations et retraits ; examiner les soumissions de micro-tâches ; répondre aux demandes d'assistance et aux messages de contact | modifier un solde, approuver ou payer un retrait, trancher une contestation, décider d'une conversion |
 | Finance | examiner et payer les retraits, gérer la trésorerie, les versements des partenaires et les taux, proposer un ajustement, lire les alertes et les rapports | approuver un ajustement, modifier les paramètres financiers, gérer les rôles |
 | Administrateur | tout | — |
 
-Il n'existe pas de rôle « modérateur » prédéfini. **Rôles et permissions**
-permet d'en composer un (code en majuscules, par exemple `MODERATION`) à partir
-des permissions existantes. Les rôles Administrateur et Membre ne se modifient
+Le rôle « Modérateur / Support » (code `SUPPORT`) correspond au CDC 2.4 : il
+examine les justificatifs et peut escalader une demande vers un administrateur.
+**Rôles et permissions** permet d'en composer d'autres (code en majuscules, par
+exemple `MODERATION`) à partir des permissions existantes ; les permissions
+sensibles y sont signalées. Les rôles Administrateur et Membre ne se modifient
 pas. Personne ne peut accorder une permission qu'il n'a pas, le dernier
 administrateur ne peut pas être retiré, et changer les rôles de quelqu'un ferme
 ses sessions.
@@ -41,8 +43,10 @@ ses sessions.
 Principe (CDC 2) : un agent du support ne modifie jamais un solde et ne valide
 jamais un paiement. Exception à connaître : accepter une soumission de
 micro-tâche (`submissions.review`, que le rôle Support possède) crédite le
-membre aussitôt. Si cette décision doit rester à la finance, retirer
-`submissions.review` du rôle Support.
+membre aussitôt, sauf si l'antifraude a mis le gain en vérification : il
+attend alors la décision d'une personne qui a `conversions.manage`. Si toute
+acceptation doit rester à la finance, retirer `submissions.review` du rôle
+Support.
 
 Règles que le système impose à tous, administrateurs compris :
 
@@ -118,16 +122,16 @@ de la conversion :
 
 | Décision | Quand | Effet |
 |---|---|---|
-| **Valider** | conversion en attente, déjà confirmée par le partenaire | le gain devient disponible tout de suite ; les alertes liées sont écartées |
+| **Valider** | conversion en attente, déjà confirmée par le partenaire | les alertes liées sont écartées ; le gain devient disponible dès la fin du délai de validation du partenaire, tout de suite s'il est déjà écoulé |
 | **Refuser** | conversion en attente | le gain est annulé ; le membre est prévenu et peut contester |
 | **Annuler après coup** | conversion confirmée | reprend le gain déjà accordé, quitte à rendre le solde négatif |
 | **Mettre en attente** | gain encore en attente | le gain passe en vérification et ne sera pas libéré automatiquement |
 
-Un gain en vérification ne se libère jamais seul. Le valider le rend disponible
-même si le délai de validation du partenaire n'est pas écoulé : le partenaire
-peut encore l'annuler après coup, et le membre l'aura peut-être déjà retiré.
-Ces décisions figurent dans l'historique de la conversion, pas au journal
-d'audit.
+Un gain en vérification ne se libère jamais seul. Le valider lève le doute sans
+raccourcir le délai du partenaire : tant que celui-ci court, le partenaire peut
+encore annuler, et le revenu n'est pas acquis (CDC 32). Chaque décision figure
+dans l'historique de la conversion et au journal d'audit ; une décision refusée
+par un contrôle n'y laisse pas de trace.
 
 **Notifications reçues** (`partners.read`) montre chaque appel entrant d'un
 partenaire ou prestataire : signature, tentatives, erreurs. **Rejouer**
@@ -152,7 +156,8 @@ traitée ; le rejeu ne crédite jamais deux fois.
 
 - **Accepter** : la conversion est créée et le gain est crédité au membre
   immédiatement, sans délai de validation, puisqu'une personne a vérifié le
-  travail ;
+  travail. Un gain mis en vérification par l'antifraude reste bloqué, sauf si
+  la personne qui accepte peut trancher les conversions (`conversions.manage`) ;
 - **Refuser** : motif communiqué au membre, qui peut contester.
 
 La tâche `tasks.overdue` signale chaque heure les soumissions en retard.
@@ -164,8 +169,12 @@ clés). La procédure complète d'activation, les connecteurs et leurs signature
 sont décrits dans
 [../integrations/partners.md](../integrations/partners.md). En résumé : créer en
 brouillon, saisir les clés, déclarer l'adresse de retour chez le partenaire,
-passer en test, **Tester la connexion**, faire un essai de bout en bout,
-compléter la **Conformité (CDC 25)**, puis activer avec un motif.
+renseigner ses adresses d'envoi (adresses ou plages CIDR, obligatoires pour
+Torox, Lootably, CPX Research et un connecteur configurable dont la signature
+est partielle), passer en test, **Tester la connexion**, faire un essai de bout
+en bout, compléter la **Conformité (CDC 25)**, puis activer avec un motif.
+Quand le test ne peut rien interroger chez le partenaire, la connexion reste
+« Non vérifiée » et une notification de test signée en tient lieu.
 
 **Synchroniser** relance l'import des missions du partenaire ; la fiche montre
 les dernières synchronisations, les notifications en erreur et les versements
@@ -212,9 +221,10 @@ supprime.
 
   Le motif est conservé et communiqué au membre. Le portefeuille est gelé,
   jamais vidé. Agir sur un membre de l'équipe exige `roles.manage`.
-  Attention : quand une suspension arrive à son terme, le compte redevient actif
-  à la connexion suivante, mais le portefeuille reste gelé ; il faut repasser le
-  compte à « Actif » à la main pour le dégeler.
+  Quand une suspension arrive à son terme, le compte redevient actif à la
+  connexion suivante et le portefeuille gelé par cette suspension est dégelé ;
+  un gel posé pour une autre raison reste en place. L'opération est inscrite au
+  journal d'audit sans auteur.
 - **Notes internes** (`users.manage`) : jamais visibles du membre.
 - **Changer le pays** (`users.manage`) : motif obligatoire, journalisé. Le pays
   détermine les missions et les moyens de retrait. Le membre en fait la demande
@@ -335,16 +345,15 @@ quotidien est envoyé à l'équipe chaque matin (`reports.daily`).
 - **Tâches planifiées** (`system.manage`) : synchronisations, libération des
   gains, rapprochement des paiements, contrôle du registre, purges. On peut
   lancer une tâche tout de suite ou la désactiver. Une tâche en échec prévient
-  l'équipe. Ces deux actions figurent dans les accès mais pas au journal
-  d'audit.
+  l'équipe. Lancer ou désactiver une tâche est inscrit au journal d'audit.
 
 ## Écrans
 
 Tous les écrans prévus par l'API existent dans l'administration web. Deux
 points d'usage :
 
-- un compte sans `dashboard.read` (le rôle Support par défaut) n'a ni la vue
-  d'ensemble ni l'écran « Double authentification requise » : sans double
-  authentification, il voit des erreurs d'accès sur chaque écran ;
+- en préproduction et en production, tout compte de l'équipe sans double
+  authentification voit l'écran « Double authentification requise », quel que
+  soit son rôle ;
 - la création d'un compte de l'équipe n'a pas d'écran : elle passe par
   `npm run admin:create` ou par l'attribution d'un rôle à un compte existant.

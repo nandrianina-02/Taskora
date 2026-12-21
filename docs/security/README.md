@@ -89,17 +89,16 @@ soit la permission. En développement, cette exigence est levée pour tester.
 
 ## Réauthentification
 
-Avant une action sensible, le serveur redemande le code de double
-authentification si elle est active, sinon le mot de passe. Elle est exigée pour
-la désactivation de la double authentification et la demande de suppression du
-compte ; le changement d'adresse e-mail redemande le mot de passe.
+Avant une action sensible, le serveur redemande, dans cet ordre : le code de
+double authentification si elle est active, sinon le mot de passe, sinon (compte
+ouvert avec Google seulement) un code à six chiffres envoyé par courriel, valable
+dix minutes et à usage unique (`POST /auth/reauth-code`, cinq envois par heure).
 
-Limites connues :
-
-- un compte sans mot de passe ni double authentification (connexion Google
-  seule) passe la réauthentification sans rien saisir ;
-- l'ajout d'un moyen de retrait et la demande de retrait ne l'appellent pas,
-  bien que l'interface demande un code ou un mot de passe.
+Elle est exigée pour : l'ajout d'un moyen de retrait, l'activation et la
+désactivation de la double authentification, la définition d'un premier mot de
+passe, le changement d'adresse e-mail et la demande de suppression du compte.
+Une demande de retrait redemande le code de double authentification quand elle
+est active.
 
 ## Rôles et permissions
 
