@@ -14,6 +14,8 @@ préproduction.
 | `workers` | `infrastructure/railway/workers.json` | tâches planifiées et files |
 | `web` | `infrastructure/railway/web.json` | site ; seul service exposé publiquement |
 | `fichiers` | bucket Railway | justificatifs et pièces jointes (compatible S3) |
+| `sauvegarde` | `infrastructure/railway/backup.Dockerfile` | tâche planifiée : `pg_dump` chaque nuit à 2 h 15 UTC, copie dans le bucket `sauvegardes` |
+| `sauvegardes` | bucket Railway | copies de la base, gardées 14 jours |
 
 Railway ne choisit pas de cible dans un Dockerfile : les trois services
 construisent la même image et ne diffèrent que par leur commande de démarrage.
@@ -60,6 +62,25 @@ Railway contrôle la santé d'un service sur le port de sa variable `PORT`, 8080
    (`railway run` exécuterait le script sur votre poste, où l'adresse privée de
    la base ne répond pas).
 
-Les sauvegardes quotidiennes de `backup.sh` supposent un hôte Docker : sur
-Railway, activer les sauvegardes du volume Postgres et faire un test de
-restauration (`docs/database/backups.md`).
+## Sauvegardes
+
+Les sauvegardes de volume de Railway sont réservées à la formule Pro. Sur
+Hobby, le service `sauvegarde` en tient lieu : une tâche planifiée
+(`15 2 * * *`, en UTC) qui construit sa propre image, lance `pg_dump` sur `DATABASE_URL`, envoie le
+fichier et son empreinte dans le bucket `sauvegardes` puis s'arrête. Variables :
+
+| Variable | Valeur |
+|---|---|
+| `APP_ENV` | `staging` (préfixe des fichiers dans le bucket) |
+| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+| `BACKUP_R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION` | identifiants du bucket `sauvegardes` |
+| `BACKUP_R2_KEEP_DAYS` | `14` |
+
+Un bucket à part garde les sauvegardes hors de portée des identifiants de
+l'API : une fuite de ceux-ci n'expose pas la base entière. Le test de
+restauration mensuel (`docs/database/backups.md`) se fait sur une copie
+téléchargée, jamais sur la base en service.
+
+Aucun envoi SMTP ne sort de Railway sur Hobby (« SMTP is only available on the
+Pro plan and above ») : la messagerie demande la formule Pro ou un service
+d'envoi par HTTPS.
