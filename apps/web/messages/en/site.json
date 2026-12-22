@@ -36,15 +36,6 @@
       "cta": "Get started for free",
       "secondary": "Browse missions",
       "free": "Free sign-up, no commitment. You will never be asked to pay anything.",
-      "split": {
-        "title": "Where each dollar goes",
-        "lead": "When a partner pays us $1 for a mission you completed:",
-        "user": "For you",
-        "reserve": "Safety reserve",
-        "reserveHint": "covers late cancellations by partners",
-        "margin": "Running Taskora",
-        "note": "Current split, detailed in the rewards policy."
-      },
       "steps": {
         "title": "How does Taskora work?",
         "items": {
@@ -57,7 +48,7 @@
             "body": "Only missions open in your country are shown, with their reward, duration and conditions."
           },
           "3": {
-            "title": "The partner confirms",
+            "title": "Mission validation",
             "body": "The reward is pending, then becomes available once the partner validates it. The delay is shown on each mission."
           },
           "4": {
@@ -69,11 +60,12 @@
       },
       "missions": {
         "title": "Explore Taskora missions",
-        "lead": "Find missions that match your interests and the time you have. Active mission counts are computed live.",
-        "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}"
+        "lead": "Find missions that match your interests and the time you have.",
+        "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}",
+        "empty": "No missions available right now. New missions will be added soon."
       },
       "rewards": {
-        "title": "What happens to your reward",
+        "title": "Tracking your rewards",
         "lead": "Your wallet separates what is confirmed from what is not yet. Nothing is credited before validation.",
         "pending": {
           "title": "Pending",
@@ -147,7 +139,7 @@
             "body": "Surveys, apps, micro-tasks: pick according to the time you have."
           },
           "tracking": {
-            "title": "Tracked earnings",
+            "title": "Earnings tracking",
             "body": "Each reward moves from “pending” to “available” in plain sight."
           },
           "international": {
@@ -170,20 +162,16 @@
         "title": "Invite your friends",
         "percent": "Share your personal link: you receive {percent} of each referral's validated earnings for {days} days. The bonus comes out of Taskora's commission, never out of their earnings.",
         "fixed": "Share your personal link: you receive {amount} for each qualified referral. The bonus comes out of Taskora's commission, never out of their earnings.",
-        "qualify": "A referral counts once they have {missions, plural, one {# validated mission} other {# validated missions}} and {amount} in confirmed earnings.",
         "cta": "About the referral program"
       },
       "trust": {
         "title": "A transparent platform",
         "lead": "What you can check for yourself, before and after signing up.",
         "items": {
-          "free": {
-            "title": "Nothing to pay",
-            "body": "Taskora will never ask you for money. Any payout fees are shown before you confirm."
-          },
           "history": {
             "title": "A complete history",
-            "body": "Every reward, mission and withdrawal stays visible in your account."
+            "body": "Every reward, mission and withdrawal stays visible in your account.",
+            "link": "How it works"
           },
           "rules": {
             "title": "Published rules",
@@ -191,7 +179,7 @@
             "link": "Rewards policy"
           },
           "support": {
-            "title": "Support that answers",
+            "title": "Dedicated support",
             "body": "A ticket from your account, a tracked reply, and the option to dispute a decision.",
             "link": "Help center"
           },
@@ -204,7 +192,7 @@
       }
     },
     "payoutsShared": {
-      "empty": "Payout methods appear here once a first real transfer has been confirmed by our team. Under consideration: mobile money (MVola, Orange Money, Airtel Money), PayPal in countries where it is open, and cryptocurrency.",
+      "empty": "No payout method is open yet. They will appear here as soon as they open, with their minimums, fees and delays.",
       "minimum": "Minimum {amount}",
       "maximum": "Maximum {amount}",
       "fee": "Fees",
@@ -289,11 +277,12 @@
           "3": "Rewards are credited in dollars, then converted to your currency when you withdraw."
         }
       },
-      "cta": "See the missions in my country"
+      "cta": "See the missions in my country",
+      "empty": "No missions available right now. New missions will be added soon."
     },
     "payoutsPage": {
       "title": "Payout methods",
-      "description": "Mobile money, PayPal, cryptocurrency: the open payout methods, their minimums, fees and delays.",
+      "description": "The payout methods open in each country, with their minimums, fees and delays.",
       "lead": "Your earnings are held in US dollars. When you withdraw, the amount is converted into the currency of the chosen method, at the rate shown before you confirm.",
       "checks": {
         "title": "Before a withdrawal",

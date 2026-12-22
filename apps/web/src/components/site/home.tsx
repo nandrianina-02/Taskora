@@ -1,5 +1,5 @@
 import { stagger } from "@taskora/ui";
-import { ArrowRight, Globe, ListChecks, UserRoundCheck, Wallet } from "lucide-react";
+import { ArrowRight, Check, Globe, ListChecks, UserRoundCheck, Wallet } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { CATEGORY_ICONS } from "@/components/site/blocks";
 import type { PublicCategories, PublicOffers } from "@/lib/api-types";
@@ -127,5 +127,86 @@ export async function OfferPreview({ offers, categories, locale }: { offers: Pub
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Illustrations des quatre étapes : des fragments de l'interface réelle
+ * (champ, ligne de mission, statut, portefeuille), dessinés avec les jetons
+ * du thème pour suivre le mode clair et sombre. Elles montrent l'étape au
+ * lieu de la décorer ; les lecteurs d'écran s'appuient sur le texte voisin.
+ */
+export async function StepIllustration({ step, locale }: { step: "1" | "2" | "3" | "4"; locale: string }) {
+  const t = await getTranslations("site.home.rewards");
+  const frame = "relative flex h-36 flex-col justify-center gap-2.5 overflow-hidden rounded-md bg-surface px-5";
+  const bar = (width: string, tone = "bg-line-strong") => <span className={`block h-1.5 rounded-full ${tone} ${width}`} />;
+  if (step === "1") {
+    return (
+      <div className={frame} aria-hidden="true">
+        {["w-2/3", "w-1/2"].map((width, index) => (
+          <div key={width} className="flex h-7 items-center justify-between rounded-[5px] border border-line-strong bg-canvas px-3">
+            {bar(width)}
+            {index === 0 ? (
+              <span className="flex size-4 items-center justify-center rounded-full bg-gain text-canvas">
+                <Check className="size-3" strokeWidth={3} />
+              </span>
+            ) : null}
+          </div>
+        ))}
+        <span className="mt-1 block h-7 w-28 rounded-[5px] bg-accent" />
+      </div>
+    );
+  }
+  if (step === "2") {
+    return (
+      <div className={frame} aria-hidden="true">
+        {[0, 1, 2].map((row) => (
+          <div key={row} className={`flex h-8 items-center gap-3 rounded-[5px] border bg-canvas px-3 ${row === 1 ? "border-accent ring-1 ring-accent" : "border-line"}`}>
+            <span className={`size-3 shrink-0 rounded-[3px] ${row === 1 ? "bg-accent" : "bg-line-strong"}`} />
+            <span className="flex-1">{bar(row === 1 ? "w-3/4" : "w-1/2")}</span>
+            <span className={`h-2 w-9 rounded-full ${row === 1 ? "bg-highlight" : "bg-line-strong"}`} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (step === "3") {
+    return (
+      <div className={frame} aria-hidden="true">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-2">
+            <span className="size-1.5 rounded-full bg-warn" />
+            {t("pending.title")}
+          </span>
+          <span className="relative h-0.5 flex-1 bg-line">
+            <span className="animate-fill absolute inset-0 bg-gain" />
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-2">
+            <span className="size-1.5 rounded-full bg-gain" />
+            {t("available.title")}
+          </span>
+        </div>
+        <div className="mt-2 flex items-center gap-3 rounded-[5px] border border-line bg-canvas px-3 py-2">
+          <span className="flex-1">{bar("w-2/3")}</span>
+          <span className="tabular text-xs font-semibold text-gain">{usd(850_000, locale, { sign: true })}</span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={frame} aria-hidden="true">
+      <div className="flex items-center gap-4">
+        <div className="flex-1 rounded-[5px] border border-line bg-canvas px-3 py-2.5">
+          {bar("w-1/2")}
+          <p className="tabular mt-2 font-display text-lg font-bold leading-none text-ink">{usd(12_400_000, locale)}</p>
+        </div>
+        <ArrowRight className="size-4 shrink-0 text-accent" />
+        <div className="relative flex h-14 w-9 shrink-0 items-center justify-center rounded-[6px] border-2 border-ink-2 bg-canvas">
+          <span className="flex size-4 items-center justify-center rounded-full bg-gain text-canvas">
+            <Check className="size-3" strokeWidth={3} />
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

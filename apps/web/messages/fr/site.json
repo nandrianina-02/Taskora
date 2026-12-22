@@ -36,15 +36,6 @@
       "cta": "Commencer gratuitement",
       "secondary": "Découvrir les missions",
       "free": "Inscription gratuite, sans engagement. Aucun paiement ne vous sera jamais demandé.",
-      "split": {
-        "title": "Où va chaque dollar",
-        "lead": "Quand un partenaire nous verse 1 $ pour une mission que vous avez réalisée :",
-        "user": "Pour vous",
-        "reserve": "Réserve de sécurité",
-        "reserveHint": "couvre les annulations tardives des partenaires",
-        "margin": "Fonctionnement de Taskora",
-        "note": "Répartition en vigueur, détaillée dans la politique de récompenses."
-      },
       "steps": {
         "title": "Comment fonctionne Taskora ?",
         "items": {
@@ -57,7 +48,7 @@
             "body": "Seules les missions ouvertes dans votre pays s'affichent, avec leur récompense, leur durée et leurs conditions."
           },
           "3": {
-            "title": "Le partenaire confirme",
+            "title": "Validation de la mission",
             "body": "La récompense passe en attente, puis devient disponible quand le partenaire valide. Le délai est indiqué sur chaque mission."
           },
           "4": {
@@ -69,11 +60,12 @@
       },
       "missions": {
         "title": "Explorez les missions Taskora",
-        "lead": "Trouvez des missions adaptées à vos centres d'intérêt et au temps dont vous disposez. Le nombre de missions actives est calculé en direct.",
-        "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}"
+        "lead": "Trouvez des missions adaptées à vos centres d'intérêt et au temps dont vous disposez.",
+        "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}",
+        "empty": "Aucune mission disponible pour le moment. De nouvelles missions seront bientôt proposées."
       },
       "rewards": {
-        "title": "Ce que devient votre récompense",
+        "title": "Suivi de vos récompenses",
         "lead": "Votre portefeuille distingue ce qui est confirmé de ce qui ne l'est pas encore. Rien n'est crédité avant validation.",
         "pending": {
           "title": "En attente",
@@ -147,7 +139,7 @@
             "body": "Sondages, applications, micro-tâches : choisissez selon votre temps."
           },
           "tracking": {
-            "title": "Des gains suivis",
+            "title": "Suivi des gains",
             "body": "Chaque récompense passe d'« en attente » à « disponible », sous vos yeux."
           },
           "international": {
@@ -170,20 +162,16 @@
         "title": "Invitez vos amis",
         "percent": "Partagez votre lien personnel : vous recevez {percent} des gains validés de chaque filleul pendant {days} jours. Ce bonus est pris sur la commission de Taskora, jamais sur ses gains.",
         "fixed": "Partagez votre lien personnel : vous recevez {amount} pour chaque filleul qualifié. Ce bonus est pris sur la commission de Taskora, jamais sur ses gains.",
-        "qualify": "Un filleul compte une fois qu'il a {missions, plural, one {# mission validée} other {# missions validées}} et {amount} de gains confirmés.",
         "cta": "Découvrir le parrainage"
       },
       "trust": {
         "title": "Une plateforme transparente",
         "lead": "Ce que vous pouvez vérifier vous-même, avant et après l'inscription.",
         "items": {
-          "free": {
-            "title": "Rien à payer",
-            "body": "Taskora ne vous demandera jamais d'argent. Les éventuels frais de retrait sont affichés avant que vous validiez."
-          },
           "history": {
             "title": "Un historique complet",
-            "body": "Chaque récompense, chaque mission et chaque retrait restent consultables dans votre espace."
+            "body": "Chaque récompense, chaque mission et chaque retrait restent consultables dans votre espace.",
+            "link": "Comment ça marche"
           },
           "rules": {
             "title": "Des règles publiées",
@@ -191,7 +179,7 @@
             "link": "Politique de récompenses"
           },
           "support": {
-            "title": "Une assistance qui répond",
+            "title": "Assistance dédiée",
             "body": "Un ticket depuis votre espace, une réponse suivie, et la possibilité de contester une décision.",
             "link": "Centre d'aide"
           },
@@ -204,7 +192,7 @@
       }
     },
     "payoutsShared": {
-      "empty": "Les moyens de retrait s'affichent ici dès qu'un premier virement réel a été confirmé par notre équipe. Sont à l'étude : le mobile money (MVola, Orange Money, Airtel Money), PayPal dans les pays où il est ouvert, et la cryptomonnaie.",
+      "empty": "Aucun moyen de retrait n'est encore ouvert. Ils s'afficheront ici dès leur ouverture, avec leurs minimums, frais et délais.",
       "minimum": "Minimum {amount}",
       "maximum": "Maximum {amount}",
       "fee": "Frais",
@@ -289,11 +277,12 @@
           "3": "La récompense est créditée en dollars, puis convertie dans votre devise au moment du retrait."
         }
       },
-      "cta": "Voir les missions de mon pays"
+      "cta": "Voir les missions de mon pays",
+      "empty": "Aucune mission disponible pour le moment. De nouvelles missions seront bientôt proposées."
     },
     "payoutsPage": {
       "title": "Moyens de paiement",
-      "description": "Mobile money, PayPal, cryptomonnaie : les moyens de retrait ouverts, leurs minimums, frais et délais.",
+      "description": "Les moyens de retrait ouverts dans chaque pays, avec leurs minimums, frais et délais.",
       "lead": "Vos gains sont tenus en dollars américains. Au moment du retrait, le montant est converti dans la devise du moyen choisi, au taux affiché avant validation.",
       "checks": {
         "title": "Avant un retrait",

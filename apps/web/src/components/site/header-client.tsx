@@ -5,7 +5,7 @@ import { ArrowRight, Menu as MenuIcon } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import type { PublicPath } from "@/i18n/routing";
 import type { SessionState } from "@/lib/api-types";
 import { useApi } from "@/lib/hooks";
@@ -34,6 +34,32 @@ export function AccountButtons({ login, signup, space }: { login: string; signup
         <Link href="/signup">{signup}</Link>
       </Button>
     </div>
+  );
+}
+
+/**
+ * Liens principaux : la page en cours est marquée (couleur pleine et filet
+ * sous le libellé), pour savoir où l'on est sans chercher.
+ */
+export function NavLinks({ items, label }: { items: { href: PublicPath; label: string }[]; label: string }) {
+  const pathname = usePathname();
+  return (
+    <nav aria-label={label} className="hidden items-center gap-1 lg:flex">
+      {items.map((item) => {
+        const current = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={current ? "page" : undefined}
+            className="group relative rounded-md px-3 py-2 text-[14px] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-ink"
+          >
+            {item.label}
+            <span className="absolute inset-x-3 -bottom-[13px] h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-200 group-hover:scale-x-100 group-aria-[current=page]:scale-x-100" aria-hidden="true" />
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

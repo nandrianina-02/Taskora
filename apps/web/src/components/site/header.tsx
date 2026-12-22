@@ -2,7 +2,7 @@ import { Logo } from "@taskora/ui";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { LocaleSwitch, ThemeSwitch } from "../switches";
-import { AccountButtons, MobileNav } from "./header-client";
+import { AccountButtons, MobileNav, NavLinks } from "./header-client";
 
 const NAV = [
   { href: "/missions", key: "missions" },
@@ -21,13 +21,7 @@ export async function SiteHeader() {
         <Link href="/" className="text-ink" aria-label="Taskora">
           <Logo />
         </Link>
-        <nav aria-label={t("main")} className="hidden items-center gap-1 lg:flex">
-          {items.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-md px-3 py-2 text-[14px] text-ink-2 hover:text-ink">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <NavLinks items={items} label={t("main")} />
         <div className="ml-auto flex items-center gap-1">
           <div className="hidden items-center gap-1 sm:flex">
             <LocaleSwitch />

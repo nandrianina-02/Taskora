@@ -1,5 +1,5 @@
 import { Button, stagger } from "@taskora/ui";
-import { ArrowRight, } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CATEGORY_ICONS, PageIntro, Section } from "@/components/site/blocks";
 import { Link } from "@/i18n/navigation";
@@ -33,7 +33,8 @@ export default async function MissionsPage({ params }: Props) {
       </PageIntro>
       <section className="border-b border-line">
         <div className="site-container py-12">
-          <p className="text-[15px] text-ink-2">{t("missionsPage.country")}</p>
+          {/* Un seul message quand le catalogue est vide, plutôt qu'un « aucune mission » par catégorie. */}
+          <p className="text-[15px] text-ink-2">{(categories ?? []).some((category) => category.activeOffers > 0) ? t("missionsPage.country") : t("missionsPage.empty")}</p>
           <ul className="mt-8 grid gap-px border-y border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {(categories ?? []).map((category, index) => {
               const Icon = CATEGORY_ICONS[category.code] ?? CATEGORY_ICONS.MICROTASK;
@@ -42,7 +43,7 @@ export default async function MissionsPage({ params }: Props) {
                   <Icon className="size-5 text-ink-2" aria-hidden="true" />
                   <h2 className="font-sans text-[17px] font-semibold tracking-normal text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</h2>
                   <p className="text-sm leading-relaxed text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>
-                  <p className="tabular mt-auto text-sm font-medium text-ink">{t("home.missions.count", { count: category.activeOffers })}</p>
+                  {category.activeOffers > 0 ? <p className="tabular mt-auto text-sm font-medium text-ink">{t("home.missions.count", { count: category.activeOffers })}</p> : null}
                 </li>
               );
             })}

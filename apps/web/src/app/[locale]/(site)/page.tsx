@@ -4,9 +4,8 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChannelTable } from "@/components/site/channels";
 import { CATEGORY_ICONS, MoreLink, Section } from "@/components/site/blocks";
-import { Advantages, MemberPreview, OfferPreview } from "@/components/site/home";
+import { Advantages, MemberPreview, OfferPreview, StepIllustration } from "@/components/site/home";
 import { RevealOnScroll } from "@/components/site/reveal";
-import { DollarSplit } from "@/components/site/split";
 import { JsonLd } from "@/components/site/json-ld";
 import { Link } from "@/i18n/navigation";
 import type { Locale, PublicPath } from "@/i18n/routing";
@@ -29,6 +28,11 @@ interface Stats {
 
 const dollars = (value: unknown, locale: string) => usd(Math.round(Number(value ?? 0) * 1_000_000), locale);
 
+/**
+ * Accueil public : une page courte. Chaque section n'apparaît que si elle a
+ * quelque chose de réel à montrer (missions, moyens de retrait, chiffres,
+ * parrainage) ; le détail vit sur les pages dédiées.
+ */
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -43,14 +47,12 @@ export default async function HomePage({ params }: Props) {
     publicApi<Faq>("/faq", locale),
   ]);
   const values = settings?.values ?? {};
-  const userBps = Number(values["rewards.userBps"] ?? 6500);
-  const reserveBps = Number(values["rewards.reserveBps"] ?? 1000);
   const referralOpen = settings?.flags.referral ?? false;
-  const featured = (faq ?? []).filter((item) => item.featured).slice(0, 6);
+  const featured = (faq ?? []).filter((item) => item.featured).slice(0, 5);
+  const activeTotal = (categories ?? []).reduce((sum, category) => sum + category.activeOffers, 0);
   const steps = ["1", "2", "3", "4"] as const;
-  const commitments: { key: "free" | "history" | "rules" | "support" | "data"; href?: PublicPath }[] = [
-    { key: "free" },
-    { key: "history" },
+  const commitments: { key: "history" | "rules" | "support" | "data"; href: PublicPath }[] = [
+    { key: "history", href: "/how-it-works" },
     { key: "rules", href: "/rewards-policy" },
     { key: "support", href: "/help" },
     { key: "data", href: "/privacy" },
@@ -73,7 +75,7 @@ export default async function HomePage({ params }: Props) {
       <section className="dark bg-night text-night-ink">
         <div className="grid site-container grid-cols-[minmax(0,1fr)] gap-12 pb-16 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:pb-24 lg:pt-20">
           <div>
-            <h1 className="animate-rise text-[2.2rem] font-extrabold min-[400px]:text-[2.6rem] leading-[1.04] tracking-[-0.03em] sm:text-6xl">
+            <h1 className="animate-rise text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.03em] min-[400px]:text-[2.6rem] sm:text-6xl">
               {t.rich("title", { mark: (chunks) => <span className="text-highlight">{chunks}</span> })}
             </h1>
             <p className="animate-rise stagger-1 mt-6 max-w-xl text-[17px] leading-relaxed text-night-muted">{t("lead")}</p>
@@ -96,78 +98,85 @@ export default async function HomePage({ params }: Props) {
 
       <Advantages />
 
+      {/* Types de missions et vitrine en une seule section : sans mission active, un message unique remplace les compteurs à zéro. */}
       <Section reveal title={t("missions.title")} lead={t("missions.lead")}>
-        <ul className="border-t border-line">
+        <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
           {(categories ?? []).map((category, index) => {
             const Icon = CATEGORY_ICONS[category.code] ?? CATEGORY_ICONS.MICROTASK;
             return (
-              <li key={category.code} className={`animate-fade ${stagger(Math.min(index + 1, 6))} flex items-center gap-4 border-b border-line py-4`}>
-                <Icon className="size-5 shrink-0 text-ink-2" aria-hidden="true" />
+              <li key={category.code} className={`animate-fade ${stagger(Math.min(index + 1, 6))} flex items-start gap-3 border-b border-line py-4`}>
+                <Icon className="mt-0.5 size-[18px] shrink-0 text-ink-2" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
-                  <p className="text-sm text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>
+                  <p className="mt-0.5 text-sm text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>
                 </div>
-                <span className="tabular whitespace-nowrap text-sm text-ink-2">{t("missions.count", { count: category.activeOffers })}</span>
+                {category.activeOffers > 0 ? <span className="tabular whitespace-nowrap text-sm text-ink-2">{t("missions.count", { count: category.activeOffers })}</span> : null}
               </li>
             );
           })}
         </ul>
-      </Section>
-
-      {/* Pas de vitrine vide : sans mission active, la liste des catégories suffit. */}
-      {offers?.length ? (
-        <Section reveal title={t("available.title")} lead={t("available.lead")}>
-          <OfferPreview offers={offers} categories={categories} locale={locale} />
+        {offers?.length ? (
+          <div className="mt-12">
+            <h3 className="text-lg font-semibold text-ink">{t("available.title")}</h3>
+            <p className="mt-1 text-sm text-muted">{t("available.lead")}</p>
+            <div className="mt-5">
+              <OfferPreview offers={offers} categories={categories} locale={locale} />
+            </div>
+            <MoreLink href="/missions">{t("available.all")}</MoreLink>
+          </div>
+        ) : activeTotal === 0 ? (
+          <p className="mt-6 text-[15px] text-ink-2">{t("missions.empty")}</p>
+        ) : (
           <MoreLink href="/missions">{t("available.all")}</MoreLink>
-        </Section>
-      ) : null}
+        )}
+      </Section>
 
       <section data-reveal="" className="border-b border-line">
         <div className="site-container py-14 lg:py-20">
-          <h2 className="animate-rise text-2xl font-bold text-ink sm:text-[1.75rem]">{t("steps.title")}</h2>
-          {/* Le filet qui se remplit relie les quatre étapes : c'est le parcours, lu de gauche à droite. */}
-          <div className="mt-10 hidden h-0.5 bg-line lg:block" aria-hidden="true">
-            <div className="animate-fill h-full bg-accent" />
-          </div>
-          <ol className="mt-10 grid gap-px overflow-hidden border-y border-line bg-line sm:grid-cols-2 lg:mt-0 lg:grid-cols-4 lg:border-t-0">
+          <h2 className="animate-rise text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.25rem]">{t("steps.title")}</h2>
+          <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
-              <li key={step} className={`animate-rise ${stagger(index + 1)} bg-canvas py-6 sm:px-6 sm:first:pl-0 lg:py-8`}>
-                <span className="tabular font-display text-sm font-semibold text-accent">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="mt-3 text-[17px] font-semibold text-ink">{t(`steps.items.${step}.title`)}</h3>
+              <li key={step} className={`animate-rise ${stagger(index + 1)}`}>
+                <StepIllustration step={step} locale={locale} />
+                <p className="tabular mt-5 font-display text-sm font-semibold text-accent">{String(index + 1).padStart(2, "0")}</p>
+                <h3 className="mt-1.5 text-[17px] font-semibold text-ink">{t(`steps.items.${step}.title`)}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{t(`steps.items.${step}.body`)}</p>
               </li>
             ))}
           </ol>
 
-          <h3 className="animate-rise mt-14 text-lg font-semibold text-ink">{t("rewards.title")}</h3>
-          <p className="animate-rise mt-2 max-w-2xl text-[15px] leading-relaxed text-muted">{t("rewards.lead")}</p>
-          {/* Le parcours d'une récompense : les deux premiers états se suivent, le troisième est l'issue possible. */}
-          <ol className="mt-8 grid gap-8 sm:grid-cols-3 sm:gap-0">
-            {(
-              [
-                ["pending", "bg-warn"],
-                ["available", "bg-gain"],
-                ["refused", "bg-danger"],
-              ] as const
-            ).map(([key, dot], index) => (
-              <li key={key} className={`animate-rise ${stagger(index + 1)} sm:pr-8`}>
-                <div className="flex items-center gap-3">
-                  <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
-                  <span className="hidden h-px flex-1 bg-line sm:block" aria-hidden="true" />
+          {/* Suivi d'une récompense : une ligne, pas une section de plus. */}
+          <div className="animate-rise mt-14 border-t border-line pt-8">
+            <h3 className="text-lg font-semibold text-ink">{t("rewards.title")}</h3>
+            <dl className="mt-5 grid gap-6 sm:grid-cols-3">
+              {(
+                [
+                  ["pending", "bg-warn"],
+                  ["available", "bg-gain"],
+                  ["refused", "bg-danger"],
+                ] as const
+              ).map(([key, dot]) => (
+                <div key={key}>
+                  <dt className="flex items-center gap-2 text-[15px] font-semibold text-ink">
+                    <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                    {t(`rewards.${key}.title`)}
+                  </dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-muted">{t(`rewards.${key}.body`)}</dd>
                 </div>
-                <p className="mt-4 text-[15px] font-semibold text-ink">{t(`rewards.${key}.title`)}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{t(`rewards.${key}.body`)}</p>
-              </li>
-            ))}
-          </ol>
+              ))}
+            </dl>
+          </div>
           <MoreLink href="/how-it-works">{t("steps.more")}</MoreLink>
         </div>
       </section>
 
-      <Section reveal title={t("payouts.title")} lead={t("payouts.lead")}>
-        <ChannelTable channels={channels} locale={locale} />
-        <MoreLink href="/payouts">{t("payouts.all")}</MoreLink>
-      </Section>
+      {/* Seuls les moyens réellement ouverts sont montrés : sans eux, la section n'existe pas encore. */}
+      {channels?.length ? (
+        <Section reveal title={t("payouts.title")} lead={t("payouts.lead")}>
+          <ChannelTable channels={channels} locale={locale} />
+          <MoreLink href="/payouts">{t("payouts.all")}</MoreLink>
+        </Section>
+      ) : null}
 
       {/* Pas de section vide : les chiffres n'apparaissent qu'une fois l'activité suffisante. */}
       {stats?.stats ? (
@@ -190,51 +199,43 @@ export default async function HomePage({ params }: Props) {
         </Section>
       ) : null}
 
-      {/* Le programme peut être fermé depuis l'administration : la section disparaît avec lui. */}
+      <Section reveal title={t("trust.title")} lead={t("trust.lead")}>
+        <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          {commitments.map(({ key, href }, index) => (
+            <div key={key} className={`animate-fade ${stagger(index + 1)}`}>
+              <dt className="font-semibold text-ink">{t(`trust.items.${key}.title`)}</dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-muted">
+                {t(`trust.items.${key}.body`)}{" "}
+                <Link href={href} className="text-accent underline-offset-4 hover:underline">
+                  {t(`trust.items.${key}.link`)}
+                </Link>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Section>
+
+      {/* Le programme peut être fermé depuis l'administration : le bandeau disparaît avec lui. */}
       {referralOpen ? (
-        <Section reveal title={t("referral.title")} className="bg-surface">
-          <div className="max-w-2xl">
-            <p className="text-[17px] leading-relaxed text-ink">
-              {values["referral.mode"] === "FIXED"
-                ? t("referral.fixed", { amount: dollars(values["referral.fixed"], locale) })
-                : t("referral.percent", { percent: percent(Number(values["referral.percentBps"] ?? 0), locale), days: Number(values["referral.durationDays"] ?? 0) })}
-            </p>
-            <p className="mt-3 text-[15px] leading-relaxed text-muted">
-              {t("referral.qualify", { missions: Number(values["referral.minMissions"] ?? 0), amount: dollars(values["referral.minEarned"], locale) })}
-            </p>
-            <Button asChild variant="secondary" className="mt-7">
+        <section data-reveal="" className="border-b border-line bg-surface">
+          <div className="grid site-container gap-6 py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16">
+            <div className="animate-rise max-w-3xl">
+              <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[1.75rem]">{t("referral.title")}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-ink-2">
+                {values["referral.mode"] === "FIXED"
+                  ? t("referral.fixed", { amount: dollars(values["referral.fixed"], locale) })
+                  : t("referral.percent", { percent: percent(Number(values["referral.percentBps"] ?? 0), locale), days: Number(values["referral.durationDays"] ?? 0) })}
+              </p>
+            </div>
+            <Button asChild variant="secondary" className="animate-rise stagger-1 justify-self-start">
               <Link href="/referral">
                 {t("referral.cta")}
                 <ArrowRight />
               </Link>
             </Button>
           </div>
-        </Section>
+        </section>
       ) : null}
-
-      <Section reveal title={t("trust.title")} lead={t("trust.lead")}>
-        <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] xl:gap-14">
-          <ul className="border-t border-line">
-            {commitments.map(({ key, href }, index) => (
-              <li key={key} className={`animate-fade ${stagger(index + 1)} border-b border-line py-4`}>
-                <p className="font-medium text-ink">{t(`trust.items.${key}.title`)}</p>
-                <p className="mt-1 text-sm leading-relaxed text-muted">
-                  {t(`trust.items.${key}.body`)}
-                  {href && (key === "rules" || key === "support" || key === "data") ? (
-                    <>
-                      {" "}
-                      <Link href={href} className="text-accent underline-offset-4 hover:underline">
-                        {t(`trust.items.${key}.link`)}
-                      </Link>
-                    </>
-                  ) : null}
-                </p>
-              </li>
-            ))}
-          </ul>
-          <DollarSplit userBps={userBps} reserveBps={reserveBps} locale={locale} />
-        </div>
-      </Section>
 
       {testimonials?.length ? (
         <Section reveal title={t("testimonials.title")} lead={t("testimonials.note")}>
@@ -275,7 +276,7 @@ export default async function HomePage({ params }: Props) {
       <section data-reveal="" className="dark bg-night text-night-ink">
         <div className="flex site-container flex-col items-start gap-6 py-16 lg:flex-row lg:items-center lg:justify-between lg:py-20">
           <div className="animate-rise">
-            <h2 className="text-2xl font-bold text-night-ink sm:text-3xl">{t("final.title")}</h2>
+            <h2 className="text-[1.75rem] font-bold tracking-[-0.02em] text-night-ink sm:text-[2.25rem]">{t("final.title")}</h2>
             <p className="mt-2 max-w-xl text-[15px] text-night-muted">{t("final.body")}</p>
           </div>
           <Button asChild size="lg" className="animate-rise stagger-1">
