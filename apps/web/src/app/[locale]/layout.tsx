@@ -1,4 +1,3 @@
-import "@fontsource-variable/geist";
 import "@fontsource-variable/manrope";
 import "../globals.css";
 import type { Metadata, Viewport } from "next";

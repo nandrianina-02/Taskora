@@ -50,11 +50,11 @@ function RangePicker() {
         >
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t("from")}
-            <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="h-9 w-40" required />
+            <Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="h-9 w-40 sm:h-9" required />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted">
             {t("to")}
-            <Input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} className="h-9 w-40" required />
+            <Input type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} className="h-9 w-40 sm:h-9" required />
           </label>
           <Button type="submit" size="sm" variant="secondary" className="h-9">
             {t("apply")}

@@ -46,7 +46,7 @@ function NavLinks({ groups, onNavigate }: { groups: NavGroup[]; onNavigate?: () 
                   >
                     <item.icon className="size-[17px] shrink-0" aria-hidden="true" />
                     <span className="flex-1 truncate">{item.label}</span>
-                    {item.badge ? <span className="tabular rounded-sm bg-accent px-1.5 text-[11px] font-semibold leading-5 text-accent-ink">{item.badge > 99 ? "99+" : item.badge}</span> : null}
+                    {item.badge ? <span className="tabular rounded-sm bg-accent-solid px-1.5 text-[11px] font-semibold leading-5 text-accent-ink">{item.badge > 99 ? "99+" : item.badge}</span> : null}
                   </NextLink>
                 </li>
               );

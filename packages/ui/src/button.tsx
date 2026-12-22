@@ -5,12 +5,12 @@ import { cn } from "./cn";
 import { Spinner } from "./loader";
 
 export const buttonStyles = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,border-color,color,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-accent text-accent-ink hover:bg-accent-hover",
-        secondary: "border border-line-strong bg-canvas text-ink hover:bg-surface",
+        primary: "bg-accent-solid font-semibold text-accent-ink hover:bg-accent-solid-hover",
+        secondary: "border border-line-strong bg-field text-ink hover:border-ink-2/40 hover:bg-surface",
         ghost: "text-ink-2 hover:bg-surface hover:text-ink",
         danger: "bg-danger text-white hover:opacity-90",
         "danger-outline": "border border-line-strong text-danger hover:bg-danger-soft",

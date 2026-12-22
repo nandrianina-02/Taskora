@@ -156,7 +156,7 @@ function Shell({ children }: { children: ReactNode }) {
         aria-label={count ? `${t("notifications")} (${count})` : t("notifications")}
       >
         <Bell className="size-[18px]" aria-hidden="true" />
-        {count ? <span className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink">{count > 99 ? "99+" : count}</span> : null}
+        {count ? <span className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent-solid px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink">{count > 99 ? "99+" : count}</span> : null}
       </NextLink>
       <AccountMenu
         name={name || account.data?.email || ""}

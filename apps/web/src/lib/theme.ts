@@ -5,10 +5,20 @@ import { THEME_KEY as KEY } from "./theme-script";
 
 export type ThemeChoice = "light" | "dark" | "system";
 
-function apply(choice: ThemeChoice): void {
+let settle: number | undefined;
+
+function apply(choice: ThemeChoice, fade = false): void {
+  const root = document.documentElement;
   const dark = choice === "dark" || (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-  document.documentElement.classList.toggle("dark", dark);
-  document.documentElement.style.colorScheme = dark ? "dark" : "light";
+  // Fondu limité au geste de l'utilisateur : la classe est retirée aussitôt la
+  // bascule faite, pour ne pas ralentir les survols ordinaires (styles.css).
+  if (fade && root.classList.contains("dark") !== dark) {
+    root.classList.add("theme-switching");
+    window.clearTimeout(settle);
+    settle = window.setTimeout(() => root.classList.remove("theme-switching"), 260);
+  }
+  root.classList.toggle("dark", dark);
+  root.style.colorScheme = dark ? "dark" : "light";
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -36,7 +46,7 @@ export function useTheme(): { theme: ThemeChoice; resolved: "light" | "dark"; se
   );
   const setTheme = useCallback((choice: ThemeChoice) => {
     localStorage.setItem(KEY, choice);
-    apply(choice);
+    apply(choice, true);
     window.dispatchEvent(new Event("taskora:theme"));
   }, []);
   return { theme, resolved, setTheme };

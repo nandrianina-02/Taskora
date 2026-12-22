@@ -10,7 +10,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/manrope": "^5.3.2",
     "@hookform/resolvers": "^7.0.0",
     "@sentry/browser": "^11.27.0",

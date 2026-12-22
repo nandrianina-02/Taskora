@@ -5,7 +5,7 @@ import { resetPasswordSchema } from "@taskora/validation";
 import { CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { PasswordInput } from "@/components/auth/parts";
+import { AUTH_FIELD, PasswordInput } from "@/components/auth/parts";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { useFieldError, useZodForm } from "@/lib/forms";
@@ -46,10 +46,10 @@ export function ResetForm({ token }: { token: string }) {
     <form onSubmit={submit} noValidate className="animate-rise stagger-1 flex flex-col gap-5">
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       <Field label={t("password")} error={fieldError(form.formState.errors.password?.message)}>
-        {(props) => <PasswordInput autoComplete="new-password" autoFocus {...props} {...form.register("password")} />}
+        {(props) => <PasswordInput autoComplete="new-password" autoFocus className={AUTH_FIELD} {...props} {...form.register("password")} />}
       </Field>
       <Field label={t("confirm")} error={mismatch ? t("mismatch") : undefined}>
-        {(props) => <PasswordInput autoComplete="new-password" value={confirm} onChange={(event) => setConfirm(event.target.value)} {...props} />}
+        {(props) => <PasswordInput autoComplete="new-password" className={AUTH_FIELD} value={confirm} onChange={(event) => setConfirm(event.target.value)} {...props} />}
       </Field>
       <Button type="submit" size="lg" pending={pending}>
         {t("submit")}

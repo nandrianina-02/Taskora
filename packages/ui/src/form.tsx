@@ -2,11 +2,15 @@ import type { ComponentProps, ReactNode } from "react";
 import { useId } from "react";
 import { cn } from "./cn";
 
+/*
+ * Texte à 16 px sous sm : en dessous, Safari sur iPhone zoome la page au
+ * focus d'un champ. Hauteur de 44 px sur petit écran, 40 px au-delà.
+ */
 const control =
-  "w-full rounded-md border border-line-strong bg-canvas px-3 text-sm text-ink placeholder:text-muted transition-colors hover:border-ink-2/40 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-danger";
+  "w-full rounded-md border border-line-strong bg-field px-3 text-base text-ink sm:text-sm placeholder:text-muted/80 transition-[border-color,box-shadow] duration-150 hover:border-ink-2/40 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-danger";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
-  return <input className={cn(control, "h-10", className)} {...props} />;
+  return <input className={cn(control, "h-11 sm:h-10", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
@@ -15,7 +19,7 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
 
 export function Select({ className, children, ...props }: ComponentProps<"select">) {
   return (
-    <select className={cn(control, "h-10 appearance-none bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6475' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
+    <select className={cn(control, "h-11 appearance-none sm:h-10 bg-[length:16px] bg-[right_10px_center] bg-no-repeat pr-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6475' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...props}>
       {children}
     </select>
   );

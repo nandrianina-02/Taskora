@@ -8,6 +8,7 @@ const tones = {
   warning: "bg-warn-soft text-warn",
   danger: "bg-danger-soft text-danger",
   violet: "bg-sunken text-violet",
+  highlight: "bg-highlight-soft text-highlight",
 } as const;
 export type Tone = keyof typeof tones;
 
@@ -20,11 +21,13 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
 }
 
 /** Bandeau d'information dans le flux, sans fond coloré envahissant : un filet de couleur suffit. */
-export function Notice({ tone = "info", title, children, icon, className }: { tone?: Exclude<Tone, "neutral" | "violet">; title?: ReactNode; children?: ReactNode; icon?: ReactNode; className?: string }) {
+export function Notice({ tone = "info", title, children, icon, className }: { tone?: Exclude<Tone, "neutral" | "violet" | "highlight">; title?: ReactNode; children?: ReactNode; icon?: ReactNode; className?: string }) {
   const bar = { info: "border-l-accent", success: "border-l-gain", warning: "border-l-warn", danger: "border-l-danger" }[tone];
+  // L'icône reprend la couleur du filet : c'est elle qu'on lit en premier, avant le texte.
+  const mark = { info: "text-accent", success: "text-gain", warning: "text-warn", danger: "text-danger" }[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cn("animate-fade flex gap-3 border border-line border-l-[3px] bg-canvas px-4 py-3 text-sm", bar, className)}>
-      {icon ? <span className="mt-0.5 text-ink-2 [&_svg]:size-4">{icon}</span> : null}
+    <div role={tone === "danger" ? "alert" : "status"} className={cn("animate-fade flex gap-3 rounded-md border border-line border-l-[3px] bg-card px-4 py-3 text-sm", bar, className)}>
+      {icon ? <span className={cn("mt-0.5 [&_svg]:size-4", mark)}>{icon}</span> : null}
       <div className="flex flex-col gap-1">
         {title ? <p className="font-medium text-ink">{title}</p> : null}
         {children ? <div className="text-ink-2">{children}</div> : null}

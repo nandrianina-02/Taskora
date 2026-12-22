@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { api } from "@/lib/api";
 import { useAction } from "@/lib/hooks";
-import { goTo } from "./parts";
+import { AUTH_FIELD, goTo } from "./parts";
 
 type Outcome = "idle" | "done" | "login" | "failed";
 
@@ -84,12 +84,13 @@ function Resend() {
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        void run(() => api("/auth/resend-verification", { body: { email } }), { quiet: true })
-          .catch(() => undefined)
-          .finally(() => setSent(true));
+        // Confirmation seulement si l'envoi a abouti ; une erreur s'affiche en notification.
+        void run(() => api("/auth/resend-verification", { body: { email } }).then(() => true)).then((done) => {
+          if (done) setSent(true);
+        });
       }}
     >
-      <Field label={t("login.email")}>{(props) => <Input type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} {...props} />}</Field>
+      <Field label={t("login.email")}>{(props) => <Input type="email" required autoComplete="email" className={AUTH_FIELD} value={email} onChange={(event) => setEmail(event.target.value)} {...props} />}</Field>
       <Button type="submit" variant="secondary" pending={pending}>
         {t("login.resend")}
       </Button>

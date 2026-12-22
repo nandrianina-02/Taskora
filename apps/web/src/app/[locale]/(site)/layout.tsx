@@ -21,7 +21,7 @@ export default async function SiteLayout({ children, params }: { children: React
 
 function SkipLink({ label }: { label: string }) {
   return (
-    <a href="#contenu" className="sr-only z-50 bg-accent px-3 py-2 text-sm text-accent-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
+    <a href="#contenu" className="sr-only z-50 bg-accent-solid px-3 py-2 text-sm text-accent-ink focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
       {label}
     </a>
   );

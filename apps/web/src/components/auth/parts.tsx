@@ -5,13 +5,19 @@ import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
 
+/**
+ * Champs des écrans de compte : 44 px partout, cible tactile confortable, et
+ * texte à 16 px sur téléphone pour que Safari ne zoome pas à la saisie.
+ */
+export const AUTH_FIELD = "h-11 sm:h-11";
+
 export function PasswordInput({ className, ...props }: Omit<ComponentProps<"input">, "type">) {
   const t = useTranslations("auth");
   const [visible, setVisible] = useState(false);
   return (
     <div className="relative">
-      <Input type={visible ? "text" : "password"} className={cn("pr-10", className)} {...props} />
-      <button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted hover:text-ink" aria-label={visible ? t("hide") : t("show")} aria-pressed={visible}>
+      <Input type={visible ? "text" : "password"} className={cn("pr-11", className)} {...props} />
+      <button type="button" onClick={() => setVisible((value) => !value)} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted transition-colors hover:text-ink" aria-label={visible ? t("hide") : t("show")} aria-pressed={visible}>
         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
       </button>
     </div>
@@ -23,7 +29,7 @@ export function GoogleButton({ locale }: { locale: string }) {
   const t = useTranslations("auth");
   return (
     <>
-      <Button asChild variant="secondary" size="lg" className="w-full">
+      <Button asChild variant="secondary" size="lg" className="w-full font-semibold">
         <a href={`/api/v1/auth/google?locale=${locale}`}>
           <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4">
             <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z" />
@@ -34,7 +40,7 @@ export function GoogleButton({ locale }: { locale: string }) {
           {t("googleButton")}
         </a>
       </Button>
-      <div className="my-6 flex items-center gap-3 text-xs text-muted">
+      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.08em] text-muted">
         <span className="h-px flex-1 bg-line" />
         {t("or")}
         <span className="h-px flex-1 bg-line" />

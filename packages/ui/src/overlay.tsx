@@ -15,7 +15,7 @@ export function DialogContent({ className, children, title, description, closeLa
       <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45" />
       <D.Content
         className={cn(
-          "animate-pop fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col border border-line bg-canvas shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
+          "animate-pop fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
           wide ? "max-w-3xl" : "max-w-lg",
           className,
         )}
@@ -47,7 +47,7 @@ export const MenuTrigger = M.Trigger;
 export function MenuContent({ className, align = "end", ...props }: ComponentProps<typeof M.Content>) {
   return (
     <M.Portal>
-      <M.Content align={align} sideOffset={6} className={cn("animate-pop z-50 min-w-52 border border-line bg-canvas py-1 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]", className)} {...props} />
+      <M.Content align={align} sideOffset={6} className={cn("animate-pop z-50 min-w-52 rounded-md border border-line bg-card py-1 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]", className)} {...props} />
     </M.Portal>
   );
 }

@@ -1,67 +1,90 @@
 /*
- * Jetons de Taskora (CDC 23) : bleu nuit pour le texte et les bandeaux, bleu
- * électrique comme unique accent d'action, violet discret réservé à la marque
- * et aux graphiques, vert pour les gains et rien d'autre. Les composants ne
- * lisent que ces variables : un thème clair ou sombre les redéfinit sans
- * toucher au balisage.
+ * Jetons de Taskora (CDC 23). Le thème sombre suit la palette de la refonte de
+ * l'authentification : fond bleu nuit, surfaces étagées, un seul bleu
+ * d'action. L'ambre (highlight) est rare : récompenses et points importants.
+ * Le vert sert aux gains et à rien d'autre. Les composants ne lisent que ces
+ * variables : un thème clair ou sombre les redéfinit sans toucher au balisage.
+ *
+ * accent-solid existe parce que le bleu d'accent du thème sombre (#5B7CFF)
+ * n'offre que 3,6:1 avec un texte blanc : il convient aux liens et aux
+ * contours, pas au fond d'un bouton. Les fonds pleins prennent accent-solid,
+ * qui tient 4,7:1.
  */
 :root {
   --canvas: #ffffff;
-  --surface: #f6f7fa;
-  --sunken: #eef0f5;
-  --ink: #0b1533;
-  --ink-2: #3a4458;
-  --muted: #5b6475;
-  --line: #e3e6ee;
-  --line-strong: #c9cfdb;
-  --accent: #2457f5;
-  --accent-hover: #1b45d4;
+  --surface: #f5f7fc;
+  --card: #ffffff;
+  /* Fond des champs : un cran au-dessus du fond de page en sombre. */
+  --field: #ffffff;
+  --sunken: #edf0f7;
+  --ink: #0c1428;
+  --ink-2: #2f3a55;
+  --muted: #5a6680;
+  --line: #e2e7f1;
+  --line-strong: #c8d0e0;
+  --accent: #3d5ce6;
+  --accent-hover: #3350d2;
+  --accent-solid: #3d5ce6;
+  --accent-solid-hover: #3350d2;
   --accent-ink: #ffffff;
   --accent-soft: #eef2ff;
   --violet: #7c6bf2;
-  --gain: #0b7d43;
-  --gain-soft: #e8f5ee;
+  --gain: #0a7f55;
+  --gain-soft: #e6f6ef;
+  --highlight: #a65f00;
+  --highlight-soft: #fff4e5;
   --warn: #9a5800;
   --warn-soft: #fdf3e3;
   --danger: #c22f26;
   --danger-soft: #fdeceb;
-  --night: #0b1533;
-  --night-2: #131f45;
-  --night-ink: #e8ecf7;
-  --night-muted: #a3acc4;
+  /* Bandeau de marque : sombre dans les deux thèmes. */
+  --night: #0c1428;
+  --night-2: #293650;
+  --night-card: #18243b;
+  --night-ink: #f5f7ff;
+  --night-muted: #a5b2cb;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: #0a1027;
-  --surface: #0f1733;
-  --sunken: #0c1430;
-  --ink: #e8ecf7;
-  --ink-2: #c3cada;
-  --muted: #8f99b2;
-  --line: #1e2946;
-  --line-strong: #2f3c61;
-  --accent: #5c84ff;
-  --accent-hover: #7a9aff;
-  --accent-ink: #07102a;
-  --accent-soft: #16214a;
+  --canvas: #0c1428;
+  --surface: #101a30;
+  --card: #18243b;
+  --field: #101a30;
+  --sunken: #0a1122;
+  --ink: #f5f7ff;
+  --ink-2: #d2d9ea;
+  --muted: #a5b2cb;
+  --line: #293650;
+  --line-strong: #36466a;
+  --accent: #5b7cff;
+  --accent-hover: #7891ff;
+  --accent-solid: #4a66f0;
+  --accent-solid-hover: #3f5be4;
+  --accent-ink: #ffffff;
+  --accent-soft: #1a2550;
   --violet: #a093ff;
-  --gain: #3cc47e;
-  --gain-soft: #0f2c22;
+  --gain: #22c58b;
+  --gain-soft: #0e2e28;
+  --highlight: #ffab45;
+  --highlight-soft: #33260f;
   --warn: #e3a64a;
   --warn-soft: #2e2412;
   --danger: #f2675e;
   --danger-soft: #331617;
-  --night: #060b1d;
-  --night-2: #0d1532;
-  --night-ink: #e8ecf7;
-  --night-muted: #97a1bb;
+  --night: #101a30;
+  --night-2: #293650;
+  --night-card: #18243b;
+  --night-ink: #f5f7ff;
+  --night-muted: #a5b2cb;
   color-scheme: dark;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-field: var(--field);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
@@ -70,25 +93,33 @@
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-solid: var(--accent-solid);
+  --color-accent-solid-hover: var(--accent-solid-hover);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
   --color-violet: var(--violet);
   --color-gain: var(--gain);
   --color-gain-soft: var(--gain-soft);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-night: var(--night);
   --color-night-2: var(--night-2);
+  --color-night-card: var(--night-card);
   --color-night-ink: var(--night-ink);
   --color-night-muted: var(--night-muted);
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Une seule famille, Manrope : la refonte demande Inter ou Manrope, et
+     Manrope était déjà livrée pour les titres. Deux familles proches côte à
+     côte se distinguaient mal ; la hiérarchie passe par la graisse et le corps. */
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --radius-sm: 4px;
   --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-lg: 10px;
 }
 
 @layer base {
@@ -103,7 +134,7 @@
     font-feature-settings: "ss01";
   }
   ::selection {
-    background: var(--accent);
+    background: var(--accent-solid);
     color: var(--accent-ink);
   }
   :focus-visible {
@@ -134,6 +165,10 @@
   from { opacity: 0; transform: translateY(-4px) scale(0.985); }
   to { opacity: 1; transform: none; }
 }
+@keyframes taskora-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 @keyframes taskora-ledger {
   0% { transform: scaleX(0); }
   45%, 70% { transform: scaleX(1); }
@@ -149,6 +184,11 @@
 @utility animate-pop {
   animation: taskora-pop 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
+/* Remplissage d'une jauge, une fois, depuis la gauche. */
+@utility animate-fill {
+  transform-origin: left center;
+  animation: taskora-fill 400ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+}
 @utility stagger-1 { animation-delay: 40ms; }
 @utility stagger-2 { animation-delay: 80ms; }
 @utility stagger-3 { animation-delay: 120ms; }
@@ -156,6 +196,20 @@
 @utility stagger-5 { animation-delay: 200ms; }
 @utility stagger-6 { animation-delay: 240ms; }
 @utility tabular { font-variant-numeric: tabular-nums; }
+
+/*
+ * Bascule clair/sombre : theme.ts pose cette classe le temps du changement.
+ * Sans elle, la transition de couleur ralentirait aussi chaque survol de
+ * l'application ; avec elle, seul le changement de thème est fondu.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switching,
+  .theme-switching *,
+  .theme-switching ::before,
+  .theme-switching ::after {
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, fill 220ms ease !important;
+  }
+}
 
 /* Chargeur de marque : les trois filets du logo se remplissent l'un après l'autre. */
 .taskora-loader span {

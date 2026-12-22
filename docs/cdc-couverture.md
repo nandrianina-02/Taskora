@@ -29,7 +29,7 @@ validations relèvent de l'exploitant (CDC 29, phase 7).
 | 17 | International | Fait | Français et anglais, pays activables, montants en USD, taux de change relevés et historisés. |
 | 21 | Sécurité, données | Fait | Voir `docs/security/README.md`. Export et suppression des données, conservation limitée. |
 | 22 | Automatisations | Fait | 16 tâches programmées rejouables. Voir `docs/architecture/overview.md`. |
-| 23 | Design | Fait | Clair et sombre, PWA (manifeste, service worker, page hors ligne), états de chargement, d'erreur et vides. |
+| 23 | Design | Fait | Système de design documenté (`docs/architecture/design-system.md`), clair et sombre, PWA (manifeste, service worker, page hors ligne), états de chargement, d'erreur et vides. |
 | 24 | Rapports | Fait | Exports CSV, Excel et PDF (registre et retraits limités à CSV et Excel). |
 | 26 | Tests | Fait | Unitaires, intégration sur PostgreSQL réel (dont les tests financiers obligatoires), parcours e2e dans Chrome. |
 | 27 | Déploiement | Fait | Image Docker, composition, CI, préproduction automatique, production manuelle avec garde-fou financier, sauvegardes et test de restauration. |
