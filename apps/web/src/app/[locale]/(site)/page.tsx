@@ -3,8 +3,10 @@ import { ArrowRight, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChannelTable } from "@/components/site/channels";
-import { CATEGORY_ICONS, MoreLink, Section } from "@/components/site/blocks";
-import { Advantages, MemberPreview, OfferPreview, StepIllustration } from "@/components/site/home";
+import { MoreLink, Section } from "@/components/site/blocks";
+import { Advantages, CategoryGrid, OfferShowcase, StepIllustration } from "@/components/site/home";
+import { HeroDemo } from "@/components/site/hero-demo";
+import { MissionsEmpty } from "@/components/missions-empty";
 import { RevealOnScroll } from "@/components/site/reveal";
 import { JsonLd } from "@/components/site/json-ld";
 import { Link } from "@/i18n/navigation";
@@ -72,8 +74,12 @@ export default async function HomePage({ params }: Props) {
       <RevealOnScroll />
 
       {/* La classe « dark » bascule les jetons dans le bandeau : vert et ambre y gardent leur contraste en thème clair. */}
-      <section className="dark bg-night text-night-ink">
-        <div className="grid site-container grid-cols-[minmax(0,1fr)] gap-12 pb-16 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:pb-24 lg:pt-20">
+      <section
+        className="dark relative overflow-hidden bg-night text-night-ink"
+        // Halo de marque derrière la démonstration : bleu puis ambre, très diffus, sur toute la largeur du bandeau.
+        style={{ backgroundImage: "radial-gradient(38% 65% at 76% 40%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 72%), radial-gradient(28% 45% at 58% 95%, color-mix(in oklab, var(--highlight) 12%, transparent), transparent 72%)" }}
+      >
+        <div className="relative grid site-container grid-cols-[minmax(0,1fr)] gap-12 pb-16 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:pb-24 lg:pt-20">
           <div>
             <h1 className="animate-rise text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.03em] min-[400px]:text-[2.6rem] sm:text-6xl">
               {t.rich("title", { mark: (chunks) => <span className="text-highlight">{chunks}</span> })}
@@ -92,44 +98,51 @@ export default async function HomePage({ params }: Props) {
             </div>
             <p className="animate-rise stagger-3 mt-6 text-[13px] text-night-muted">{t("free")}</p>
           </div>
-          <MemberPreview locale={locale} />
+          <HeroDemo />
         </div>
       </section>
 
       <Advantages />
 
-      {/* Types de missions et vitrine en une seule section : sans mission active, un message unique remplace les compteurs à zéro. */}
-      <Section reveal title={t("missions.title")} lead={t("missions.lead")}>
-        <ul className="grid border-t border-line sm:grid-cols-2 sm:gap-x-10">
-          {(categories ?? []).map((category, index) => {
-            const Icon = CATEGORY_ICONS[category.code] ?? CATEGORY_ICONS.MICROTASK;
-            return (
-              <li key={category.code} className={`animate-fade ${stagger(Math.min(index + 1, 6))} flex items-start gap-3 border-b border-line py-4`}>
-                <Icon className="mt-0.5 size-[18px] shrink-0 text-ink-2" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
-                  <p className="mt-0.5 text-sm text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>
-                </div>
-                {category.activeOffers > 0 ? <span className="tabular whitespace-nowrap text-sm text-ink-2">{t("missions.count", { count: category.activeOffers })}</span> : null}
-              </li>
-            );
-          })}
-        </ul>
-        {offers?.length ? (
-          <div className="mt-12">
-            <h3 className="text-lg font-semibold text-ink">{t("available.title")}</h3>
-            <p className="mt-1 text-sm text-muted">{t("available.lead")}</p>
-            <div className="mt-5">
-              <OfferPreview offers={offers} categories={categories} locale={locale} />
+      {/* Types de missions et vitrine en une seule section : sans mission active, un seul état vide illustré. */}
+      <section data-reveal="" className="border-b border-line">
+        <div className="site-container py-14 lg:py-20">
+          <div className="animate-rise flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.25rem]">{t("missions.title")}</h2>
+              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted">{t("missions.lead")}</p>
             </div>
-            <MoreLink href="/missions">{t("available.all")}</MoreLink>
+            {offers?.length ? <MoreLink href="/missions">{t("available.all")}</MoreLink> : null}
           </div>
-        ) : activeTotal === 0 ? (
-          <p className="mt-6 text-[15px] text-ink-2">{t("missions.empty")}</p>
-        ) : (
-          <MoreLink href="/missions">{t("available.all")}</MoreLink>
-        )}
-      </Section>
+          {offers?.length ? (
+            <div className="mt-10">
+              <OfferShowcase offers={offers} categories={categories} locale={locale} />
+            </div>
+          ) : activeTotal === 0 ? (
+            <MissionsEmpty
+              className="mt-10"
+              title={t("missions.emptyTitle")}
+              body={t("missions.emptyBody")}
+              action={
+                <Button asChild>
+                  <Link href="/signup">
+                    {t("cta")}
+                    <ArrowRight />
+                  </Link>
+                </Button>
+              }
+            />
+          ) : null}
+          {categories?.length ? (
+            <div className="mt-12">
+              <h3 className="animate-rise text-lg font-semibold text-ink">{t("missions.types")}</h3>
+              <div className="mt-5">
+                <CategoryGrid categories={categories} locale={locale} compact={Boolean(offers?.length)} />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </section>
 
       <section data-reveal="" className="border-b border-line">
         <div className="site-container py-14 lg:py-20">

@@ -31,10 +31,10 @@
       "rights": "© {year} Taskora"
     },
     "home": {
-      "title": "Réalisez des missions. Gagnez des <mark>récompenses</mark>.",
-      "lead": "Sondages, applications, jeux et offres de partenaires : chaque mission affiche sa récompense et sa durée avant que vous ne commenciez. Vous suivez vos gains et demandez un retrait depuis votre espace.",
-      "cta": "Commencer gratuitement",
-      "secondary": "Découvrir les missions",
+      "title": "Des missions simples, des <mark>récompenses</mark> bien réelles.",
+      "lead": "Répondez à des sondages, testez des applications, jouez : chaque mission annonce sa récompense et sa durée avant que vous commenciez. Vos gains s'accumulent dans votre portefeuille, prêts à être retirés.",
+      "cta": "Commencer à gagner",
+      "secondary": "Explorer les missions",
       "free": "Inscription gratuite, sans engagement. Aucun paiement ne vous sera jamais demandé.",
       "steps": {
         "title": "Comment fonctionne Taskora ?",
@@ -62,7 +62,9 @@
         "title": "Explorez les missions Taskora",
         "lead": "Trouvez des missions adaptées à vos centres d'intérêt et au temps dont vous disposez.",
         "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}",
-        "empty": "Aucune mission disponible pour le moment. De nouvelles missions seront bientôt proposées."
+        "types": "Les types de missions",
+        "emptyTitle": "Aucune mission disponible pour le moment",
+        "emptyBody": "De nouvelles missions seront bientôt proposées. Créez votre compte dès maintenant pour découvrir celles ouvertes dans votre pays."
       },
       "rewards": {
         "title": "Suivi de vos récompenses",
@@ -108,24 +110,30 @@
       },
       "preview": {
         "wallet": "Mon portefeuille",
-        "pending": "dont {amount} en attente",
-        "forYou": "Missions pour vous",
+        "threshold": "Retrait possible dès {amount}",
+        "progress": "{percent} % du seuil de retrait",
         "meta": "{category} · {minutes} min",
+        "status": {
+          "todo": "À faire",
+          "progress": "En cours",
+          "done": "Validée"
+        },
+        "toast": "Récompense validée : +{amount}",
         "rows": {
           "survey": {
             "title": "Sondage sur les habitudes numériques",
             "category": "Sondage"
           },
           "app": {
-            "title": "Tester une application",
-            "category": "Application"
+            "title": "Atteindre le niveau 5 d'un jeu",
+            "category": "Jeu"
           },
           "task": {
             "title": "Vérifier une fiche produit",
             "category": "Micro-tâche"
           }
         },
-        "caption": "Aperçu de l'espace membre. Les montants sont fictifs."
+        "caption": "Démonstration interactive : touchez une mission. Les montants sont fictifs."
       },
       "advantages": {
         "title": "Pourquoi Taskora",
@@ -149,8 +157,6 @@
         }
       },
       "available": {
-        "title": "Missions disponibles",
-        "lead": "Un aperçu du catalogue du moment. Connectez-vous pour commencer : vous verrez celles ouvertes dans votre pays.",
         "minutes": "{count} min",
         "everywhere": "Tous les pays",
         "countries": "{count} pays",
@@ -277,8 +283,7 @@
           "3": "La récompense est créditée en dollars, puis convertie dans votre devise au moment du retrait."
         }
       },
-      "cta": "Voir les missions de mon pays",
-      "empty": "Aucune mission disponible pour le moment. De nouvelles missions seront bientôt proposées."
+      "cta": "Voir les missions de mon pays"
     },
     "payoutsPage": {
       "title": "Moyens de paiement",

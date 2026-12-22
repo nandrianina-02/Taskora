@@ -85,6 +85,7 @@ export async function publicOffers(ctx: Context, locale: Locale, limit = 6) {
     select: {
       id: true,
       title: true,
+      requirements: true,
       translations: true,
       categoryCode: true,
       rewardMicros: true,
@@ -94,9 +95,8 @@ export async function publicOffers(ctx: Context, locale: Locale, limit = 6) {
       partner: { select: { name: true, logoUrl: true, internal: true } },
     },
   });
-  return rows.map(({ translations, categoryCode, ...row }) => ({
-    ...row,
-    title: (translations as Record<string, { title?: string }> | null)?.[locale]?.title ?? row.title,
-    category: categoryCode,
-  }));
+  return rows.map(({ translations, categoryCode, ...row }) => {
+    const translated = (translations as Record<string, { title?: string; requirements?: string }> | null)?.[locale];
+    return { ...row, title: translated?.title ?? row.title, requirements: translated?.requirements ?? row.requirements, category: categoryCode };
+  });
 }

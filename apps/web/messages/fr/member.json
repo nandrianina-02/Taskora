@@ -148,7 +148,7 @@
       },
       "countryClosed": "Les missions ne sont pas encore ouvertes dans votre pays. Nous vous préviendrons dès qu'elles le seront.",
       "empty": "Aucune mission ne correspond à ces critères.",
-      "emptyAll": "Aucune mission n'est disponible pour le moment. De nouvelles arrivent régulièrement.",
+      "emptyAll": "Aucune mission disponible pour le moment",
       "minutes": "{count} min",
       "variable": "Récompense variable",
       "featured": "À la une",
@@ -169,7 +169,9 @@
         "browse": "Voir les missions disponibles",
         "since": "Commencée le {date}",
         "open": "Reprendre"
-      }
+      },
+      "emptyAllBody": "De nouvelles missions arrivent régulièrement. Gardez vos notifications activées pour être prévenu dès leur ouverture.",
+      "emptyNotify": "Régler mes notifications"
     },
     "mission": {
       "back": "Toutes les missions",

@@ -16,6 +16,7 @@ import { useState } from "react";
 import { PageHeader, TabNav } from "@/components/app/page";
 import { Empty, ErrorState, Pagination, Status } from "@/components/app/data";
 import { launchInNewTab } from "@/components/member/launch";
+import { MissionsEmpty } from "@/components/missions-empty";
 import {
   OfferCard,
   OfferGrid,
@@ -225,6 +226,7 @@ function Filters({ total }: { total?: number }) {
 
 function Catalog() {
   const t = useTranslations("member.missions");
+  const locale = useLocale();
   const { params, page, set } = useSearch();
   const filtered = ["q", "category", "device", "maxMinutes", "minReward"].some(
     (key) => params.has(key),
@@ -264,10 +266,22 @@ function Catalog() {
           />
         </div>
       ) : data.countryOpen ? (
-        <Empty
-          icon={<Compass />}
-          title={filtered ? t("empty") : t("emptyAll")}
-        />
+        filtered ? (
+          <Empty icon={<Compass />} title={t("empty")} />
+        ) : (
+          <MissionsEmpty
+            title={t("emptyAll")}
+            body={t("emptyAllBody")}
+            action={
+              <Button asChild variant="secondary" size="sm">
+                <NextLink href={`/${locale}/app/settings/notifications`}>
+                  {t("emptyNotify")}
+                  <ArrowRight />
+                </NextLink>
+              </Button>
+            }
+          />
+        )
       ) : null}
     </>
   );

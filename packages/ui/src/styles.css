@@ -287,6 +287,37 @@
   transform-origin: left center;
   animation: taskora-fill 400ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
 }
+/* Changement de page : la nouvelle vue arrive en fondu, quatre pixels plus bas. */
+@keyframes taskora-page {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-page {
+  animation: taskora-page 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/*
+ * Récompense validée : l'élément se pose et un anneau vert s'éteint autour.
+ * Pas de rebond : la confirmation se lit, elle ne saute pas aux yeux.
+ */
+@keyframes taskora-celebrate {
+  0% { opacity: 0; transform: scale(0.94); box-shadow: 0 0 0 0 color-mix(in oklab, var(--gain) 45%, transparent); }
+  60% { opacity: 1; transform: none; }
+  100% { opacity: 1; transform: none; box-shadow: 0 0 0 10px color-mix(in oklab, var(--gain) 0%, transparent); }
+}
+@utility animate-celebrate {
+  animation: taskora-celebrate 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+/*
+ * Illustrations de l'accueil : un flottement de quelques pixels, très lent.
+ * C'est la seule boucle du site ; la réduction des animations l'arrête.
+ */
+@keyframes taskora-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@utility animate-drift {
+  animation: taskora-drift 7s ease-in-out infinite;
+}
 @utility stagger-1 { animation-delay: 40ms; }
 @utility stagger-2 { animation-delay: 80ms; }
 @utility stagger-3 { animation-delay: 120ms; }

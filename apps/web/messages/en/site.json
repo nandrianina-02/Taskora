@@ -31,10 +31,10 @@
       "rights": "© {year} Taskora"
     },
     "home": {
-      "title": "Complete missions. Earn <mark>rewards</mark>.",
-      "lead": "Surveys, apps, games and partner offers: every mission shows its reward and duration before you start. Track your earnings and request a withdrawal from your account.",
-      "cta": "Get started for free",
-      "secondary": "Browse missions",
+      "title": "Simple missions, <mark>rewards</mark> that are real.",
+      "lead": "Answer surveys, try apps, play games: every mission states its reward and duration before you start. Your earnings add up in your wallet, ready to withdraw.",
+      "cta": "Start earning",
+      "secondary": "Explore missions",
       "free": "Free sign-up, no commitment. You will never be asked to pay anything.",
       "steps": {
         "title": "How does Taskora work?",
@@ -62,7 +62,9 @@
         "title": "Explore Taskora missions",
         "lead": "Find missions that match your interests and the time you have.",
         "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}",
-        "empty": "No missions available right now. New missions will be added soon."
+        "types": "Mission types",
+        "emptyTitle": "No missions available right now",
+        "emptyBody": "New missions will be added soon. Create your account now to discover the ones open in your country."
       },
       "rewards": {
         "title": "Tracking your rewards",
@@ -108,24 +110,30 @@
       },
       "preview": {
         "wallet": "My wallet",
-        "pending": "{amount} pending",
-        "forYou": "Missions for you",
+        "threshold": "Withdraw from {amount}",
+        "progress": "{percent}% of the payout threshold",
         "meta": "{category} · {minutes} min",
+        "status": {
+          "todo": "To do",
+          "progress": "In progress",
+          "done": "Validated"
+        },
+        "toast": "Reward validated: +{amount}",
         "rows": {
           "survey": {
             "title": "Survey on digital habits",
             "category": "Survey"
           },
           "app": {
-            "title": "Try out an app",
-            "category": "App"
+            "title": "Reach level 5 in a game",
+            "category": "Game"
           },
           "task": {
             "title": "Check a product listing",
             "category": "Micro-task"
           }
         },
-        "caption": "Preview of the member area. Amounts are made up."
+        "caption": "Interactive demo: tap a mission. Amounts are made up."
       },
       "advantages": {
         "title": "Why Taskora",
@@ -149,8 +157,6 @@
         }
       },
       "available": {
-        "title": "Available missions",
-        "lead": "A glimpse of the current catalog. Sign in to start: you'll see the ones open in your country.",
         "minutes": "{count} min",
         "everywhere": "All countries",
         "countries": "{count} countries",
@@ -277,8 +283,7 @@
           "3": "Rewards are credited in dollars, then converted to your currency when you withdraw."
         }
       },
-      "cta": "See the missions in my country",
-      "empty": "No missions available right now. New missions will be added soon."
+      "cta": "See the missions in my country"
     },
     "payoutsPage": {
       "title": "Payout methods",

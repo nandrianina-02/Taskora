@@ -148,7 +148,7 @@
       },
       "countryClosed": "Missions are not open in your country yet. We will let you know as soon as they are.",
       "empty": "No mission matches these criteria.",
-      "emptyAll": "No missions are available right now. New ones arrive regularly.",
+      "emptyAll": "No missions available right now",
       "minutes": "{count} min",
       "variable": "Variable reward",
       "featured": "Featured",
@@ -169,7 +169,9 @@
         "browse": "See available missions",
         "since": "Started on {date}",
         "open": "Resume"
-      }
+      },
+      "emptyAllBody": "New missions arrive regularly. Keep your notifications on to hear about them as soon as they open.",
+      "emptyNotify": "Notification settings"
     },
     "mission": {
       "back": "All missions",

@@ -1,51 +1,10 @@
 import { stagger } from "@taskora/ui";
 import { ArrowRight, Check, Globe, ListChecks, UserRoundCheck, Wallet } from "lucide-react";
+import { CategoryArt } from "@/components/art";
+import { MissionCard } from "@/components/mission-card";
 import { getTranslations } from "next-intl/server";
-import { CATEGORY_ICONS } from "@/components/site/blocks";
 import type { PublicCategories, PublicOffers } from "@/lib/api-types";
 import { countryLabel, usd } from "@/lib/format";
-
-/**
- * Aperçu de l'espace membre dans le bandeau d'accueil. Les montants sont
- * inventés pour l'illustration : la légende le dit en toutes lettres, pour
- * qu'aucun visiteur ne les prenne pour un gain promis (CDC 3.1).
- */
-export async function MemberPreview({ locale }: { locale: string }) {
-  const t = await getTranslations("site.home.preview");
-  const rows = [
-    { key: "survey", icon: CATEGORY_ICONS.SURVEY, minutes: 8, reward: 750_000 },
-    { key: "app", icon: CATEGORY_ICONS.APP_GAME, minutes: 15, reward: 1_500_000 },
-    { key: "task", icon: CATEGORY_ICONS.MICROTASK, minutes: 3, reward: 200_000 },
-  ] as const;
-  return (
-    <figure className="animate-rise stagger-2">
-      <div className="border border-night-2 bg-night-card p-6 sm:p-7">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="text-sm text-night-muted">{t("wallet")}</p>
-          <p className="text-xs text-night-muted">{t("pending", { amount: usd(3_200_000, locale) })}</p>
-        </div>
-        <p className="tabular mt-2 font-display text-4xl font-bold tracking-tight text-night-ink">{usd(24_500_000, locale)}</p>
-        <p className="mt-7 border-t border-night-2 pt-4 text-xs font-medium text-night-muted">{t("forYou")}</p>
-        <ul className="mt-1 divide-y divide-night-2">
-          {rows.map((row, index) => {
-            const Icon = row.icon;
-            return (
-              <li key={row.key} className={`animate-fade ${stagger(index + 3)} flex items-center gap-3 py-3`}>
-                <Icon className="size-4 shrink-0 text-night-muted" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-night-ink">{t(`rows.${row.key}.title`)}</p>
-                  <p className="text-xs text-night-muted">{t("meta", { category: t(`rows.${row.key}.category`), minutes: row.minutes })}</p>
-                </div>
-                <span className="tabular text-sm font-semibold text-gain">{usd(row.reward, locale, { sign: true })}</span>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      <figcaption className="mt-3 text-xs text-night-muted">{t("caption")}</figcaption>
-    </figure>
-  );
-}
 
 /** Quatre faits, posés juste sous le bandeau : ce qu'on obtient en s'inscrivant. */
 export async function Advantages() {
@@ -85,47 +44,69 @@ function availability(countries: string[], locale: string, labels: { everywhere:
 }
 
 /**
- * Quelques missions réellement actives. Le lien mène à la fiche dans l'espace
- * membre : un visiteur passe d'abord par la connexion, puis y revient.
+ * Les types de missions en cartes illustrées : chaque catégorie a sa scène
+ * et sa couleur. Le compteur n'apparaît que s'il y a des missions actives.
  */
-export async function OfferPreview({ offers, categories, locale }: { offers: PublicOffers; categories: PublicCategories | null; locale: string }) {
-  const t = await getTranslations("site.home.available");
-  const labels = { everywhere: t("everywhere"), many: (count: number) => t("countries", { count }) };
-  const names = new Map((categories ?? []).map((category) => [category.code, locale === "fr" ? category.nameFr : category.nameEn]));
-  return (
-    <ul className="border-t border-line">
-      {offers.map((offer, index) => {
-        const Icon = CATEGORY_ICONS[offer.category] ?? CATEGORY_ICONS.MICROTASK;
-        const meta = [
-          names.get(offer.category),
-          offer.estimatedMinutes ? t("minutes", { count: offer.estimatedMinutes }) : null,
-          availability(offer.countries, locale, labels),
-          offer.partner.internal ? null : offer.partner.name,
-        ].filter(Boolean);
-        return (
-          <li key={offer.id} className={`animate-fade ${stagger(Math.min(index + 1, 6))} border-b border-line`}>
-            <a href={`/${locale}/app/missions/${offer.id}`} className="group -mx-3 flex items-center gap-4 rounded-md px-3 py-4 transition-colors hover:bg-surface">
-              {offer.partner.logoUrl && !offer.partner.internal ? (
-                <img src={offer.partner.logoUrl} alt="" className="size-8 shrink-0 rounded-md border border-line object-contain" />
-              ) : (
-                <Icon className="size-5 shrink-0 text-ink-2" aria-hidden="true" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-ink">{offer.title}</p>
-                <p className="truncate text-sm text-muted">{meta.join(" · ")}</p>
-              </div>
-              <div className="text-right">
-                <p className="tabular font-display text-lg font-bold leading-none text-highlight">{usd(offer.rewardMicros, locale)}</p>
-                {offer.variableReward ? <p className="mt-1 text-[11px] text-muted">{t("variable")}</p> : null}
-              </div>
-              <span className="hidden items-center gap-1 text-[13px] font-semibold text-accent sm:inline-flex">
-                {t("open")}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </a>
+export async function CategoryGrid({ categories, locale, compact = false }: { categories: PublicCategories; locale: string; compact?: boolean }) {
+  const t = await getTranslations("site.home.missions");
+  // Sous une vitrine de missions, les mêmes scènes en grand feraient doublon : une rangée de vignettes suffit.
+  if (compact) {
+    return (
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        {categories.map((category, index) => (
+          <li key={category.code} className={`animate-fade ${stagger(Math.min(index + 1, 6))} flex items-center gap-3 rounded-lg border border-line bg-card p-2.5`}>
+            <CategoryArt code={category.code} square className="size-11 shrink-0 rounded-md" />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
+              {category.activeOffers > 0 ? <p className="tabular text-xs text-muted">{t("count", { count: category.activeOffers })}</p> : null}
+            </div>
           </li>
-        );
-      })}
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+      {categories.map((category, index) => (
+        <li key={category.code} className={`animate-rise ${stagger(Math.min(index + 1, 6))} group overflow-hidden rounded-lg border border-line bg-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong`}>
+          <CategoryArt code={category.code} className="h-24 sm:h-28" />
+          <div className="p-3.5 sm:p-4">
+            <p className="text-[15px] font-semibold text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
+            <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>
+            {category.activeOffers > 0 ? <p className="tabular mt-2 text-xs font-semibold text-accent">{t("count", { count: category.activeOffers })}</p> : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Quelques missions réellement actives, en cartes. Le lien mène à la fiche
+ * dans l'espace membre : un visiteur passe d'abord par la connexion.
+ */
+export async function OfferShowcase({ offers, categories, locale }: { offers: PublicOffers; categories: PublicCategories | null; locale: string }) {
+  const t = await getTranslations("site.home.available");
+  const names = new Map((categories ?? []).map((category) => [category.code, locale === "fr" ? category.nameFr : category.nameEn]));
+  const labels = { everywhere: t("everywhere"), many: (count: number) => t("countries", { count }) };
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {offers.map((offer, index) => (
+        <li key={offer.id} className={`animate-rise ${stagger(Math.min(index + 1, 6))}`}>
+          <MissionCard
+            href={`/${locale}/app/missions/${offer.id}`}
+            code={offer.category}
+            category={names.get(offer.category) ?? offer.category}
+            title={offer.title}
+            reward={usd(offer.rewardMicros, locale)}
+            action={t("open")}
+            minutes={offer.estimatedMinutes ? t("minutes", { count: offer.estimatedMinutes }) : null}
+            condition={offer.requirements || null}
+            partner={offer.partner.internal ? null : offer.partner.name}
+            variable={[offer.variableReward ? t("variable") : null, availability(offer.countries, locale, labels)].filter(Boolean).join(" · ")}
+          />
+        </li>
+      ))}
     </ul>
   );
 }
