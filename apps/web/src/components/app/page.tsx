@@ -106,10 +106,11 @@ export function Details({
   );
 }
 
-type ValueTone = "gain" | "highlight" | "default";
+type ValueTone = "gain" | "highlight" | "danger" | "default";
 const VALUE_TONES: Record<ValueTone, string> = {
   gain: "text-gain",
   highlight: "text-highlight",
+  danger: "text-danger",
   default: "text-ink",
 };
 

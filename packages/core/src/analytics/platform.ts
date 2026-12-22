@@ -14,7 +14,7 @@ export async function adminOverview(ctx: Context, input: PeriodInput) {
   const span = to.getTime() - from.getTime();
   const before = new Date(from.getTime() - span);
   const range = { gte: from, lt: to };
-  const [users, newUsers, previousUsers, active, conversions, previousConversions, money, previousMoney, queues, treasury, series, countries, partners] = await Promise.all([
+  const [users, newUsers, previousUsers, active, conversions, previousConversions, money, previousMoney, queues, treasury, series, countries, partners, available] = await Promise.all([
     ctx.db.user.count({ where: { status: { not: "DELETED" } } }),
     ctx.db.user.count({ where: { createdAt: range } }),
     ctx.db.user.count({ where: { createdAt: { gte: before, lt: from } } }),
@@ -31,6 +31,8 @@ export async function adminOverview(ctx: Context, input: PeriodInput) {
       FROM users u LEFT JOIN rewards r ON r."userId" = u.id AND r.status = 'AVAILABLE'
       WHERE u.status <> 'DELETED' GROUP BY u.country ORDER BY users DESC LIMIT 12`,
     partnerReport(ctx, from, to),
+    // Catalogue ouvert à tous à cet instant ; les offres personnalisées (CDC 7.3) n'existent que pour un membre.
+    ctx.db.offer.count({ where: { status: "ACTIVE", personal: false } }),
   ]);
   const count = (...names: string[]) => conversions.filter((item) => names.includes(item.status)).reduce((sum, item) => sum + item._count, 0);
   return {
@@ -44,6 +46,7 @@ export async function adminOverview(ctx: Context, input: PeriodInput) {
     series: period.buckets.map((day) => ({ day, ...(series.get(day) ?? { signups: 0, conversions: 0, grossMicros: 0n, userMicros: 0n, commissionMicros: 0n, withdrawnMicros: 0n }) })),
     countries: countries.map((row) => ({ ...row, earned: BigInt(row.earned) })),
     partners,
+    catalog: { available },
   };
 }
 

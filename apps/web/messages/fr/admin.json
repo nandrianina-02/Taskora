@@ -720,7 +720,22 @@
         "conversionsHint": "{pending} en attente sur {total}",
         "commission": "Commission",
         "withdrawn": "Retraits payés",
-        "withdrawals": "{count, plural, =0 {aucun retrait} one {# retrait} other {# retraits}}"
+        "withdrawals": "{count, plural, =0 {aucun retrait} one {# retrait} other {# retraits}}",
+        "members": "Membres",
+        "newCount": "{count} nouveaux",
+        "activeHint": "Au moins une mission ouverte sur la période",
+        "revenue": "Revenus partenaires",
+        "revenueHint": "Confirmé sur la période, {received} déjà reçu",
+        "rewards": "Récompenses distribuées",
+        "pendingWithdrawals": "Retraits en attente",
+        "nothingPending": "Aucun retrait à examiner",
+        "margin": "Marge Taskora",
+        "missions": "Missions disponibles",
+        "missionsHint": "Catalogue ouvert à cet instant",
+        "integrations": "Intégrations partenaires",
+        "integrationsValue": "{ok} sur {total}",
+        "integrationsDown": "{count, plural, one {# partenaire en erreur} other {# partenaires en erreur}}",
+        "integrationsOk": "Aucune erreur de connexion"
       },
       "queuesTitle": "À traiter",
       "queuesHint": "Les files d'attente de l'équipe, en temps réel.",
@@ -773,7 +788,8 @@
       "countries": "Gains par pays",
       "countriesHint": "Les huit premiers pays par gains des membres.",
       "countryUsers": "{count, plural, one {# membre} other {# membres}}",
-      "partners": "Partenaires"
+      "partners": "Partenaires",
+      "partnersHint": "Conversions, revenus et erreurs de synchronisation de la période."
     },
     "partners": {
       "title": "Partenaires",
@@ -1180,7 +1196,8 @@
         "settings": "Paramètres",
         "audit": "Journal d'audit",
         "access": "Accès à l'admin",
-        "jobs": "Tâches planifiées"
+        "jobs": "Tâches planifiées",
+        "assistant": "Assistant"
       },
       "filterAll": "{label} : {all}"
     },
@@ -1440,7 +1457,8 @@
       "reports": "Rapports",
       "audit": "Journal d'audit",
       "access": "Accès à l'administration",
-      "jobs": "Tâches planifiées"
+      "jobs": "Tâches planifiées",
+      "assistant": "Assistant administrateur"
     },
     "users": {
       "title": "Membres",
@@ -1689,6 +1707,109 @@
       "traceHint": "La référence ne peut être rattachée qu'à un seul retrait.",
       "proofUpload": "Preuve du virement",
       "proofUploadHint": "Capture ou reçu du prestataire, PNG, JPEG ou PDF, 8 Mo au plus. Le membre ne la voit pas."
+    },
+    "assistant": {
+      "title": "Assistant administrateur",
+      "description": "Lit les indicateurs de la plateforme et signale ce qui mérite votre attention.",
+      "period": "Période analysée",
+      "ranges": {
+        "7d": "7 jours",
+        "30d": "30 jours"
+      },
+      "readOnlyTitle": "Lecture seule",
+      "readOnlyBody": "L'assistant consulte les chiffres et propose où regarder. Il ne modifie aucun solde, ne valide aucun paiement et ne change aucun réglage : ces gestes restent les vôtres, soumis aux permissions et au journal d'audit.",
+      "open": "Ouvrir",
+      "severity": {
+        "critical": "Critique",
+        "warning": "À surveiller",
+        "info": "À traiter"
+      },
+      "findings": {
+        "title": "Points d'attention",
+        "hint": "Classés du plus grave au plus courant, selon des seuils fixes.",
+        "count": "{count, plural, one {# point} other {# points}}",
+        "none": "Rien d'anormal sur la période.",
+        "noneHint": "Aucun seuil n'est franchi et aucune file n'attend de traitement."
+      },
+      "summary": {
+        "title": "Synthèse",
+        "period": {
+          "7d": "Sept derniers jours, comparés aux sept précédents.",
+          "30d": "Trente derniers jours, comparés aux trente précédents."
+        },
+        "members": "{count} nouveaux membres ; {active} membres ont ouvert au moins une mission.",
+        "membersChange": "{count} nouveaux membres ({change} par rapport à la période précédente) ; {active} membres ont ouvert au moins une mission.",
+        "conversions": "{approved} conversions confirmées, {pending} en attente, {rejected} refusées.",
+        "money": "Revenus partenaires confirmés : {revenue}. Part versée aux membres : {rewards}. Marge Taskora : {margin}.",
+        "moneyChange": "Revenus partenaires confirmés : {revenue}. Part versée aux membres : {rewards}. Marge Taskora : {margin} ({change} par rapport à la période précédente).",
+        "withdrawals": "{count, plural, =0 {Aucun retrait payé.} one {# retrait payé, pour {amount}.} other {# retraits payés, pour {amount}.}}"
+      },
+      "reports": {
+        "title": "Rapports",
+        "hint": "Pour aller plus loin que la synthèse.",
+        "exports": "Exports et rapports programmés",
+        "partners": "Analyse par partenaire",
+        "users": "Parcours et cohortes de membres",
+        "finance": "Analyse financière"
+      },
+      "rules": {
+        "unknown": {
+          "title": "{count, plural, one {# paiement à l'issue inconnue} other {# paiements à l'issue inconnue}}",
+          "body": "Le prestataire n'a pas confirmé le résultat. Vérifiez chez lui avant toute nouvelle tentative : relancer à l'aveugle risque un double versement."
+        },
+        "variance": {
+          "title": "Écart de rapprochement de trésorerie",
+          "body": "La trésorerie et les soldes dus aux membres ne concordent pas : écart de {amount}."
+        },
+        "coverage": {
+          "title": "Couverture de trésorerie insuffisante",
+          "body": "La trésorerie couvre {coverage} de ce qui est dû aux membres."
+        },
+        "partnerDown": {
+          "title": "{name} : connexion en échec",
+          "body": "La dernière connexion au partenaire a échoué. Ses missions ne sont plus synchronisées."
+        },
+        "sync": {
+          "title": "{name} : erreurs de synchronisation",
+          "body": "{count, plural, one {# synchronisation a échoué} other {# synchronisations ont échoué}} sur la période."
+        },
+        "rejected": {
+          "title": "{name} : taux de refus élevé",
+          "body": "{rate} des {count} conversions de la période ont été refusées."
+        },
+        "webhooks": {
+          "title": "{count, plural, one {# notification partenaire en échec} other {# notifications partenaires en échec}}",
+          "body": "Des conversions annoncées par les partenaires n'ont pas pu être enregistrées."
+        },
+        "reversed": {
+          "title": "Annulations en hausse",
+          "body": "{rate} du montant confirmé a été annulé après coup, soit {amount}."
+        },
+        "margin": {
+          "title": "Marge en recul",
+          "body": "Marge de {current} contre {previous} sur la période précédente."
+        },
+        "signups": {
+          "title": "Afflux inhabituel d'inscriptions",
+          "body": "{current} inscriptions contre {previous} sur la période précédente. Vérifiez qu'il ne s'agit pas de comptes multiples."
+        },
+        "fraud": {
+          "title": "{count, plural, one {# alerte de fraude ouverte} other {# alertes de fraude ouvertes}}",
+          "body": "Des comptes attendent une décision de l'équipe risque."
+        },
+        "withdrawals": {
+          "title": "{count, plural, one {# retrait à examiner} other {# retraits à examiner}}",
+          "body": "Montant total en attente : {amount}."
+        },
+        "toPay": {
+          "title": "{count, plural, one {# retrait approuvé à payer} other {# retraits approuvés à payer}}",
+          "body": "Ils ont été validés et attendent leur versement."
+        },
+        "support": {
+          "title": "{count, plural, one {# demande de membre ouverte} other {# demandes de membres ouvertes}}",
+          "body": "{disputes} contestations et {tickets} tickets d'assistance."
+        }
+      }
     }
   }
 }

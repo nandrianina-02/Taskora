@@ -21,6 +21,7 @@ import {
   ListChecks,
   Mail,
   Radio,
+  ScanSearch,
   ScrollText,
   ShieldAlert,
   ShieldCheck,
@@ -62,6 +63,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       label: t("groups.steer"),
       items: [
         { href: "/admin", label: t("nav.overview"), icon: BarChart3, exact: true, need: ["dashboard.read"] },
+        { href: "/admin/assistant", label: t("nav.assistant"), icon: ScanSearch, need: ["dashboard.read"] },
         { href: "/admin/reports", label: t("nav.reports"), icon: FileBarChart, need: ["reports.read"] },
       ],
     },

@@ -720,7 +720,22 @@
         "conversionsHint": "{pending} pending out of {total}",
         "commission": "Commission",
         "withdrawn": "Withdrawals paid",
-        "withdrawals": "{count, plural, =0 {no withdrawals} one {# withdrawal} other {# withdrawals}}"
+        "withdrawals": "{count, plural, =0 {no withdrawals} one {# withdrawal} other {# withdrawals}}",
+        "members": "Members",
+        "newCount": "{count} new",
+        "activeHint": "Opened at least one mission in the period",
+        "revenue": "Partner revenue",
+        "revenueHint": "Confirmed in the period, {received} received",
+        "rewards": "Rewards distributed",
+        "pendingWithdrawals": "Pending withdrawals",
+        "nothingPending": "No withdrawal to review",
+        "margin": "Taskora margin",
+        "missions": "Available missions",
+        "missionsHint": "Catalog open right now",
+        "integrations": "Partner integrations",
+        "integrationsValue": "{ok} of {total}",
+        "integrationsDown": "{count, plural, one {# partner failing} other {# partners failing}}",
+        "integrationsOk": "No connection error"
       },
       "queuesTitle": "To do",
       "queuesHint": "The team's work queues, live.",
@@ -773,7 +788,8 @@
       "countries": "Earnings by country",
       "countriesHint": "Top eight countries by member earnings.",
       "countryUsers": "{count, plural, one {# member} other {# members}}",
-      "partners": "Partners"
+      "partners": "Partners",
+      "partnersHint": "Conversions, revenue and sync errors for the period."
     },
     "partners": {
       "title": "Partners",
@@ -1180,7 +1196,8 @@
         "settings": "Settings",
         "audit": "Audit log",
         "access": "Admin access",
-        "jobs": "Scheduled jobs"
+        "jobs": "Scheduled jobs",
+        "assistant": "Assistant"
       },
       "filterAll": "{label}: {all}"
     },
@@ -1440,7 +1457,8 @@
       "reports": "Reports",
       "audit": "Audit log",
       "access": "Administration access",
-      "jobs": "Scheduled jobs"
+      "jobs": "Scheduled jobs",
+      "assistant": "Admin assistant"
     },
     "users": {
       "title": "Members",
@@ -1689,6 +1707,109 @@
       "traceHint": "A reference can only be attached to one withdrawal.",
       "proofUpload": "Transfer proof",
       "proofUploadHint": "Screenshot or provider receipt, PNG, JPEG or PDF, 8 MB at most. The member does not see it."
+    },
+    "assistant": {
+      "title": "Admin assistant",
+      "description": "Reads the platform indicators and flags what needs your attention.",
+      "period": "Period analysed",
+      "ranges": {
+        "7d": "7 days",
+        "30d": "30 days"
+      },
+      "readOnlyTitle": "Read only",
+      "readOnlyBody": "The assistant reads the figures and suggests where to look. It changes no balance, validates no payment and edits no setting: those actions stay yours, subject to permissions and the audit log.",
+      "open": "Open",
+      "severity": {
+        "critical": "Critical",
+        "warning": "Watch",
+        "info": "To handle"
+      },
+      "findings": {
+        "title": "Points of attention",
+        "hint": "Sorted from most serious to most routine, against fixed thresholds.",
+        "count": "{count, plural, one {# item} other {# items}}",
+        "none": "Nothing unusual in this period.",
+        "noneHint": "No threshold is crossed and no queue is waiting."
+      },
+      "summary": {
+        "title": "Summary",
+        "period": {
+          "7d": "Last seven days, compared with the seven before.",
+          "30d": "Last thirty days, compared with the thirty before."
+        },
+        "members": "{count} new members; {active} members opened at least one mission.",
+        "membersChange": "{count} new members ({change} versus the previous period); {active} members opened at least one mission.",
+        "conversions": "{approved} confirmed conversions, {pending} pending, {rejected} rejected.",
+        "money": "Confirmed partner revenue: {revenue}. Members' share: {rewards}. Taskora margin: {margin}.",
+        "moneyChange": "Confirmed partner revenue: {revenue}. Members' share: {rewards}. Taskora margin: {margin} ({change} versus the previous period).",
+        "withdrawals": "{count, plural, =0 {No withdrawal paid.} one {# withdrawal paid, for {amount}.} other {# withdrawals paid, for {amount}.}}"
+      },
+      "reports": {
+        "title": "Reports",
+        "hint": "To go further than the summary.",
+        "exports": "Exports and scheduled reports",
+        "partners": "Partner analysis",
+        "users": "Member funnel and cohorts",
+        "finance": "Financial analysis"
+      },
+      "rules": {
+        "unknown": {
+          "title": "{count, plural, one {# payment with unknown outcome} other {# payments with unknown outcome}}",
+          "body": "The provider did not confirm the result. Check with them before any retry: retrying blindly risks paying twice."
+        },
+        "variance": {
+          "title": "Treasury reconciliation gap",
+          "body": "Treasury and balances owed to members do not match: gap of {amount}."
+        },
+        "coverage": {
+          "title": "Insufficient treasury coverage",
+          "body": "Treasury covers {coverage} of what is owed to members."
+        },
+        "partnerDown": {
+          "title": "{name}: connection failing",
+          "body": "The last connection to this partner failed. Its missions are no longer synchronised."
+        },
+        "sync": {
+          "title": "{name}: sync errors",
+          "body": "{count, plural, one {# sync failed} other {# syncs failed}} in the period."
+        },
+        "rejected": {
+          "title": "{name}: high rejection rate",
+          "body": "{rate} of the {count} conversions in the period were rejected."
+        },
+        "webhooks": {
+          "title": "{count, plural, one {# failed partner notification} other {# failed partner notifications}}",
+          "body": "Conversions announced by partners could not be recorded."
+        },
+        "reversed": {
+          "title": "Reversals rising",
+          "body": "{rate} of the confirmed amount was reversed afterwards, {amount}."
+        },
+        "margin": {
+          "title": "Margin down",
+          "body": "Margin of {current} against {previous} in the previous period."
+        },
+        "signups": {
+          "title": "Unusual surge of sign-ups",
+          "body": "{current} sign-ups against {previous} in the previous period. Check it is not multiple accounts."
+        },
+        "fraud": {
+          "title": "{count, plural, one {# open fraud alert} other {# open fraud alerts}}",
+          "body": "Accounts are waiting for a decision from the risk team."
+        },
+        "withdrawals": {
+          "title": "{count, plural, one {# withdrawal to review} other {# withdrawals to review}}",
+          "body": "Total amount waiting: {amount}."
+        },
+        "toPay": {
+          "title": "{count, plural, one {# approved withdrawal to pay} other {# approved withdrawals to pay}}",
+          "body": "They were approved and are waiting to be paid."
+        },
+        "support": {
+          "title": "{count, plural, one {# open member request} other {# open member requests}}",
+          "body": "{disputes} disputes and {tickets} support tickets."
+        }
+      }
     }
   }
 }
