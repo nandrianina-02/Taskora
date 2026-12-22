@@ -84,6 +84,9 @@ export async function sendEmail(ctx: Context, emailLogId: string, params: Record
       ctx.logger.info({ to: log.recipient, subject }, `E-mail non envoyé (aucune messagerie configurée)\n${text}`);
     }
     await ctx.db.emailLog.update({ where: { id: log.id }, data: { status: "SENT", messageId, sentAt: ctx.now(), attempts: { increment: 1 }, error: null } });
+    // Sans cette trace, un envoi accepté puis perdu en route ne se distingue pas d'un envoi jamais tenté.
+    // L'adresse n'y figure pas : la référence du prestataire suffit à retrouver le message chez lui.
+    if (messageId) ctx.logger.info({ template: log.template, messageId }, "E-mail remis au prestataire");
   } catch (error) {
     await ctx.db.emailLog.update({ where: { id: log.id }, data: { status: "FAILED", attempts: { increment: 1 }, error: (error instanceof Error ? error.message : String(error)).slice(0, 500) } });
     throw error;
