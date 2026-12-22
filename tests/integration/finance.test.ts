@@ -97,7 +97,9 @@ test("la même notification envoyée vingt fois ne crédite qu'une fois", async 
   await sendPostback(ctx, { ...params, event: "autre-evenement" });
   assert.equal(await ctx.db.conversion.count({ where: { userId: user.id } }), 1);
   assert.equal((await funds(user)).pending, 650_000n);
-  const event = await ctx.db.webhookEvent.findFirstOrThrow({ where: { url: { contains: params.tx } } });
+  // Le dernier envoi porte un autre évènement sur la même transaction : il a sa propre ligne,
+  // qu'il faut écarter, sinon la recherche tombe au hasard sur l'une ou l'autre.
+  const event = await ctx.db.webhookEvent.findFirstOrThrow({ where: { url: { contains: params.tx }, NOT: { url: { contains: "autre-evenement" } } } });
   assert.equal(event.duplicates, 19);
 });
 
