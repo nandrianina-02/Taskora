@@ -12,34 +12,34 @@ export async function DollarSplit({ userBps, reserveBps, locale }: { userBps: nu
   const rows = [
     { key: "user", bps: userBps, color: "bg-gain", label: t("user"), hint: null },
     { key: "reserve", bps: reserveBps, color: "bg-violet", label: t("reserve"), hint: t("reserveHint") },
-    { key: "margin", bps: marginBps, color: "bg-night-muted", label: t("margin"), hint: null },
+    { key: "margin", bps: marginBps, color: "bg-muted", label: t("margin"), hint: null },
   ];
   return (
-    <figure className="animate-rise stagger-2 border border-night-2 p-6 sm:p-8">
+    <figure className="border border-line bg-canvas p-6 sm:p-8">
       <figcaption>
-        <p className="font-display text-lg font-semibold text-night-ink">{t("title")}</p>
-        <p className="mt-1.5 text-sm text-night-muted">{t("lead")}</p>
+        <p className="font-display text-lg font-semibold text-ink">{t("title")}</p>
+        <p className="mt-1.5 text-sm text-muted">{t("lead")}</p>
       </figcaption>
       <div className="mt-6 flex h-3 w-full overflow-hidden rounded-[2px]" role="img" aria-label={rows.map((row) => `${row.label} ${usd(row.bps * 100, locale)}`).join(", ")}>
         {rows.map((row) => (
-          <span key={row.key} className={`${row.color} h-full border-r-2 border-night last:border-r-0`} style={{ width: `${row.bps / 100}%` }} />
+          <span key={row.key} className={`${row.color} h-full border-r-2 border-canvas last:border-r-0`} style={{ width: `${row.bps / 100}%` }} />
         ))}
       </div>
-      <dl className="mt-6 divide-y divide-night-2">
+      <dl className="mt-6 divide-y divide-line">
         {rows.map((row) => (
           <div key={row.key} className="flex items-baseline justify-between gap-4 py-3">
-            <dt className="flex items-baseline gap-2.5 text-sm text-night-ink">
+            <dt className="flex items-baseline gap-2.5 text-sm text-ink">
               <span className={`${row.color} inline-block size-2 shrink-0 translate-y-[-1px] rounded-full`} aria-hidden="true" />
               <span>
                 {row.label}
-                {row.hint ? <span className="block text-xs text-night-muted">{row.hint}</span> : null}
+                {row.hint ? <span className="block text-xs text-muted">{row.hint}</span> : null}
               </span>
             </dt>
-            <dd className="tabular font-display text-xl font-semibold text-night-ink">{usd(row.bps * 100, locale)}</dd>
+            <dd className="tabular font-display text-xl font-semibold text-ink">{usd(row.bps * 100, locale)}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-xs text-night-muted">{t("note")}</p>
+      <p className="mt-4 text-xs text-muted">{t("note")}</p>
     </figure>
   );
 }

@@ -85,6 +85,7 @@ export type PublicSettings = Out<typeof publicContent.publicSettings>;
 export type PublicCountries = Out<typeof publicContent.publicCountries>;
 export type PublicCategories = Out<typeof publicContent.publicCategories>;
 export type PublicChannels = Out<typeof publicContent.publicChannels>;
+export type PublicOffers = Out<typeof publicContent.publicOffers>;
 export type PublicTestimonials = Out<typeof publicContent.publicTestimonials>;
 export type Faq = Out<typeof system.faqList>;
 export type LegalPage = Out<typeof system.publishedPage>;

@@ -37,6 +37,12 @@ export class PublicController {
     return publicContent.publicCategories(this.ctx);
   }
 
+  @Get("offers")
+  @ApiOperation({ summary: "Aperçu de quelques missions actives, pour la page d'accueil" })
+  offers(@Lang() locale: Locale) {
+    return publicContent.publicOffers(this.ctx, locale);
+  }
+
   @Get("payout-channels")
   channels() {
     return publicContent.publicChannels(this.ctx);

@@ -31,10 +31,10 @@
       "rights": "© {year} Taskora"
     },
     "home": {
-      "title": "Paid missions, paid out in US dollars.",
-      "lead": "Surveys, apps to try, micro-tasks: every mission shows its reward and duration before you start. You withdraw your earnings by mobile money, PayPal or cryptocurrency, depending on the methods open in your country.",
-      "cta": "Create a free account",
-      "secondary": "How it works",
+      "title": "Complete missions. Earn <mark>rewards</mark>.",
+      "lead": "Surveys, apps, games and partner offers: every mission shows its reward and duration before you start. Track your earnings and request a withdrawal from your account.",
+      "cta": "Get started for free",
+      "secondary": "Browse missions",
       "free": "Free sign-up, no commitment. You will never be asked to pay anything.",
       "split": {
         "title": "Where each dollar goes",
@@ -46,7 +46,7 @@
         "note": "Current split, detailed in the rewards policy."
       },
       "steps": {
-        "title": "How it works",
+        "title": "How does Taskora work?",
         "items": {
           "1": {
             "title": "Create your account",
@@ -64,16 +64,16 @@
             "title": "Withdraw your earnings",
             "body": "Once the minimum is reached, to the payout method of your choice among those open in your country."
           }
-        }
+        },
+        "more": "How it works in detail"
       },
       "missions": {
-        "title": "Types of missions",
-        "lead": "The number of active missions is computed live. The ones you see depend on your country.",
-        "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}",
-        "cta": "Discover the missions"
+        "title": "Explore Taskora missions",
+        "lead": "Find missions that match your interests and the time you have. Active mission counts are computed live.",
+        "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}"
       },
       "rewards": {
-        "title": "A reward tracked at every step",
+        "title": "What happens to your reward",
         "lead": "Your wallet separates what is confirmed from what is not yet. Nothing is credited before validation.",
         "pending": {
           "title": "Pending",
@@ -89,7 +89,7 @@
         }
       },
       "payouts": {
-        "title": "Withdrawing your earnings",
+        "title": "Withdraw your rewards",
         "lead": "The methods offered depend on your country. A method only opens after a first real transfer has succeeded.",
         "all": "All payout methods"
       },
@@ -110,8 +110,97 @@
         "all": "All questions"
       },
       "final": {
-        "title": "Ready to start?",
-        "body": "Signing up takes two minutes. You will immediately see the missions open in your country."
+        "title": "Ready to try Taskora?",
+        "body": "Create your free account and browse the missions available in your country.",
+        "cta": "Create my account"
+      },
+      "preview": {
+        "wallet": "My wallet",
+        "pending": "{amount} pending",
+        "forYou": "Missions for you",
+        "meta": "{category} · {minutes} min",
+        "rows": {
+          "survey": {
+            "title": "Survey on digital habits",
+            "category": "Survey"
+          },
+          "app": {
+            "title": "Try out an app",
+            "category": "App"
+          },
+          "task": {
+            "title": "Check a product listing",
+            "category": "Micro-task"
+          }
+        },
+        "caption": "Preview of the member area. Amounts are made up."
+      },
+      "advantages": {
+        "title": "Why Taskora",
+        "items": {
+          "free": {
+            "title": "Free to join",
+            "body": "No fee to create an account or to start a mission."
+          },
+          "variety": {
+            "title": "Varied missions",
+            "body": "Surveys, apps, micro-tasks: pick according to the time you have."
+          },
+          "tracking": {
+            "title": "Tracked earnings",
+            "body": "Each reward moves from “pending” to “available” in plain sight."
+          },
+          "international": {
+            "title": "Fitted to your country",
+            "body": "Only the missions and payout methods open where you live are shown."
+          }
+        }
+      },
+      "available": {
+        "title": "Available missions",
+        "lead": "A glimpse of the current catalog. Sign in to start: you'll see the ones open in your country.",
+        "minutes": "{count} min",
+        "everywhere": "All countries",
+        "countries": "{count} countries",
+        "variable": "variable amount",
+        "open": "View mission",
+        "all": "All missions"
+      },
+      "referral": {
+        "title": "Invite your friends",
+        "percent": "Share your personal link: you receive {percent} of each referral's validated earnings for {days} days. The bonus comes out of Taskora's commission, never out of their earnings.",
+        "fixed": "Share your personal link: you receive {amount} for each qualified referral. The bonus comes out of Taskora's commission, never out of their earnings.",
+        "qualify": "A referral counts once they have {missions, plural, one {# validated mission} other {# validated missions}} and {amount} in confirmed earnings.",
+        "cta": "About the referral program"
+      },
+      "trust": {
+        "title": "A transparent platform",
+        "lead": "What you can check for yourself, before and after signing up.",
+        "items": {
+          "free": {
+            "title": "Nothing to pay",
+            "body": "Taskora will never ask you for money. Any payout fees are shown before you confirm."
+          },
+          "history": {
+            "title": "A complete history",
+            "body": "Every reward, mission and withdrawal stays visible in your account."
+          },
+          "rules": {
+            "title": "Published rules",
+            "body": "Validation delays, rejection reasons and payout conditions are written down.",
+            "link": "Rewards policy"
+          },
+          "support": {
+            "title": "Support that answers",
+            "body": "A ticket from your account, a tracked reply, and the option to dispute a decision.",
+            "link": "Help center"
+          },
+          "data": {
+            "title": "Your data is yours",
+            "body": "You can export it or delete your account at any time.",
+            "link": "Privacy"
+          }
+        }
       }
     },
     "payoutsShared": {

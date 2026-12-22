@@ -9,7 +9,7 @@ import { Providers } from "@/components/providers";
 import { routing, type Locale } from "@/i18n/routing";
 import { pick } from "@/lib/messages";
 import { SITE_URL } from "@/lib/seo";
-import { THEME_SCRIPT } from "@/lib/theme-script";
+import { REVEAL_SCRIPT, THEME_SCRIPT } from "@/lib/theme-script";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -45,7 +45,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT + REVEAL_SCRIPT }} />
       </head>
       <body className="min-h-screen antialiased">
         {/* Le site public et les écrans de connexion n'ont besoin que de ces textes ; l'espace membre et l'administration ajoutent les leurs. */}

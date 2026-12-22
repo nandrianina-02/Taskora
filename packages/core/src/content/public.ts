@@ -1,3 +1,4 @@
+import type { Locale } from "@taskora/shared";
 import type { Context } from "../platform/context.js";
 import { SETTING_KEYS, SETTINGS } from "../platform/settings.js";
 
@@ -55,4 +56,47 @@ export async function publicChannels(ctx: Context) {
 
 export async function publicTestimonials(ctx: Context) {
   return ctx.db.testimonial.findMany({ where: { approved: true }, orderBy: { createdAt: "desc" }, take: 12, select: { id: true, displayName: true, country: true, body: true, createdAt: true } });
+}
+
+/**
+ * Aperçu du catalogue pour la page d'accueil : quelques missions réellement
+ * actives, sans compte. On applique les mêmes filtres que le catalogue des
+ * membres (partenaire actif, catégorie ouverte, dates, vidéos), sauf le pays,
+ * inconnu ici : chaque mission indique donc où elle est disponible (CDC 3.1, 32).
+ * Rien n'est compté comme affichage : ce n'est pas une impression du membre.
+ */
+export async function publicOffers(ctx: Context, locale: Locale, limit = 6) {
+  const now = ctx.now();
+  const hidden = (await ctx.settings.flag("videos")) ? [] : ["VIDEO"];
+  const rows = await ctx.db.offer.findMany({
+    where: {
+      status: "ACTIVE",
+      personal: false,
+      partner: { status: "ACTIVE" },
+      category: { enabled: true },
+      AND: [
+        { OR: [{ startsAt: null }, { startsAt: { lte: now } }] },
+        { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] },
+        ...(hidden.length ? [{ categoryCode: { notIn: hidden } }] : []),
+      ],
+    },
+    orderBy: [{ featured: "desc" }, { completions: "desc" }, { rewardMicros: "desc" }, { id: "asc" }],
+    take: limit,
+    select: {
+      id: true,
+      title: true,
+      translations: true,
+      categoryCode: true,
+      rewardMicros: true,
+      variableReward: true,
+      estimatedMinutes: true,
+      countries: true,
+      partner: { select: { name: true, logoUrl: true, internal: true } },
+    },
+  });
+  return rows.map(({ translations, categoryCode, ...row }) => ({
+    ...row,
+    title: (translations as Record<string, { title?: string }> | null)?.[locale]?.title ?? row.title,
+    category: categoryCode,
+  }));
 }

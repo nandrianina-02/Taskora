@@ -31,10 +31,10 @@
       "rights": "© {year} Taskora"
     },
     "home": {
-      "title": "Des missions rémunérées, payées en dollars.",
-      "lead": "Sondages, applications à essayer, micro-tâches : chaque mission affiche sa récompense et sa durée avant que vous ne commenciez. Vous retirez vos gains par mobile money, PayPal ou cryptomonnaie, selon les moyens ouverts dans votre pays.",
-      "cta": "Créer un compte gratuit",
-      "secondary": "Comment ça marche",
+      "title": "Réalisez des missions. Gagnez des <mark>récompenses</mark>.",
+      "lead": "Sondages, applications, jeux et offres de partenaires : chaque mission affiche sa récompense et sa durée avant que vous ne commenciez. Vous suivez vos gains et demandez un retrait depuis votre espace.",
+      "cta": "Commencer gratuitement",
+      "secondary": "Découvrir les missions",
       "free": "Inscription gratuite, sans engagement. Aucun paiement ne vous sera jamais demandé.",
       "split": {
         "title": "Où va chaque dollar",
@@ -46,7 +46,7 @@
         "note": "Répartition en vigueur, détaillée dans la politique de récompenses."
       },
       "steps": {
-        "title": "Comment ça marche",
+        "title": "Comment fonctionne Taskora ?",
         "items": {
           "1": {
             "title": "Créez votre compte",
@@ -64,16 +64,16 @@
             "title": "Retirez vos gains",
             "body": "Une fois le minimum atteint, vers le moyen de retrait de votre choix parmi ceux ouverts dans votre pays."
           }
-        }
+        },
+        "more": "Le fonctionnement en détail"
       },
       "missions": {
-        "title": "Les types de missions",
-        "lead": "Le nombre de missions actives est calculé en direct. Celles que vous verrez dépendent de votre pays.",
-        "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}",
-        "cta": "Découvrir les missions"
+        "title": "Explorez les missions Taskora",
+        "lead": "Trouvez des missions adaptées à vos centres d'intérêt et au temps dont vous disposez. Le nombre de missions actives est calculé en direct.",
+        "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}"
       },
       "rewards": {
-        "title": "Une récompense suivie à chaque étape",
+        "title": "Ce que devient votre récompense",
         "lead": "Votre portefeuille distingue ce qui est confirmé de ce qui ne l'est pas encore. Rien n'est crédité avant validation.",
         "pending": {
           "title": "En attente",
@@ -89,7 +89,7 @@
         }
       },
       "payouts": {
-        "title": "Retirer ses gains",
+        "title": "Retirez vos récompenses",
         "lead": "Les moyens proposés dépendent de votre pays. Un moyen n'est ouvert qu'après un premier virement réel réussi.",
         "all": "Tous les moyens de paiement"
       },
@@ -110,8 +110,97 @@
         "all": "Toutes les questions"
       },
       "final": {
-        "title": "Prêt à commencer ?",
-        "body": "L'inscription prend deux minutes. Vous verrez aussitôt les missions ouvertes dans votre pays."
+        "title": "Prêt à découvrir Taskora ?",
+        "body": "Créez votre compte gratuitement et explorez les missions disponibles dans votre pays.",
+        "cta": "Créer mon compte"
+      },
+      "preview": {
+        "wallet": "Mon portefeuille",
+        "pending": "dont {amount} en attente",
+        "forYou": "Missions pour vous",
+        "meta": "{category} · {minutes} min",
+        "rows": {
+          "survey": {
+            "title": "Sondage sur les habitudes numériques",
+            "category": "Sondage"
+          },
+          "app": {
+            "title": "Tester une application",
+            "category": "Application"
+          },
+          "task": {
+            "title": "Vérifier une fiche produit",
+            "category": "Micro-tâche"
+          }
+        },
+        "caption": "Aperçu de l'espace membre. Les montants sont fictifs."
+      },
+      "advantages": {
+        "title": "Pourquoi Taskora",
+        "items": {
+          "free": {
+            "title": "Inscription gratuite",
+            "body": "Aucun frais pour créer un compte ni pour commencer une mission."
+          },
+          "variety": {
+            "title": "Des missions variées",
+            "body": "Sondages, applications, micro-tâches : choisissez selon votre temps."
+          },
+          "tracking": {
+            "title": "Des gains suivis",
+            "body": "Chaque récompense passe d'« en attente » à « disponible », sous vos yeux."
+          },
+          "international": {
+            "title": "Selon votre pays",
+            "body": "Seules les missions et les moyens de retrait ouverts chez vous s'affichent."
+          }
+        }
+      },
+      "available": {
+        "title": "Missions disponibles",
+        "lead": "Un aperçu du catalogue du moment. Connectez-vous pour commencer : vous verrez celles ouvertes dans votre pays.",
+        "minutes": "{count} min",
+        "everywhere": "Tous les pays",
+        "countries": "{count} pays",
+        "variable": "montant variable",
+        "open": "Voir la mission",
+        "all": "Toutes les missions"
+      },
+      "referral": {
+        "title": "Invitez vos amis",
+        "percent": "Partagez votre lien personnel : vous recevez {percent} des gains validés de chaque filleul pendant {days} jours. Ce bonus est pris sur la commission de Taskora, jamais sur ses gains.",
+        "fixed": "Partagez votre lien personnel : vous recevez {amount} pour chaque filleul qualifié. Ce bonus est pris sur la commission de Taskora, jamais sur ses gains.",
+        "qualify": "Un filleul compte une fois qu'il a {missions, plural, one {# mission validée} other {# missions validées}} et {amount} de gains confirmés.",
+        "cta": "Découvrir le parrainage"
+      },
+      "trust": {
+        "title": "Une plateforme transparente",
+        "lead": "Ce que vous pouvez vérifier vous-même, avant et après l'inscription.",
+        "items": {
+          "free": {
+            "title": "Rien à payer",
+            "body": "Taskora ne vous demandera jamais d'argent. Les éventuels frais de retrait sont affichés avant que vous validiez."
+          },
+          "history": {
+            "title": "Un historique complet",
+            "body": "Chaque récompense, chaque mission et chaque retrait restent consultables dans votre espace."
+          },
+          "rules": {
+            "title": "Des règles publiées",
+            "body": "Délais de validation, motifs de refus et conditions de retrait sont écrits noir sur blanc.",
+            "link": "Politique de récompenses"
+          },
+          "support": {
+            "title": "Une assistance qui répond",
+            "body": "Un ticket depuis votre espace, une réponse suivie, et la possibilité de contester une décision.",
+            "link": "Centre d'aide"
+          },
+          "data": {
+            "title": "Vos données vous appartiennent",
+            "body": "Vous pouvez les exporter ou supprimer votre compte à tout moment.",
+            "link": "Confidentialité"
+          }
+        }
       }
     },
     "payoutsShared": {

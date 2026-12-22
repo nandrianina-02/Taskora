@@ -309,6 +309,19 @@
   }
 }
 
+/*
+ * Entrée au défilement : une section marquée data-reveal garde ses animations
+ * en attente jusqu'à ce qu'elle soit vue, puis les joue une seule fois. La
+ * classe « js » n'existe que si le script de page a tourné : sans lui, ou si
+ * l'utilisateur réduit les animations, ou à l'impression, tout s'affiche
+ * immédiatement.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js [data-reveal]:not([data-revealed]) :is(.animate-rise, .animate-fade, .animate-fill) {
+    animation-play-state: paused;
+  }
+}
+
 /* Chargeur de marque : les trois filets du logo se remplissent l'un après l'autre. */
 .taskora-loader span {
   transform-origin: left center;

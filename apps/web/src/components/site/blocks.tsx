@@ -29,9 +29,9 @@ export function PageIntro({ title, lead, children }: { title: string; lead?: Rea
 }
 
 /** Section éditoriale : titre dans une colonne étroite à gauche, contenu à droite. */
-export function Section({ title, lead, children, className, id }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string }) {
+export function Section({ title, lead, children, className, id, reveal }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string; reveal?: boolean }) {
   return (
-    <section id={id} className={cn("border-b border-line", className)}>
+    <section id={id} data-reveal={reveal ? "" : undefined} className={cn("border-b border-line", className)}>
       <div className="grid site-container gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16 lg:py-20">
         <div className="animate-rise">
           <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[1.75rem]">{title}</h2>
