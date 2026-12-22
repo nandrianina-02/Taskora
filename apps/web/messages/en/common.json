@@ -65,7 +65,12 @@
     "email": "Email address",
     "notProvided": "Not provided",
     "openMenu": "Open menu",
-    "account": "Account"
+    "account": "Account",
+    "collapse": "Collapse the menu",
+    "expand": "Expand the menu",
+    "breadcrumb": "Breadcrumb",
+    "detail": "Detail",
+    "quickNav": "Quick access"
   },
   "states": {
     "errorTitle": "This page could not be displayed",

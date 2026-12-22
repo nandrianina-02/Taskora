@@ -182,8 +182,10 @@ export const offersQuery = pageQuery.extend({
   sort: z.enum(OFFER_SORTS).default("recommended"),
 });
 
+// Plusieurs statuts séparés par des virgules : l'onglet « En cours » du
+// catalogue regroupe les missions commencées, envoyées et en attente.
 export const historyQuery = pageQuery.extend({
-  status: z.enum(["STARTED", "SUBMITTED", "PENDING", "COMPLETED", "REJECTED", "CANCELLED", "DISPUTED", "EXPIRED"]).optional(),
+  status: csv(z.enum(["STARTED", "SUBMITTED", "PENDING", "COMPLETED", "REJECTED", "CANCELLED", "DISPUTED", "EXPIRED"])).optional(),
 });
 
 export const personalOfferSchema = z.object({

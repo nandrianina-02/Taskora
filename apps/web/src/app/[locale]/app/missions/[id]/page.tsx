@@ -1,7 +1,26 @@
 "use client";
 
-import { Badge, Button, Checkbox, Field, Input, Notice, Select, Textarea, cn } from "@taskora/ui";
-import { ArrowLeft, Check, CircleCheck, Clock, ExternalLink, Play, Send } from "lucide-react";
+import {
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Field,
+  Input,
+  Notice,
+  Select,
+  Textarea,
+  cn,
+} from "@taskora/ui";
+import {
+  ArrowLeft,
+  Check,
+  CircleCheck,
+  Clock,
+  ExternalLink,
+  Play,
+  Send,
+} from "lucide-react";
 import NextLink from "next/link";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,7 +38,14 @@ import { useAction, useApi } from "@/lib/hooks";
 
 interface TaskField {
   id: string;
-  type: "text" | "textarea" | "number" | "url" | "select" | "multiselect" | "checkbox";
+  type:
+    | "text"
+    | "textarea"
+    | "number"
+    | "url"
+    | "select"
+    | "multiselect"
+    | "checkbox";
   labelFr: string;
   labelEn: string;
   required: boolean;
@@ -27,23 +53,45 @@ interface TaskField {
 }
 type Answer = string | string[] | boolean;
 
-const FINISHED = ["SUBMITTED", "PENDING", "COMPLETED", "REJECTED", "CANCELLED", "DISPUTED"];
+const FINISHED = [
+  "SUBMITTED",
+  "PENDING",
+  "COMPLETED",
+  "REJECTED",
+  "CANCELLED",
+  "DISPUTED",
+];
 
 /** Formulaire d'une micro-tâche interne (CDC 6.6) : champs définis par l'équipe, justificatifs facultatifs ou exigés. */
-function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: string; onDone: () => void }) {
+function TaskForm({
+  offer,
+  clickId,
+  onDone,
+}: {
+  offer: OfferDetail;
+  clickId: string;
+  onDone: () => void;
+}) {
   const t = useTranslations("member.mission.task");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const task = offer.task!;
-  const fields = (Array.isArray(task.fields) ? task.fields : []) as unknown as TaskField[];
+  const fields = (Array.isArray(task.fields)
+    ? task.fields
+    : []) as unknown as TaskField[];
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const { run, pending } = useAction();
-  const setAnswer = (id: string, value: Answer) => setAnswers((current) => ({ ...current, [id]: value }));
+  const setAnswer = (id: string, value: Answer) =>
+    setAnswers((current) => ({ ...current, [id]: value }));
   const missing = fields.some((field) => {
     if (!field.required) return false;
     const value = answers[field.id];
-    return field.type === "checkbox" ? value !== true : Array.isArray(value) ? value.length === 0 : !String(value ?? "").trim();
+    return field.type === "checkbox"
+      ? value !== true
+      : Array.isArray(value)
+        ? value.length === 0
+        : !String(value ?? "").trim();
   });
   const blocked = missing || (task.proofRequired && files.length === 0);
 
@@ -52,7 +100,13 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
-        void run(() => api(`/offers/${offer.id}/submit`, { body: { clickId, answers, fileIds: files.map((file) => file.id) } }), { success: t("submitted"), refresh: ["/offers", "/users/me"] }).then((result) => {
+        void run(
+          () =>
+            api(`/offers/${offer.id}/submit`, {
+              body: { clickId, answers, fileIds: files.map((file) => file.id) },
+            }),
+          { success: t("submitted"), refresh: ["/offers", "/users/me"] },
+        ).then((result) => {
           if (result !== undefined) onDone();
         });
       }}
@@ -62,8 +116,15 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
         const value = answers[field.id];
         if (field.type === "checkbox") {
           return (
-            <label key={field.id} className="flex items-start gap-3 text-sm text-ink">
-              <Checkbox checked={value === true} onChange={(event) => setAnswer(field.id, event.target.checked)} className="mt-0.5" />
+            <label
+              key={field.id}
+              className="flex items-start gap-3 text-sm text-ink"
+            >
+              <Checkbox
+                checked={value === true}
+                onChange={(event) => setAnswer(field.id, event.target.checked)}
+                className="mt-0.5"
+              />
               <span>{label}</span>
             </label>
           );
@@ -74,12 +135,29 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
             <fieldset key={field.id}>
               <legend className="mb-2 text-sm font-medium text-ink">
                 {label}
-                {field.required ? null : <span className="ml-2 text-xs font-normal text-muted">{tCommon("optional")}</span>}
+                {field.required ? null : (
+                  <span className="ml-2 text-xs font-normal text-muted">
+                    {tCommon("optional")}
+                  </span>
+                )}
               </legend>
               <div className="flex flex-col gap-2">
                 {field.options.map((option) => (
-                  <label key={option} className="flex items-center gap-3 text-sm text-ink-2">
-                    <Checkbox checked={chosen.includes(option)} onChange={(event) => setAnswer(field.id, event.target.checked ? [...chosen, option] : chosen.filter((item) => item !== option))} />
+                  <label
+                    key={option}
+                    className="flex items-center gap-3 text-sm text-ink-2"
+                  >
+                    <Checkbox
+                      checked={chosen.includes(option)}
+                      onChange={(event) =>
+                        setAnswer(
+                          field.id,
+                          event.target.checked
+                            ? [...chosen, option]
+                            : chosen.filter((item) => item !== option),
+                        )
+                      }
+                    />
                     {option}
                   </label>
                 ))}
@@ -88,12 +166,26 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
           );
         }
         return (
-          <Field key={field.id} label={label} optional={field.required ? undefined : tCommon("optional")}>
+          <Field
+            key={field.id}
+            label={label}
+            optional={field.required ? undefined : tCommon("optional")}
+          >
             {(props) =>
               field.type === "textarea" ? (
-                <Textarea rows={4} maxLength={5000} value={typeof value === "string" ? value : ""} onChange={(event) => setAnswer(field.id, event.target.value)} {...props} />
+                <Textarea
+                  rows={4}
+                  maxLength={5000}
+                  value={typeof value === "string" ? value : ""}
+                  onChange={(event) => setAnswer(field.id, event.target.value)}
+                  {...props}
+                />
               ) : field.type === "select" ? (
-                <Select value={typeof value === "string" ? value : ""} onChange={(event) => setAnswer(field.id, event.target.value)} {...props}>
+                <Select
+                  value={typeof value === "string" ? value : ""}
+                  onChange={(event) => setAnswer(field.id, event.target.value)}
+                  {...props}
+                >
                   <option value="">{t("choose")}</option>
                   {field.options.map((option) => (
                     <option key={option} value={option}>
@@ -103,7 +195,13 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
                 </Select>
               ) : (
                 <Input
-                  type={field.type === "number" ? "number" : field.type === "url" ? "url" : "text"}
+                  type={
+                    field.type === "number"
+                      ? "number"
+                      : field.type === "url"
+                        ? "url"
+                        : "text"
+                  }
                   inputMode={field.type === "number" ? "decimal" : undefined}
                   maxLength={5000}
                   value={typeof value === "string" ? value : ""}
@@ -115,7 +213,17 @@ function TaskForm({ offer, clickId, onDone }: { offer: OfferDetail; clickId: str
           </Field>
         );
       })}
-      <Uploads purpose="proof" files={files} onChange={setFiles} label={task.proofRequired ? t("proof") : `${t("proof")} (${tCommon("optional").toLowerCase()})`} hint={t("proofHint")} />
+      <Uploads
+        purpose="proof"
+        files={files}
+        onChange={setFiles}
+        label={
+          task.proofRequired
+            ? t("proof")
+            : `${t("proof")} (${tCommon("optional").toLowerCase()})`
+        }
+        hint={t("proofHint")}
+      />
       <div>
         <Button type="submit" pending={pending} disabled={blocked}>
           <Send />
@@ -134,12 +242,17 @@ export default function MissionPage() {
   const { id } = useParams<{ id: string }>();
   const offer = useApi<OfferDetail>(`/offers/${id}`);
   const { run, pending } = useAction();
-  const [launch, setLaunch] = useState<(OfferStart & { opened?: boolean }) | null>(null);
+  const [launch, setLaunch] = useState<
+    (OfferStart & { opened?: boolean }) | null
+  >(null);
   const [submitted, setSubmitted] = useState(false);
   const data = offer.data;
 
   const back = (
-    <NextLink href={`/${locale}/app/missions`} className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+    <NextLink
+      href={`/${locale}/app/missions`}
+      className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
+    >
       <ArrowLeft className="size-4" aria-hidden="true" />
       {t("back")}
     </NextLink>
@@ -157,16 +270,29 @@ export default function MissionPage() {
 
   const Icon = CATEGORY_ICONS[data.category] ?? CATEGORY_ICONS.MICROTASK;
   const category = data.category as Parameters<typeof tCategory>[0];
-  const done = Boolean(data.status && FINISHED.includes(data.status) && !data.repeatable && data.goals.length <= 1);
+  const done = Boolean(
+    data.status &&
+    FINISHED.includes(data.status) &&
+    !data.repeatable &&
+    data.goals.length <= 1,
+  );
   const canStart = data.available && !done && !submitted;
 
   const start = async () => {
     if (data.launchMethod === "REDIRECT") {
-      const result = await launchInNewTab(() => run(() => api<OfferStart>(`/offers/${data.id}/start`, { method: "POST" }), { refresh: "/offers" }));
+      const result = await launchInNewTab(() =>
+        run(
+          () => api<OfferStart>(`/offers/${data.id}/start`, { method: "POST" }),
+          { refresh: "/offers" },
+        ),
+      );
       if (result) setLaunch(result);
       return;
     }
-    const result = await run(() => api<OfferStart>(`/offers/${data.id}/start`, { method: "POST" }), { refresh: "/offers/history" });
+    const result = await run(
+      () => api<OfferStart>(`/offers/${data.id}/start`, { method: "POST" }),
+      { refresh: "/offers/history" },
+    );
     if (result) setLaunch(result);
   };
 
@@ -176,14 +302,23 @@ export default function MissionPage() {
         back={back}
         title={
           <span className="flex items-start gap-3">
-            <Icon className="mt-1.5 size-6 shrink-0 text-ink-2" aria-hidden="true" />
+            <Icon
+              className="mt-1.5 size-6 shrink-0 text-ink-2"
+              aria-hidden="true"
+            />
             {data.title}
           </span>
         }
         description={`${tCategory.has(category) ? tCategory(category) : data.category} · ${data.partner.internal ? tMissions("internal") : tMissions("by", { partner: data.partner.name })}`}
         actions={
+          // Sur grand écran, le bouton vit dans le panneau de la récompense, à côté du montant.
           canStart ? (
-            <Button size="lg" pending={pending} onClick={() => void start()}>
+            <Button
+              size="lg"
+              pending={pending}
+              onClick={() => void start()}
+              className="lg:hidden"
+            >
               {data.launchMethod === "REDIRECT" ? <ExternalLink /> : <Play />}
               {data.status === "STARTED" ? t("resume") : t("start")}
             </Button>
@@ -193,7 +328,9 @@ export default function MissionPage() {
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-10">
-          {!data.available ? <Notice tone="warning">{t("unavailable")}</Notice> : null}
+          {!data.available ? (
+            <Notice tone="warning">{t("unavailable")}</Notice>
+          ) : null}
           {done || submitted ? (
             <Notice tone="success" icon={<CircleCheck />}>
               {submitted ? t("task.submitted") : t("done")}
@@ -206,7 +343,12 @@ export default function MissionPage() {
               {launch.url ? (
                 <p>
                   {t("popup")}{" "}
-                  <a href={launch.url} target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline">
+                  <a
+                    href={launch.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-accent underline"
+                  >
                     {t("openLink")}
                   </a>
                 </p>
@@ -228,11 +370,17 @@ export default function MissionPage() {
           ) : null}
 
           <section className="animate-rise stagger-1">
-            <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{data.description}</p>
+            <p className="max-w-[68ch] whitespace-pre-line text-[15px] leading-relaxed text-ink-2">
+              {data.description}
+            </p>
             {data.requirements ? (
               <div className="mt-6">
-                <h2 className="text-sm font-semibold text-ink">{t("requirements")}</h2>
-                <p className="mt-2 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-ink-2">{data.requirements}</p>
+                <h2 className="text-sm font-semibold text-ink">
+                  {t("requirements")}
+                </h2>
+                <p className="mt-2 max-w-[68ch] whitespace-pre-line text-sm leading-relaxed text-ink-2">
+                  {data.requirements}
+                </p>
               </div>
             ) : null}
           </section>
@@ -241,13 +389,40 @@ export default function MissionPage() {
             <Block title={t("goals")}>
               <ol className="border-t border-line">
                 {data.goals.map((goal) => (
-                  <li key={goal.id} className="flex items-center gap-4 border-b border-line py-3 text-sm">
-                    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", goal.reached ? "border-gain bg-gain text-canvas" : "border-line-strong")}>
-                      {goal.reached ? <Check className="size-3" aria-label={t("reached")} /> : null}
+                  <li
+                    key={goal.id}
+                    className="flex items-center gap-4 border-b border-line py-3 text-sm"
+                  >
+                    <span
+                      className={cn(
+                        "flex size-5 shrink-0 items-center justify-center rounded-full border",
+                        goal.reached
+                          ? "border-gain bg-gain text-canvas"
+                          : "border-line-strong",
+                      )}
+                    >
+                      {goal.reached ? (
+                        <Check className="size-3" aria-label={t("reached")} />
+                      ) : null}
                     </span>
-                    <span className={cn("flex-1", goal.reached ? "text-muted" : "text-ink")}>{goal.name}</span>
-                    {goal.minutes ? <span className="text-xs text-muted">{tMissions("minutes", { count: goal.minutes })}</span> : null}
-                    <Money micros={goal.rewardMicros} gain className="font-medium" />
+                    <span
+                      className={cn(
+                        "flex-1",
+                        goal.reached ? "text-muted" : "text-ink",
+                      )}
+                    >
+                      {goal.name}
+                    </span>
+                    {goal.minutes ? (
+                      <span className="text-xs text-muted">
+                        {tMissions("minutes", { count: goal.minutes })}
+                      </span>
+                    ) : null}
+                    <Money
+                      micros={goal.rewardMicros}
+                      gain
+                      className="font-medium"
+                    />
                   </li>
                 ))}
               </ol>
@@ -256,10 +431,19 @@ export default function MissionPage() {
 
           {data.task ? (
             <Block title={t("task.instructions")}>
-              <div className="prose-taskora max-w-[68ch] text-[15px]" dangerouslySetInnerHTML={{ __html: renderMarkdown(data.task.instructions) }} />
+              <div
+                className="prose-taskora max-w-[68ch] text-[15px]"
+                dangerouslySetInnerHTML={{
+                  __html: renderMarkdown(data.task.instructions),
+                }}
+              />
               <div className="mt-8 border-t border-line pt-6">
                 {launch?.method === "INTERNAL" && !submitted ? (
-                  <TaskForm offer={data} clickId={launch.clickId} onDone={() => setSubmitted(true)} />
+                  <TaskForm
+                    offer={data}
+                    clickId={launch.clickId}
+                    onDone={() => setSubmitted(true)}
+                  />
                 ) : !submitted && canStart ? (
                   <p className="text-sm text-muted">{t("task.startFirst")}</p>
                 ) : null}
@@ -269,32 +453,86 @@ export default function MissionPage() {
         </div>
 
         <aside className="animate-rise stagger-2 lg:sticky lg:top-24 lg:self-start">
-          <p className="text-[13px] text-muted">{t("reward")}</p>
-          <p className="mt-1 font-display text-4xl font-bold text-gain">
-            <Money micros={data.rewardMicros} />
-          </p>
-          {data.variableReward ? <Badge className="mt-2">{tMissions("variable")}</Badge> : null}
-          <Details
-            className="mt-6"
-            rows={[
-              { label: t("status"), value: <Status kind="attempt" value={data.status} />, hidden: !data.status },
-              {
-                label: t("duration"),
-                value: data.estimatedMinutes ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="size-3.5 text-muted" aria-hidden="true" />
-                    {tMissions("minutes", { count: data.estimatedMinutes })}
-                  </span>
-                ) : (
-                  "—"
-                ),
-              },
-              { label: t("devices"), value: data.devices.length ? data.devices.map((device) => (tMissions.has(`devices.${device}` as never) ? tMissions(`devices.${device}` as Parameters<typeof tMissions>[0]) : device)).join(", ") : tMissions("filters.anyDevice") },
-              { label: t("hold"), value: tMissions("hold", { days: data.holdDays }) },
-              { label: t("expires"), value: date(data.expiresAt, locale, "day"), hidden: !data.expiresAt },
-              { label: t("task.places", { count: data.task?.placesLeft ?? 0 }), value: data.task ? (data.task.validation === "AUTOMATIC" ? t("task.automatic") : t("task.review", { hours: data.task.reviewHours })) : null, hidden: !data.task },
-            ]}
-          />
+          <Card className="p-5">
+            <p className="text-[13px] text-muted">{t("reward")}</p>
+            <p className="mt-1 font-display text-4xl font-bold text-highlight">
+              <Money micros={data.rewardMicros} />
+            </p>
+            {data.variableReward ? (
+              <Badge className="mt-2">{tMissions("variable")}</Badge>
+            ) : null}
+            {canStart ? (
+              <Button
+                size="lg"
+                pending={pending}
+                onClick={() => void start()}
+                className="mt-5 hidden w-full lg:inline-flex"
+              >
+                {data.launchMethod === "REDIRECT" ? <ExternalLink /> : <Play />}
+                {data.status === "STARTED" ? t("resume") : t("start")}
+              </Button>
+            ) : null}
+            <Details
+              className="mt-6"
+              rows={[
+                {
+                  label: t("status"),
+                  value: <Status kind="attempt" value={data.status} />,
+                  hidden: !data.status,
+                },
+                {
+                  label: t("duration"),
+                  value: data.estimatedMinutes ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock
+                        className="size-3.5 text-muted"
+                        aria-hidden="true"
+                      />
+                      {tMissions("minutes", { count: data.estimatedMinutes })}
+                    </span>
+                  ) : (
+                    "—"
+                  ),
+                },
+                {
+                  label: t("devices"),
+                  value: data.devices.length
+                    ? data.devices
+                        .map((device) =>
+                          tMissions.has(`devices.${device}` as never)
+                            ? tMissions(
+                                `devices.${device}` as Parameters<
+                                  typeof tMissions
+                                >[0],
+                              )
+                            : device,
+                        )
+                        .join(", ")
+                    : tMissions("filters.anyDevice"),
+                },
+                {
+                  label: t("hold"),
+                  value: tMissions("hold", { days: data.holdDays }),
+                },
+                {
+                  label: t("expires"),
+                  value: date(data.expiresAt, locale, "day"),
+                  hidden: !data.expiresAt,
+                },
+                {
+                  label: t("task.places", {
+                    count: data.task?.placesLeft ?? 0,
+                  }),
+                  value: data.task
+                    ? data.task.validation === "AUTOMATIC"
+                      ? t("task.automatic")
+                      : t("task.review", { hours: data.task.reviewHours })
+                    : null,
+                  hidden: !data.task,
+                },
+              ]}
+            />
+          </Card>
         </aside>
       </div>
     </>

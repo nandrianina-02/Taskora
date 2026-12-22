@@ -43,6 +43,9 @@
   --night-card: #18243b;
   --night-ink: #f5f7ff;
   --night-muted: #a5b2cb;
+  /* Ombres neutres et courtes : elles détachent une carte, elles ne la font pas flotter. */
+  --elevation-card: 0 1px 2px rgb(12 20 40 / 0.05), 0 1px 1px rgb(12 20 40 / 0.03);
+  --elevation-card-hover: 0 4px 12px -4px rgb(12 20 40 / 0.12), 0 1px 2px rgb(12 20 40 / 0.05);
   color-scheme: light;
 }
 
@@ -77,6 +80,8 @@
   --night-card: #18243b;
   --night-ink: #f5f7ff;
   --night-muted: #a5b2cb;
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.25);
+  --elevation-card-hover: 0 6px 16px -6px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.3);
   color-scheme: dark;
 }
 
@@ -120,6 +125,8 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
+  --shadow-card: var(--elevation-card);
+  --shadow-card-hover: var(--elevation-card-hover);
 }
 
 @layer base {

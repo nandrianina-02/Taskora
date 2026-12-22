@@ -1,93 +1,228 @@
 "use client";
 
-import { Button, Input, Notice, Select, cn, stagger } from "@taskora/ui";
-import { Clock, Compass, ExternalLink, Search, X } from "lucide-react";
+import { Button, Card, Input, Notice, Select, cn, stagger } from "@taskora/ui";
+import {
+  ArrowRight,
+  Clock,
+  Compass,
+  ExternalLink,
+  Hourglass,
+  LayoutGrid,
+  Search,
+  Sparkles,
+  X,
+} from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { PageHeader } from "@/components/app/page";
-import { Empty, ErrorState, Pagination, RowsSkeleton } from "@/components/app/data";
+import { PageHeader, TabNav } from "@/components/app/page";
+import { Empty, ErrorState, Pagination, Status } from "@/components/app/data";
 import { launchInNewTab } from "@/components/member/launch";
-import { OfferRows } from "@/components/member/offers";
+import {
+  OfferCard,
+  OfferGrid,
+  OfferGridSkeleton,
+} from "@/components/member/offers";
 import { CATEGORY_ICONS } from "@/components/site/blocks";
 import { api } from "@/lib/api";
-import type { OfferList, PersonalOffers, PersonalStart } from "@/lib/api-types";
-import { usd } from "@/lib/format";
+import type {
+  MissionHistory,
+  OfferList,
+  PersonalOffers,
+  PersonalStart,
+} from "@/lib/api-types";
+import { date, usd } from "@/lib/format";
 import { useAction, useApi } from "@/lib/hooks";
 import { apiQuery, useSearch } from "@/lib/search";
 
-const CATEGORIES = ["SURVEY", "APP_GAME", "SPONSORED", "VISIT", "VIDEO", "MICROTASK"] as const;
+const CATEGORIES = [
+  "SURVEY",
+  "APP_GAME",
+  "SPONSORED",
+  "VISIT",
+  "VIDEO",
+  "MICROTASK",
+] as const;
 const SORTS = ["recommended", "recent", "reward", "duration"] as const;
 const DEVICES = ["android", "ios", "desktop"] as const;
 const DURATIONS = [5, 10, 15, 30, 60] as const;
+const REWARDS = ["0.50", "1.00", "2.00", "5.00"] as const;
+const FILTER_KEYS = [
+  "q",
+  "category",
+  "device",
+  "maxMinutes",
+  "minReward",
+  "sort",
+];
+const ACTIVE_STATUSES = "STARTED,SUBMITTED,PENDING";
 
-function Filters() {
-  const t = useTranslations("member.missions");
+/**
+ * Catégories en puces au-dessus de la grille : c'est le filtre qu'on change
+ * le plus, il se voit et se touche sans ouvrir de liste.
+ */
+function CategoryChips() {
+  const t = useTranslations("member.missions.filters");
   const tCategory = useTranslations("categories");
+  const { get, set } = useSearch();
+  const current = get("category");
+  const chips = [
+    { code: "", label: t("allChips"), icon: LayoutGrid },
+    ...CATEGORIES.map((code) => ({
+      code,
+      label: tCategory(code),
+      icon: CATEGORY_ICONS[code] ?? LayoutGrid,
+    })),
+  ];
+  return (
+    <div
+      role="group"
+      aria-label={t("category")}
+      className="animate-rise stagger-1 -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+    >
+      {chips.map((chip) => {
+        const active = current === chip.code;
+        return (
+          <button
+            key={chip.code || "all"}
+            type="button"
+            aria-pressed={active}
+            onClick={() => set({ category: chip.code || null })}
+            className={cn(
+              "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors duration-150",
+              active
+                ? "border-accent bg-accent-soft font-medium text-accent"
+                : "border-line bg-card text-ink-2 hover:border-line-strong hover:text-ink",
+            )}
+          >
+            <chip.icon className="size-4" aria-hidden="true" />
+            {chip.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Filters({ total }: { total?: number }) {
+  const t = useTranslations("member.missions");
   const tCommon = useTranslations("common");
+  const locale = useLocale();
   const { get, set, params } = useSearch();
   const [q, setQ] = useState(get("q"));
-  const filtered = ["q", "category", "device", "maxMinutes", "sort"].some((key) => params.has(key));
+  const filtered = FILTER_KEYS.some((key) => params.has(key));
   return (
-    <div className="animate-rise stagger-1 mb-6 flex flex-col gap-3 lg:flex-row lg:items-end">
-      <form
-        role="search"
-        className="relative flex-1"
-        onSubmit={(event) => {
-          event.preventDefault();
-          set({ q: q.trim() });
-        }}
-      >
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-        <Input value={q} onChange={(event) => setQ(event.target.value)} placeholder={t("search")} aria-label={t("search")} className="pl-9" maxLength={120} />
-      </form>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex">
-        <Select aria-label={t("filters.category")} value={get("category")} onChange={(event) => set({ category: event.target.value })} className="lg:w-48">
-          <option value="">{t("filters.allCategories")}</option>
-          {CATEGORIES.map((code) => (
-            <option key={code} value={code}>
-              {tCategory(code)}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label={t("filters.device")} value={get("device")} onChange={(event) => set({ device: event.target.value })} className="lg:w-40">
-          <option value="">{t("filters.anyDevice")}</option>
-          {DEVICES.map((device) => (
-            <option key={device} value={device}>
-              {t(`devices.${device}`)}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label={t("filters.maxMinutes")} value={get("maxMinutes")} onChange={(event) => set({ maxMinutes: event.target.value })} className="lg:w-36">
-          <option value="">{t("filters.anyDuration")}</option>
-          {DURATIONS.map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {t("minutes", { count: minutes })}
-            </option>
-          ))}
-        </Select>
-        <Select aria-label={t("filters.sort")} value={get("sort", "recommended")} onChange={(event) => set({ sort: event.target.value === "recommended" ? null : event.target.value })} className="lg:w-40">
-          {SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t(`sorts.${sort}`)}
-            </option>
-          ))}
-        </Select>
-      </div>
-      {filtered ? (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="self-start lg:self-auto"
-          onClick={() => {
-            setQ("");
-            set({ q: null, category: null, device: null, maxMinutes: null, sort: null });
+    <div className="animate-rise stagger-2 mb-6 flex flex-col gap-3">
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <form
+          role="search"
+          className="relative flex-1"
+          onSubmit={(event) => {
+            event.preventDefault();
+            set({ q: q.trim() });
           }}
         >
-          <X />
-          {tCommon("reset")}
-        </Button>
-      ) : null}
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
+          <Input
+            value={q}
+            onChange={(event) => setQ(event.target.value)}
+            placeholder={t("search")}
+            aria-label={t("search")}
+            className="pl-9"
+            maxLength={120}
+          />
+        </form>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex">
+          <Select
+            aria-label={t("filters.minReward")}
+            value={get("minReward")}
+            onChange={(event) => set({ minReward: event.target.value })}
+            className="lg:w-52"
+          >
+            <option value="">{t("filters.anyReward")}</option>
+            {REWARDS.map((amount) => (
+              <option key={amount} value={amount}>
+                {t("filters.rewardFrom", {
+                  amount: usd(Math.round(Number(amount) * 1_000_000), locale),
+                })}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t("filters.maxMinutes")}
+            value={get("maxMinutes")}
+            onChange={(event) => set({ maxMinutes: event.target.value })}
+            className="lg:w-40"
+          >
+            <option value="">{t("filters.anyDuration")}</option>
+            {DURATIONS.map((minutes) => (
+              <option key={minutes} value={minutes}>
+                {t("minutes", { count: minutes })}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t("filters.device")}
+            value={get("device")}
+            onChange={(event) => set({ device: event.target.value })}
+            className="lg:w-48"
+          >
+            <option value="">{t("filters.anyDevice")}</option>
+            {DEVICES.map((device) => (
+              <option key={device} value={device}>
+                {t(`devices.${device}`)}
+              </option>
+            ))}
+          </Select>
+          <Select
+            aria-label={t("filters.sort")}
+            value={get("sort", "recommended")}
+            onChange={(event) =>
+              set({
+                sort:
+                  event.target.value === "recommended"
+                    ? null
+                    : event.target.value,
+              })
+            }
+            className="lg:w-44"
+          >
+            {SORTS.map((sort) => (
+              <option key={sort} value={sort}>
+                {t(`sorts.${sort}`)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+      <div className="flex min-h-8 items-center justify-between gap-3">
+        <p className="text-[13px] text-muted" aria-live="polite">
+          {total === undefined ? "" : t("results", { count: total })}
+        </p>
+        {filtered ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setQ("");
+              set({
+                q: null,
+                category: null,
+                device: null,
+                maxMinutes: null,
+                minReward: null,
+                sort: null,
+              });
+            }}
+          >
+            <X />
+            {tCommon("reset")}
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -95,12 +230,18 @@ function Filters() {
 function Catalog() {
   const t = useTranslations("member.missions");
   const { params, page, set } = useSearch();
-  const filtered = ["q", "category", "device", "maxMinutes"].some((key) => params.has(key));
-  const offers = useApi<OfferList>(`/offers${apiQuery(params, ["q", "category", "device", "maxMinutes", "sort"], { page, perPage: 20 })}`, { keep: true });
+  const filtered = ["q", "category", "device", "maxMinutes", "minReward"].some(
+    (key) => params.has(key),
+  );
+  const offers = useApi<OfferList>(
+    `/offers${apiQuery(params, FILTER_KEYS, { page, perPage: 18 })}`,
+    { keep: true },
+  );
   const data = offers.data;
   return (
     <>
-      <Filters />
+      <CategoryChips />
+      <Filters total={data?.total} />
       {data && !data.countryOpen ? (
         <Notice tone="info" className="mb-6">
           {t("countryClosed")}
@@ -109,15 +250,89 @@ function Catalog() {
       {offers.error && !data ? (
         <ErrorState error={offers.error} onRetry={offers.reload} />
       ) : !data ? (
-        <RowsSkeleton rows={6} />
+        <OfferGridSkeleton />
       ) : data.items.length ? (
-        <div className={cn("transition-opacity", offers.stale && "opacity-50")}>
-          <OfferRows offers={data.items} />
-          <Pagination page={data.page} perPage={data.perPage} total={data.total} onPage={(next) => set({ page: next }, { keepPage: true })} />
+        <div
+          className={cn(
+            "transition-opacity duration-200",
+            offers.stale && "opacity-50",
+          )}
+        >
+          <OfferGrid offers={data.items} />
+          <Pagination
+            page={data.page}
+            perPage={data.perPage}
+            total={data.total}
+            onPage={(next) => set({ page: next }, { keepPage: true })}
+          />
         </div>
       ) : data.countryOpen ? (
-        <Empty icon={<Compass />} title={filtered ? t("empty") : t("emptyAll")} />
+        <Empty
+          icon={<Compass />}
+          title={filtered ? t("empty") : t("emptyAll")}
+        />
       ) : null}
+    </>
+  );
+}
+
+/** Missions commencées, envoyées ou en attente de validation : on y revient pour terminer ou suivre. */
+function InProgress() {
+  const t = useTranslations("member.missions");
+  const locale = useLocale();
+  const { page, set } = useSearch();
+  const list = useApi<MissionHistory>(
+    `/offers/history?status=${ACTIVE_STATUSES}&page=${page}&perPage=18`,
+    { keep: true },
+  );
+  const data = list.data;
+  if (list.error && !data)
+    return <ErrorState error={list.error} onRetry={list.reload} />;
+  if (!data) return <OfferGridSkeleton count={3} />;
+  if (!data.items.length) {
+    return (
+      <Empty
+        icon={<Hourglass />}
+        title={t("active.empty")}
+        action={
+          <Button asChild variant="secondary" size="sm">
+            <NextLink href={`/${locale}/app/missions`}>
+              {t("active.browse")}
+              <ArrowRight />
+            </NextLink>
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <>
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {data.items.map((item, index) => (
+          <li
+            key={item.id}
+            className={cn("animate-rise flex flex-col gap-2", stagger(index))}
+          >
+            <div className="flex items-center justify-between gap-2 px-1 text-xs text-muted">
+              <span>
+                {t("active.since", { date: date(item.startedAt, locale) })}
+              </span>
+              <Status
+                kind="attempt"
+                value={item.status}
+                className="h-5 px-1.5 text-[11px]"
+              />
+            </div>
+            <OfferCard offer={item.offer} className="flex-1" />
+          </li>
+        ))}
+      </ul>
+      <Pagination
+        page={data.page}
+        perPage={data.perPage}
+        total={data.total}
+        onPage={(next) => set({ page: next }, { keepPage: true })}
+      />
     </>
   );
 }
@@ -137,7 +352,15 @@ function Personal() {
     setBusy(`${partner}:${externalId}`);
     setFallback(null);
     try {
-      const result = await launchInNewTab(() => run(() => api<PersonalStart>("/offers/personal/start", { body: { partner, externalId } }), { refresh: "/offers/history" }));
+      const result = await launchInNewTab(() =>
+        run(
+          () =>
+            api<PersonalStart>("/offers/personal/start", {
+              body: { partner, externalId },
+            }),
+          { refresh: "/offers/history" },
+        ),
+      );
       if (result && !result.opened && result.url) setFallback(result.url);
     } finally {
       setBusy(null);
@@ -146,11 +369,18 @@ function Personal() {
 
   return (
     <>
-      <p className="animate-rise stagger-1 mb-6 max-w-2xl text-sm text-muted">{t("personal.description")}</p>
+      <p className="animate-rise stagger-1 mb-6 max-w-2xl text-sm text-muted">
+        {t("personal.description")}
+      </p>
       {fallback ? (
         <Notice tone="info" className="mb-6">
           {tMission("popup")}{" "}
-          <a href={fallback} target="_blank" rel="noopener noreferrer" className="font-medium text-accent underline">
+          <a
+            href={fallback}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-accent underline"
+          >
             {tMission("openLink")}
           </a>
         </Notice>
@@ -163,37 +393,60 @@ function Personal() {
       {offers.error && !data ? (
         <ErrorState error={offers.error} onRetry={offers.reload} />
       ) : !data ? (
-        <RowsSkeleton rows={6} />
+        <OfferGridSkeleton count={3} />
       ) : data.items.length ? (
-        <ul className="border-t border-line">
-          {data.items.map((offer, index) => {
-            const Icon = CATEGORY_ICONS[offer.category] ?? CATEGORY_ICONS.SURVEY;
-            const key = `${offer.partner.slug}:${offer.externalId}`;
-            return (
-              <li key={key} className={cn("animate-rise flex items-center gap-4 border-b border-line py-4 sm:px-2", stagger(index))}>
-                <Icon className="size-5 shrink-0 text-ink-2" aria-hidden="true" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-medium text-ink">{offer.title}</p>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-muted">
-                    <span>{tCategory(offer.category)}</span>
-                    <span>{t("by", { partner: offer.partner.name })}</span>
-                    {offer.estimatedMinutes ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3.5" aria-hidden="true" />
-                        {t("minutes", { count: offer.estimatedMinutes })}
-                      </span>
-                    ) : null}
+        <Card className="overflow-hidden">
+          <ul>
+            {data.items.map((offer, index) => {
+              const Icon =
+                CATEGORY_ICONS[offer.category] ?? CATEGORY_ICONS.SURVEY;
+              const key = `${offer.partner.slug}:${offer.externalId}`;
+              return (
+                <li
+                  key={key}
+                  className={cn(
+                    "animate-rise flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line px-4 py-4 last:border-b-0 sm:flex-nowrap sm:px-5",
+                    stagger(index),
+                  )}
+                >
+                  <Icon
+                    className="size-5 shrink-0 text-ink-2"
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[15px] font-medium text-ink">
+                      {offer.title}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-muted">
+                      <span>{tCategory(offer.category)}</span>
+                      <span>{t("by", { partner: offer.partner.name })}</span>
+                      {offer.estimatedMinutes ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="size-3.5" aria-hidden="true" />
+                          {t("minutes", { count: offer.estimatedMinutes })}
+                        </span>
+                      ) : null}
+                    </p>
+                  </div>
+                  <p className="tabular shrink-0 text-[15px] font-bold text-highlight">
+                    {usd(offer.rewardMicros, locale)}
                   </p>
-                </div>
-                <p className="tabular shrink-0 text-[15px] font-semibold text-gain">{usd(offer.rewardMicros, locale)}</p>
-                <Button size="sm" variant="secondary" pending={busy === key} disabled={busy !== null && busy !== key} onClick={() => void start(offer.partner.slug, offer.externalId)}>
-                  <ExternalLink />
-                  {t("personal.start")}
-                </Button>
-              </li>
-            );
-          })}
-        </ul>
+                  <Button
+                    size="sm"
+                    pending={busy === key}
+                    disabled={busy !== null && busy !== key}
+                    onClick={() =>
+                      void start(offer.partner.slug, offer.externalId)
+                    }
+                  >
+                    <ExternalLink />
+                    {t("personal.start")}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
       ) : (
         <Empty icon={<Compass />} title={t("personal.empty")} />
       )}
@@ -204,28 +457,46 @@ function Personal() {
 export default function MissionsPage() {
   const t = useTranslations("member.missions");
   const { get } = useSearch();
-  const tab = get("tab") === "personal" ? "personal" : "all";
-  const locale = useLocale();
+  const tab =
+    get("tab") === "personal"
+      ? "personal"
+      : get("tab") === "active"
+        ? "active"
+        : "all";
   return (
     <>
       <PageHeader title={t("title")} description={t("description")} />
-      <nav aria-label={t("title")} className="animate-rise mb-6 flex gap-6 border-b border-line">
-        {(["all", "personal"] as const).map((value) => {
-          const href = value === "all" ? `/${locale}/app/missions` : `/${locale}/app/missions?tab=personal`;
-          return (
-            <NextLink
-              key={value}
-              href={href}
-              scroll={false}
-              aria-current={tab === value ? "page" : undefined}
-              className={cn("-mb-px border-b-2 pb-3 text-sm", tab === value ? "border-accent font-medium text-ink" : "border-transparent text-muted hover:text-ink")}
-            >
-              {t(`tabs.${value}`)}
-            </NextLink>
-          );
-        })}
-      </nav>
-      {tab === "personal" ? <Personal /> : <Catalog />}
+      <TabNav
+        label={t("title")}
+        className="mb-6"
+        tabs={[
+          {
+            href: "/app/missions",
+            label: t("tabs.available"),
+            icon: Compass,
+            active: tab === "all",
+          },
+          {
+            href: "/app/missions?tab=active",
+            label: t("tabs.active"),
+            icon: Hourglass,
+            active: tab === "active",
+          },
+          {
+            href: "/app/missions?tab=personal",
+            label: t("tabs.personal"),
+            icon: Sparkles,
+            active: tab === "personal",
+          },
+        ]}
+      />
+      {tab === "personal" ? (
+        <Personal />
+      ) : tab === "active" ? (
+        <InProgress />
+      ) : (
+        <Catalog />
+      )}
     </>
   );
 }

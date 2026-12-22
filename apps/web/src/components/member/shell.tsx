@@ -4,7 +4,9 @@ import { Button, Loader, Notice } from "@taskora/ui";
 import {
   Banknote,
   Bell,
+  ClipboardList,
   Compass,
+  Gamepad2,
   History,
   LayoutDashboard,
   LifeBuoy,
@@ -18,7 +20,12 @@ import {
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { AppShell, AccountMenu, type NavGroup } from "@/components/app/shell";
+import {
+  AppShell,
+  AccountMenu,
+  type NavGroup,
+  type QuickLink,
+} from "@/components/app/shell";
 import { api } from "@/lib/api";
 import type { Account, WalletSummary } from "@/lib/api-types";
 import { date, usd } from "@/lib/format";
@@ -30,14 +37,23 @@ export function useAccount() {
   return useApi<Account>("/users/me");
 }
 
-function Banners({ account, wallet }: { account?: Account; wallet?: WalletSummary }) {
+function Banners({
+  account,
+  wallet,
+}: {
+  account?: Account;
+  wallet?: WalletSummary;
+}) {
   const t = useTranslations("member.banners");
   const locale = useLocale();
   const { run, pending } = useAction();
   if (!account) return null;
   const items: ReactNode[] = [];
   const support = (
-    <NextLink href={`/${locale}/app/disputes`} className="font-medium text-ink underline underline-offset-2">
+    <NextLink
+      href={`/${locale}/app/disputes`}
+      className="font-medium text-ink underline underline-offset-2"
+    >
       {t("contact")}
     </NextLink>
   );
@@ -50,7 +66,15 @@ function Banners({ account, wallet }: { account?: Account; wallet?: WalletSummar
           size="sm"
           className="h-auto p-0 align-baseline"
           pending={pending}
-          onClick={() => void run(() => api("/auth/resend-verification", { body: { email: account.email } }), { success: t("resent") })}
+          onClick={() =>
+            void run(
+              () =>
+                api("/auth/resend-verification", {
+                  body: { email: account.email },
+                }),
+              { success: t("resent") },
+            )
+          }
         >
           {t("resend")}
         </Button>
@@ -60,7 +84,11 @@ function Banners({ account, wallet }: { account?: Account; wallet?: WalletSummar
   if (account.status === "SUSPENDED") {
     items.push(
       <Notice key="suspended" tone="danger">
-        {t("suspended", { date: date(account.suspendedUntil, locale, "day"), reason: account.statusReason ?? "—" })} {support}
+        {t("suspended", {
+          date: date(account.suspendedUntil, locale, "day"),
+          reason: account.statusReason ?? "—",
+        })}{" "}
+        {support}
       </Notice>,
     );
   }
@@ -99,12 +127,31 @@ function Shell({ children }: { children: ReactNode }) {
   }, [reloadUnread]);
 
   const count = unread.data?.unread ?? 0;
+  // Sondages et jeux sont des vues filtrées du catalogue : même écran, même
+  // adresse de base, la catégorie dans la requête (CDC 6).
   const groups: NavGroup[] = [
     {
       label: t("nav.groups.earn"),
       items: [
-        { href: "/app", label: t("nav.dashboard"), icon: LayoutDashboard, exact: true },
+        {
+          href: "/app",
+          label: t("nav.dashboard"),
+          icon: LayoutDashboard,
+          exact: true,
+        },
         { href: "/app/missions", label: t("nav.missions"), icon: Compass },
+        {
+          href: "/app/missions",
+          label: t("nav.surveys"),
+          icon: ClipboardList,
+          query: { category: "SURVEY" },
+        },
+        {
+          href: "/app/missions",
+          label: t("nav.games"),
+          icon: Gamepad2,
+          query: { category: "APP_GAME" },
+        },
         { href: "/app/history", label: t("nav.history"), icon: History },
       ],
     },
@@ -112,14 +159,23 @@ function Shell({ children }: { children: ReactNode }) {
       label: t("nav.groups.money"),
       items: [
         { href: "/app/wallet", label: t("nav.wallet"), icon: Wallet },
-        { href: "/app/withdrawals", label: t("nav.withdrawals"), icon: Banknote },
+        {
+          href: "/app/withdrawals",
+          label: t("nav.withdrawals"),
+          icon: Banknote,
+        },
         { href: "/app/referral", label: t("nav.referral"), icon: UserPlus },
       ],
     },
     {
       label: t("nav.groups.help"),
       items: [
-        { href: "/app/notifications", label: t("nav.notifications"), icon: Bell, badge: count },
+        {
+          href: "/app/notifications",
+          label: t("nav.notifications"),
+          icon: Bell,
+          badge: count,
+        },
         { href: "/app/support", label: t("nav.support"), icon: LifeBuoy },
         { href: "/app/disputes", label: t("nav.disputes"), icon: Scale },
       ],
@@ -127,23 +183,44 @@ function Shell({ children }: { children: ReactNode }) {
     {
       label: t("nav.groups.account"),
       items: [
-        { href: "/app/settings", label: t("nav.settings"), icon: Settings, excludes: ["/app/settings/security"] },
-        { href: "/app/settings/security", label: t("nav.security"), icon: ShieldCheck },
+        { href: "/app/settings", label: t("nav.settings"), icon: Settings },
       ],
     },
   ];
+  const quick: QuickLink[] = [
+    { href: "/app", label: t("nav.home"), icon: LayoutDashboard, exact: true },
+    { href: "/app/missions", label: t("nav.missions"), icon: Compass },
+    { href: "/app/wallet", label: t("nav.wallet"), icon: Wallet },
+    { href: "/app/withdrawals", label: t("nav.withdrawals"), icon: Banknote },
+  ];
 
-  const name = account.data ? `${account.data.firstName} ${account.data.lastName}`.trim() : "";
+  const name = account.data
+    ? `${account.data.firstName} ${account.data.lastName}`.trim()
+    : "";
   const top = (
     <>
       {wallet.data ? (
-        <NextLink href={`/${locale}/app/wallet`} className="hidden items-baseline gap-2 rounded-md px-2 py-1 hover:bg-surface sm:flex">
-          <span className="text-[13px] text-muted">{t("available")}</span>
-          <span className="tabular text-[15px] font-semibold text-ink">{usd(wallet.data.availableMicros, locale)}</span>
+        <NextLink
+          href={`/${locale}/app/wallet`}
+          className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 transition-colors hover:border-line-strong"
+          aria-label={`${t("available")} ${usd(wallet.data.availableMicros, locale)}`}
+        >
+          <Wallet className="size-4 text-muted" aria-hidden="true" />
+          <span className="hidden text-[13px] text-muted md:inline">
+            {t("available")}
+          </span>
+          <span className="tabular text-sm font-semibold text-ink">
+            {usd(wallet.data.availableMicros, locale)}
+          </span>
         </NextLink>
       ) : null}
       {session.staff ? (
-        <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+        <Button
+          asChild
+          variant="ghost"
+          size="sm"
+          className="hidden md:inline-flex"
+        >
           <NextLink href={`/${locale}/admin`}>
             <ShieldHalf />
             {t("admin")}
@@ -153,25 +230,37 @@ function Shell({ children }: { children: ReactNode }) {
       <NextLink
         href={`/${locale}/app/notifications`}
         className="relative inline-flex size-9 items-center justify-center rounded-md text-ink-2 hover:bg-surface hover:text-ink"
-        aria-label={count ? `${t("notifications")} (${count})` : t("notifications")}
+        aria-label={
+          count ? `${t("notifications")} (${count})` : t("notifications")
+        }
       >
         <Bell className="size-[18px]" aria-hidden="true" />
-        {count ? <span className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent-solid px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink">{count > 99 ? "99+" : count}</span> : null}
+        {count ? (
+          <span className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent-solid px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink">
+            {count > 99 ? "99+" : count}
+          </span>
+        ) : null}
       </NextLink>
       <AccountMenu
         name={name || account.data?.email || ""}
         email={account.data?.email ?? ""}
         links={[
           { href: "/app/settings", label: t("nav.settings"), icon: Settings },
-          { href: "/app/settings/security", label: t("nav.security"), icon: ShieldCheck },
-          ...(session.staff ? [{ href: "/admin", label: t("admin"), icon: ShieldHalf }] : []),
+          {
+            href: "/app/settings/security",
+            label: t("nav.security"),
+            icon: ShieldCheck,
+          },
+          ...(session.staff
+            ? [{ href: "/admin", label: t("admin"), icon: ShieldHalf }]
+            : []),
         ]}
       />
     </>
   );
 
   return (
-    <AppShell groups={groups} top={top} home="/app">
+    <AppShell groups={groups} top={top} home="/app" quick={quick}>
       <Banners account={account.data} wallet={wallet.data} />
       {children}
     </AppShell>
@@ -185,7 +274,9 @@ export function MemberShell({ children }: { children: ReactNode }) {
     <SessionProvider>
       <Shell>
         {/* Les écrans lisent leurs filtres dans l'adresse : la limite de Suspense est exigée par Next pour useSearchParams. */}
-        <Suspense fallback={<Loader label={t("loading")} />}>{children}</Suspense>
+        <Suspense fallback={<Loader label={t("loading")} />}>
+          {children}
+        </Suspense>
       </Shell>
     </SessionProvider>
   );

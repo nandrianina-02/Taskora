@@ -1,6 +1,14 @@
 "use client";
 
-import { Button, Dialog, DialogActions, DialogContent, Field, Textarea, type ButtonProps } from "@taskora/ui";
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  Field,
+  Textarea,
+  type ButtonProps,
+} from "@taskora/ui";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 
@@ -48,11 +56,25 @@ export function ConfirmAction({
       <span onClick={() => setOpen(true)} className="contents">
         {trigger}
       </span>
-      <DialogContent title={title} description={description} closeLabel={t("close")}>
+      <DialogContent
+        title={title}
+        description={description}
+        closeLabel={t("close")}
+      >
         {children}
         {reason ? (
-          <Field label={reasonLabel ?? t("reason")} optional={reasonRequired ? undefined : t("optional")}>
-            {(props) => <Textarea rows={3} value={text} onChange={(event) => setText(event.target.value)} {...props} />}
+          <Field
+            label={reasonLabel ?? t("reason")}
+            optional={reasonRequired ? undefined : t("optional")}
+          >
+            {(props) => (
+              <Textarea
+                rows={3}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                {...props}
+              />
+            )}
           </Field>
         ) : null}
         <DialogActions>

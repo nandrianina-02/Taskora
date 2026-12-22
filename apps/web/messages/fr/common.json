@@ -65,7 +65,12 @@
     "email": "Adresse e-mail",
     "notProvided": "Non renseigné",
     "openMenu": "Ouvrir le menu",
-    "account": "Compte"
+    "account": "Compte",
+    "collapse": "Réduire le menu",
+    "expand": "Déplier le menu",
+    "breadcrumb": "Fil d'Ariane",
+    "detail": "Détail",
+    "quickNav": "Accès rapide"
   },
   "states": {
     "errorTitle": "Impossible d'afficher cette page",

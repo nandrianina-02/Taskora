@@ -23,7 +23,10 @@
           "money": "Money",
           "help": "Help",
           "account": "Account"
-        }
+        },
+        "surveys": "Surveys",
+        "games": "Games and apps",
+        "home": "Home"
       }
     },
     "banners": {
@@ -81,14 +84,39 @@
         "reward": "Reward",
         "status": "Status",
         "reference": "Reference",
-        "all": "Full history"
+        "all": "Full history",
+        "withdrawal": "Withdrawal request",
+        "feed": "Latest missions, rewards and withdrawals."
       },
       "recommended": {
-        "title": "Missions for you",
+        "title": "Recommended missions",
         "all": "All missions",
         "empty": "No recommended missions right now."
       },
-      "start": "See the missions"
+      "start": "See the missions",
+      "welcome": "Welcome to Taskora",
+      "welcomeName": "Welcome to Taskora, {name}",
+      "intro": "Pick a mission, follow its validation and withdraw your earnings from your space.",
+      "discover": "Discover missions",
+      "openWallet": "My wallet",
+      "stats": {
+        "available": "Available balance",
+        "availableHint": "{amount} awaiting validation",
+        "month": "Earnings this month",
+        "monthHint": "{count, plural, =0 {No mission this month} one {# mission this month} other {# missions this month}}",
+        "total": "Total earnings",
+        "totalHint": "{amount} already withdrawn",
+        "completed": "Completed missions",
+        "completedHint": "{count, plural, =0 {None in progress} one {# in progress} other {# in progress}}",
+        "withdrawals": "Pending withdrawals",
+        "withdrawalsHint": "{count, plural, =0 {No open request} one {# open request} other {# open requests}}"
+      },
+      "periods": {
+        "week": "Week",
+        "month": "Month",
+        "year": "Year",
+        "custom": "Period"
+      }
     },
     "missions": {
       "title": "Missions",
@@ -96,7 +124,9 @@
       "search": "Search for a mission",
       "tabs": {
         "all": "All missions",
-        "personal": "Personalised surveys"
+        "personal": "Personalised surveys",
+        "available": "Available",
+        "active": "In progress"
       },
       "filters": {
         "category": "Type",
@@ -106,7 +136,10 @@
         "minReward": "Minimum reward",
         "anyDevice": "All devices",
         "anyDuration": "Any duration",
-        "allCategories": "All types"
+        "allCategories": "All types",
+        "anyReward": "Any reward",
+        "rewardFrom": "{amount} or more",
+        "allChips": "All"
       },
       "sorts": {
         "recommended": "Recommended",
@@ -134,7 +167,15 @@
         "unavailable": "Unavailable for now: {partners}",
         "start": "Start"
       },
-      "count": "{count, plural, =0 {none} one {# mission} other {# missions}}"
+      "count": "{count, plural, =0 {none} one {# mission} other {# missions}}",
+      "start": "Start",
+      "results": "{count, plural, =0 {No mission} one {# mission} other {# missions}}",
+      "active": {
+        "empty": "No mission in progress. Pick one in the Available tab.",
+        "browse": "See available missions",
+        "since": "Started on {date}",
+        "open": "Resume"
+      }
     },
     "mission": {
       "back": "All missions",

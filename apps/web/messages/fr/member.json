@@ -14,7 +14,7 @@
         "withdrawals": "Retraits",
         "referral": "Parrainage",
         "notifications": "Notifications",
-        "support": "Support",
+        "support": "Assistance",
         "disputes": "Contestations",
         "settings": "Paramètres",
         "security": "Sécurité",
@@ -23,7 +23,10 @@
           "money": "Argent",
           "help": "Aide",
           "account": "Compte"
-        }
+        },
+        "surveys": "Sondages",
+        "games": "Jeux et applications",
+        "home": "Accueil"
       }
     },
     "banners": {
@@ -81,14 +84,39 @@
         "reward": "Récompense",
         "status": "Statut",
         "reference": "Référence",
-        "all": "Tout l'historique"
+        "all": "Tout l'historique",
+        "withdrawal": "Demande de retrait",
+        "feed": "Dernières missions, récompenses et retraits."
       },
       "recommended": {
-        "title": "Missions pour vous",
+        "title": "Missions recommandées",
         "all": "Toutes les missions",
         "empty": "Aucune mission recommandée pour le moment."
       },
-      "start": "Voir les missions"
+      "start": "Voir les missions",
+      "welcome": "Bienvenue sur Taskora",
+      "welcomeName": "Bienvenue sur Taskora, {name}",
+      "intro": "Choisissez une mission, suivez sa validation et retirez vos gains depuis votre espace.",
+      "discover": "Découvrir les missions",
+      "openWallet": "Mon portefeuille",
+      "stats": {
+        "available": "Solde disponible",
+        "availableHint": "{amount} en attente de validation",
+        "month": "Gains du mois",
+        "monthHint": "{count, plural, =0 {Aucune mission ce mois-ci} one {# mission ce mois-ci} other {# missions ce mois-ci}}",
+        "total": "Gains totaux",
+        "totalHint": "{amount} déjà retirés",
+        "completed": "Missions terminées",
+        "completedHint": "{count, plural, =0 {Aucune en cours} one {# en cours} other {# en cours}}",
+        "withdrawals": "Retraits en attente",
+        "withdrawalsHint": "{count, plural, =0 {Aucune demande en cours} one {# demande en cours} other {# demandes en cours}}"
+      },
+      "periods": {
+        "week": "Semaine",
+        "month": "Mois",
+        "year": "Année",
+        "custom": "Période"
+      }
     },
     "missions": {
       "title": "Missions",
@@ -96,7 +124,9 @@
       "search": "Rechercher une mission",
       "tabs": {
         "all": "Toutes les missions",
-        "personal": "Sondages personnalisés"
+        "personal": "Sondages personnalisés",
+        "available": "Disponibles",
+        "active": "En cours"
       },
       "filters": {
         "category": "Type",
@@ -106,7 +136,10 @@
         "minReward": "Récompense minimale",
         "anyDevice": "Tous les appareils",
         "anyDuration": "Toutes durées",
-        "allCategories": "Tous les types"
+        "allCategories": "Tous les types",
+        "anyReward": "Toutes récompenses",
+        "rewardFrom": "{amount} et plus",
+        "allChips": "Toutes"
       },
       "sorts": {
         "recommended": "Recommandées",
@@ -134,7 +167,15 @@
         "unavailable": "Indisponibles pour le moment : {partners}",
         "start": "Commencer"
       },
-      "count": "{count, plural, =0 {aucune} one {# mission} other {# missions}}"
+      "count": "{count, plural, =0 {aucune} one {# mission} other {# missions}}",
+      "start": "Commencer",
+      "results": "{count, plural, =0 {Aucune mission} one {# mission} other {# missions}}",
+      "active": {
+        "empty": "Aucune mission en cours. Choisissez-en une dans l'onglet Disponibles.",
+        "browse": "Voir les missions disponibles",
+        "since": "Commencée le {date}",
+        "open": "Reprendre"
+      }
     },
     "mission": {
       "back": "Toutes les missions",

@@ -315,8 +315,8 @@ export async function startPersonalOffer(ctx: Context, viewer: Viewer, input: { 
   return startOffer(ctx, viewer, row.id, origin, locale);
 }
 
-export async function missionHistory(ctx: Context, userId: string, query: { page: number; perPage: number; status?: string }, locale: Locale) {
-  const where: Prisma.UserOfferWhereInput = { userId, ...(query.status ? { status: query.status as never } : {}) };
+export async function missionHistory(ctx: Context, userId: string, query: { page: number; perPage: number; status?: string[] }, locale: Locale) {
+  const where: Prisma.UserOfferWhereInput = { userId, ...(query.status?.length ? { status: { in: query.status as never[] } } : {}) };
   const [rows, total] = await Promise.all([
     ctx.db.userOffer.findMany({
       where,

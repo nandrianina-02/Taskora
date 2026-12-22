@@ -211,7 +211,7 @@ export default function WalletPage() {
         }
       />
       {wallet ? (
-        <Metrics className="mb-10 border-t-0 pt-0">
+        <Metrics className="mb-10">
           <Metric label={tDash("available")} value={usd(wallet.availableMicros, locale)} tone="gain" />
           <Metric label={tDash("pending")} value={usd(wallet.pendingMicros, locale)} hint={tDash("pendingHint")} />
           <Metric label={tDash("locked")} value={usd(wallet.lockedMicros, locale)} hint={tDash("lockedHint")} />
