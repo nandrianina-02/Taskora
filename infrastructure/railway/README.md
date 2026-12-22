@@ -37,6 +37,7 @@ Communes à `api`, `workers` et `web` (variables partagées de l'environnement) 
 | `REDIS_URL` | `${{redis.REDIS_URL}}` |
 | `HASH_SECRET`, `ENCRYPTION_KEYS`, `INTERNAL_TOKEN` | `npm run secrets:generate`, un jeu propre à l'environnement |
 | `BREVO_API_KEY`, `MAIL_FROM` | messagerie par l'API HTTPS de Brevo (SMTP est fermé hors formule Pro) ; `MAIL_FROM` doit être un expéditeur validé chez Brevo |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | messagerie par l'API Gmail, prioritaire sur Brevo, quand il n'y a pas de domaine à soi ; `MAIL_FROM` est alors l'adresse Gmail autorisée |
 | `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION` | identifiants du bucket Railway |
 | `TRUST_PROXY` | `2` (périphérie Railway puis site) |
 
@@ -86,4 +87,6 @@ téléchargée, jamais sur la base en service.
 
 Aucun envoi SMTP ne sort de Railway sur Hobby (« SMTP is only available on the
 Pro plan and above ») : la messagerie passe par l'API HTTPS de Brevo
-(`BREVO_API_KEY`), prioritaire sur `SMTP_URL`.
+(`BREVO_API_KEY`), prioritaire sur `SMTP_URL`. Sans domaine à soi, Brevo ne peut
+pas signer pour une adresse gmail.com et les messages se perdent à la remise :
+on passe alors par l'API Gmail (`GMAIL_*`), qui a la priorité.

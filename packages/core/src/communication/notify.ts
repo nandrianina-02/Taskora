@@ -72,7 +72,9 @@ export async function sendEmail(ctx: Context, emailLogId: string, params: Record
   const { subject, html, text } = renderEmail(ctx.config.WEB_URL, log.template as EmailTemplate, asLocale(log.locale), params as Record<string, string | number>, link);
   try {
     let messageId: string | undefined;
-    if (ctx.config.BREVO_API_KEY) {
+    if (ctx.config.GMAIL_REFRESH_TOKEN) {
+      messageId = await sendWithGmail(ctx, { to: log.recipient, subject, html, text });
+    } else if (ctx.config.BREVO_API_KEY) {
       messageId = await sendWithBrevo(ctx, ctx.config.BREVO_API_KEY, { to: log.recipient, subject, html, text });
     } else if (ctx.config.SMTP_URL) {
       transporter ??= createTransport(ctx.config.SMTP_URL, { pool: true, maxConnections: 3 } as never);
@@ -127,6 +129,60 @@ async function sendWithBrevo(ctx: Context, key: string, mail: { to: string; subj
     // Brevo explique son refus (expéditeur non validé, clé révoquée) : c'est ce message qui aide.
     const reason = (error.body as { message?: unknown } | null)?.message;
     throw new Error(`Brevo a refusé l'envoi (${error.status ?? "sans réponse"}${typeof reason === "string" ? ` : ${reason.slice(0, 200)}` : ""})`, { cause: error });
+  }
+}
+
+/** Message MIME complet, encodé comme l'attend l'API Gmail (base64 adapté aux URL). */
+export async function gmailRaw(config: Pick<Context["config"], "MAIL_FROM" | "SUPPORT_EMAIL">, mail: { to: string; subject: string; html: string; text: string }): Promise<string> {
+  // nodemailer ne fait ici que composer le message : rien ne part par SMTP.
+  const composer = createTransport({ streamTransport: true, buffer: true, newline: "windows" });
+  const info = (await composer.sendMail({ from: config.MAIL_FROM, to: mail.to, replyTo: config.SUPPORT_EMAIL, subject: mail.subject, html: mail.html, text: mail.text })) as { message: Buffer };
+  return info.message.toString("base64url");
+}
+
+let gmailToken: { value: string; expiresAt: number } | null = null;
+
+/** Le jeton d'accès vit une heure : on le garde en mémoire plutôt que d'en redemander un par e-mail. */
+async function gmailAccessToken(ctx: Context): Promise<string> {
+  const now = ctx.now().getTime();
+  if (gmailToken && gmailToken.expiresAt - 60_000 > now) return gmailToken.value;
+  try {
+    const { data } = await ctx.http<{ access_token: string; expires_in: number }>("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      form: { client_id: ctx.config.GMAIL_CLIENT_ID ?? "", client_secret: ctx.config.GMAIL_CLIENT_SECRET ?? "", refresh_token: ctx.config.GMAIL_REFRESH_TOKEN ?? "", grant_type: "refresh_token" },
+      timeoutMs: 15_000,
+    });
+    gmailToken = { value: data.access_token, expiresAt: now + data.expires_in * 1000 };
+    return data.access_token;
+  } catch (error) {
+    if (!(error instanceof HttpError)) throw error;
+    // invalid_grant : autorisation retirée dans le compte Google, ou application restée en mode test (jeton valable 7 jours).
+    const reason = (error.body as { error?: unknown } | null)?.error;
+    throw new Error(`Google a refusé le jeton Gmail (${error.status ?? "sans réponse"}${typeof reason === "string" ? ` : ${reason}` : ""})`, { cause: error });
+  }
+}
+
+/**
+ * Envoi par l'API Gmail en HTTPS, au nom du compte qui a donné l'autorisation.
+ * Gmail signe lui-même le message, d'où une bonne remise sans domaine à soi ;
+ * en contrepartie, un compte Gmail personnel plafonne à quelques centaines
+ * d'envois par jour. Comme pour Brevo, la file se charge des nouvelles tentatives.
+ */
+async function sendWithGmail(ctx: Context, mail: { to: string; subject: string; html: string; text: string }): Promise<string | undefined> {
+  const token = await gmailAccessToken(ctx);
+  try {
+    const { data } = await ctx.http<{ id?: string }>("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      json: { raw: await gmailRaw(ctx.config, mail) },
+      timeoutMs: 15_000,
+    });
+    return data.id;
+  } catch (error) {
+    if (!(error instanceof HttpError)) throw error;
+    if (error.status === 401) gmailToken = null;
+    const reason = (error.body as { error?: { message?: unknown } } | null)?.error?.message;
+    throw new Error(`Gmail a refusé l'envoi (${error.status ?? "sans réponse"}${typeof reason === "string" ? ` : ${reason.slice(0, 200)}` : ""})`, { cause: error });
   }
 }
 

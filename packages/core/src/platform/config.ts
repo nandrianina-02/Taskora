@@ -37,6 +37,11 @@ const schema = z
     SMTP_URL: optional,
     // Envoi par l'API HTTPS de Brevo ; prioritaire sur SMTP_URL quand les deux sont donnés.
     BREVO_API_KEY: optional,
+    // Envoi par l'API Gmail, depuis le compte Gmail de l'exploitant : la seule voie gratuite
+    // qui arrive en boîte de réception sans nom de domaine. Prioritaire sur Brevo et SMTP.
+    GMAIL_CLIENT_ID: optional,
+    GMAIL_CLIENT_SECRET: optional,
+    GMAIL_REFRESH_TOKEN: optional,
     MAIL_FROM: z.string().default("Taskora <ne-pas-repondre@localhost>"),
     SUPPORT_EMAIL: optional,
     ALERT_EMAIL: optional,
@@ -84,6 +89,8 @@ const schema = z
     INLINE_JOBS: optional,
   })
   .superRefine((env, context) => {
+    const gmail = [env.GMAIL_CLIENT_ID, env.GMAIL_CLIENT_SECRET, env.GMAIL_REFRESH_TOKEN].filter(Boolean).length;
+    if (gmail > 0 && gmail < 3) context.addIssue({ code: "custom", path: ["GMAIL_REFRESH_TOKEN"], message: "GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET et GMAIL_REFRESH_TOKEN vont ensemble" });
     if (env.BACKUP_IN_WORKERS && !env.BACKUP_R2_BUCKET) context.addIssue({ code: "custom", path: ["BACKUP_R2_BUCKET"], message: "Une sauvegarde qui reste sur le disque du conteneur disparaît avec lui" });
     const strict = env.APP_ENV === "production" || env.APP_ENV === "staging";
     if (!strict) return;
@@ -91,7 +98,7 @@ const schema = z
     if (!env.REDIS_URL) issue("REDIS_URL", "Redis est obligatoire hors développement");
     if (!env.WEB_URL.startsWith("https://")) issue("WEB_URL", "HTTPS est obligatoire (CDC 21)");
     if (!env.API_URL.startsWith("https://")) issue("API_URL", "HTTPS est obligatoire (CDC 21)");
-    if (!env.SMTP_URL && !env.BREVO_API_KEY) issue("SMTP_URL", "Sans messagerie (SMTP_URL ou BREVO_API_KEY), aucun compte ne peut être vérifié");
+    if (!env.SMTP_URL && !env.BREVO_API_KEY && !env.GMAIL_REFRESH_TOKEN) issue("SMTP_URL", "Sans messagerie (SMTP_URL, BREVO_API_KEY ou GMAIL_REFRESH_TOKEN), aucun compte ne peut être vérifié");
     if (env.APP_ENV === "production") {
       if (!env.R2_BUCKET) issue("R2_BUCKET", "Le stockage R2 est requis en production");
       if (!env.TURNSTILE_SECRET_KEY) issue("TURNSTILE_SECRET_KEY", "La protection contre les robots est requise en production");

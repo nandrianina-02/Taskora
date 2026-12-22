@@ -109,7 +109,7 @@ test("adresses des partenaires : adresses isolées et plages CIDR", () => {
   assert.equal(refused.error?.issues[0]?.message, "ipAddress");
 });
 
-test("Brevo : expéditeur lu dans MAIL_FROM, réponse vers le support", () => {
+test("Brevo et Gmail : expéditeur lu dans MAIL_FROM, réponse vers le support", async () => {
   assert.deepEqual(messages.parseAddress("Taskora <envoi@exemple.mg>"), { name: "Taskora", email: "envoi@exemple.mg" });
   assert.deepEqual(messages.parseAddress("\"Taskora, préproduction\" <envoi@exemple.mg>"), { name: "Taskora, préproduction", email: "envoi@exemple.mg" });
   assert.deepEqual(messages.parseAddress("envoi@exemple.mg"), { email: "envoi@exemple.mg" });
@@ -124,5 +124,13 @@ test("Brevo : expéditeur lu dans MAIL_FROM, réponse vers le support", () => {
   });
   assert.equal("replyTo" in messages.brevoPayload({ MAIL_FROM: "envoi@exemple.mg", SUPPORT_EMAIL: undefined }, mail), false);
   // La préproduction accepte Brevo seul, sans serveur SMTP.
-  assert.throws(() => loadConfig({ ...TEST_ENV, APP_ENV: "staging" }), /SMTP_URL ou BREVO_API_KEY/);
+  assert.throws(() => loadConfig({ ...TEST_ENV, APP_ENV: "staging" }), /SMTP_URL, BREVO_API_KEY ou GMAIL_REFRESH_TOKEN/);
+  // Les trois réglages Gmail vont ensemble : un jeton sans son client ne servirait à rien.
+  assert.throws(() => loadConfig({ ...TEST_ENV, GMAIL_REFRESH_TOKEN: "jeton" }), /vont ensemble/);
+  const raw = Buffer.from(await messages.gmailRaw({ MAIL_FROM: "Taskora <envoi@exemple.mg>", SUPPORT_EMAIL: "aide@exemple.mg" }, mail), "base64url").toString("utf8");
+  assert.match(raw, /^From: Taskora <envoi@exemple\.mg>\r$/m);
+  assert.match(raw, /^To: membre@exemple\.mg\r$/m);
+  assert.match(raw, /^Reply-To: aide@exemple\.mg\r$/m);
+  assert.match(raw, /^Subject: Objet\r$/m);
+  assert.match(raw, /<p>Corps<\/p>/);
 });

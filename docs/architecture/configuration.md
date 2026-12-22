@@ -21,7 +21,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `DATABASE_URL`, `HASH_SECRET`, `ENCRYPTION_KEYS` | requis | requis | requis |
 | `REDIS_URL` | facultatif | requis | requis |
 | `WEB_URL`, `API_URL` en `https://` | non | requis | requis |
-| `SMTP_URL` ou `BREVO_API_KEY` | facultatif (journal) | l'un des deux | l'un des deux |
+| `SMTP_URL`, `BREVO_API_KEY` ou `GMAIL_REFRESH_TOKEN` | facultatif (journal) | l'un des trois | l'un des trois |
 | `R2_BUCKET` et identifiants R2 | facultatif (disque local) | facultatif | requis |
 | `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY` | facultatif | facultatif | requis |
 | `INTERNAL_TOKEN` | facultatif | conseillé | requis |
@@ -53,6 +53,7 @@ se règlent dans l'administration et chaque changement est historisé.
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | x | | | Protection anti-robot des formulaires publics. |
 | `SMTP_URL`, `MAIL_FROM` | x | x | | Courriels. |
 | `BREVO_API_KEY` | x | x | | Courriels par l'API HTTPS de Brevo, prioritaire sur `SMTP_URL` ; pour un hébergeur qui ferme SMTP (Railway hors Pro). L'adresse de `MAIL_FROM` doit être un expéditeur validé chez Brevo. |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | x | x | | Courriels par l'API Gmail, prioritaire sur Brevo et SMTP : la voie gratuite sans nom de domaine. Jeton obtenu par `node scripts/gmail-token.mjs` (client OAuth « Application de bureau », permission `gmail.send` seule). `MAIL_FROM` doit être l'adresse du compte Gmail autorisé. Plafond d'un compte personnel : quelques centaines d'envois par jour. |
 | `SUPPORT_EMAIL` | x | | | Adresse de contact affichée. |
 | `ALERT_EMAIL` | x | x | | Alertes d'exploitation et point quotidien. |
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | x | x | | Stockage privé des fichiers. |
