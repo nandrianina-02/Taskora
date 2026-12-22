@@ -44,7 +44,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
           bandeau de marque, sombre quel que soit le thème choisi, et ses
           badges, gains et filets gardent ainsi un contraste correct. */}
       <aside className="dark sticky top-0 hidden h-dvh flex-col self-start overflow-y-auto border-l border-line bg-surface text-ink lg:flex">
-        <div className="my-auto w-full max-w-[480px] px-12 py-10 xl:px-16">
+        <div className="my-auto w-full px-12 py-10 xl:px-16">
           {/* Une phrase par ligne : coupé au hasard de la largeur, « Des
               récompenses. » se retrouvait scindé. */}
           <h2 className="animate-rise text-[2rem] font-bold leading-[1.1] tracking-tight">
@@ -56,7 +56,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
                 </span>
               ))}
           </h2>
-          <p className="animate-rise stagger-1 mt-4 max-w-[400px] text-[15px] leading-relaxed text-muted">{t("body")}</p>
+          <p className="animate-rise stagger-1 mt-4 max-w-xl text-[15px] leading-relaxed text-muted">{t("body")}</p>
           <DemoPreview />
           <ul className="animate-rise stagger-6 mt-6">
             {ADVANTAGES.map(({ key, icon: Icon }) => (
