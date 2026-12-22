@@ -254,7 +254,8 @@
         "operation": "Opération",
         "reference": "Référence",
         "balance": "Solde",
-        "amount": "Montant"
+        "amount": "Montant",
+        "type": "Type"
       },
       "empty": "Aucune opération pour ces critères.",
       "detail": {
@@ -280,7 +281,16 @@
         "USER_PENDING": "En attente",
         "USER_AVAILABLE": "Disponible",
         "USER_LOCKED": "Réservé"
-      }
+      },
+      "history": "Historique des transactions",
+      "historyHint": "Cliquez sur une opération pour voir son détail et télécharger son reçu.",
+      "nature": {
+        "credit": "Crédit",
+        "debit": "Débit",
+        "pending": "En attente"
+      },
+      "availableNow": "Solde disponible",
+      "availableHint": "Montant que vous pouvez retirer maintenant."
     },
     "withdrawals": {
       "title": "Retraits",
@@ -329,7 +339,30 @@
         "noMethod": "Ajoutez d'abord un moyen de retrait.",
         "addMethod": "Ajouter un moyen",
         "done": "Retrait {reference} demandé.",
-        "quote": "Calcul en cours"
+        "quote": "Calcul en cours",
+        "steps": {
+          "method": "Moyen de paiement",
+          "amount": "Montant",
+          "review": "Vérification",
+          "confirm": "Confirmation"
+        },
+        "stepOf": "Étape {current} sur {total}",
+        "next": "Continuer",
+        "previous": "Retour",
+        "methodHint": "Vos moyens enregistrés, parmi ceux ouverts dans votre pays.",
+        "manage": "Gérer mes moyens de retrait",
+        "minimum": "Minimum {amount}",
+        "feeNone": "Sans frais",
+        "feePercent": "Frais {percent} %",
+        "feeFixed": "Frais {fixed}",
+        "feeBoth": "Frais {percent} % + {fixed}",
+        "etaShort": "Environ {hours, plural, one {# heure} other {# heures}}",
+        "primary": "Principal",
+        "notYet": "Utilisable à partir du {date}",
+        "reviewHint": "Vérifiez le détail avant de confirmer.",
+        "confirmTitle": "Confirmer la demande",
+        "confirmBody": "Le montant est réservé sur votre solde jusqu'au paiement. Vous suivez la demande depuis la page Retraits.",
+        "to": "Vers"
       },
       "columns": {
         "reference": "Référence",
@@ -433,7 +466,29 @@
       "empty": "Personne n'a encore utilisé votre lien.",
       "rules": "Règles du programme",
       "list": "Vos filleuls",
-      "full": "Lire le règlement complet"
+      "full": "Lire le règlement complet",
+      "share": "Votre lien de parrainage",
+      "shareHint": "Partagez ce lien ou le code QR : l'inscription qui en découle vous est rattachée.",
+      "stats": {
+        "visits": "Visites du lien",
+        "referred": "Filleuls",
+        "active": "Parrainages actifs",
+        "validated": "Commissions validées"
+      },
+      "how": {
+        "title": "Comment ça marche",
+        "step1": "Partagez votre lien ou votre code.",
+        "step2": "Votre filleul s'inscrit et réalise des missions.",
+        "step3": "Une commission vous est versée quand il remplit les conditions du programme.",
+        "note": "Aucune commission n'est garantie : elle dépend uniquement de l'activité réelle de vos filleuls."
+      },
+      "commissions": {
+        "title": "Historique des commissions",
+        "empty": "Aucune commission pour le moment.",
+        "date": "Date",
+        "operation": "Opération",
+        "amount": "Montant"
+      }
     },
     "notifications": {
       "title": "Notifications",
@@ -559,7 +614,8 @@
         "verification": "Vérifications",
         "security": "Sécurité",
         "notifications": "Notifications",
-        "privacy": "Données personnelles"
+        "privacy": "Données personnelles",
+        "appearance": "Langue et apparence"
       },
       "profile": {
         "title": "Profil",
@@ -749,6 +805,26 @@
           "confirmTitle": "Supprimer définitivement votre compte ?",
           "scheduled": "Suppression prévue le {date}."
         }
+      },
+      "tabHints": {
+        "profile": "Identité, adresse, pays",
+        "verification": "Pièces et contrôles",
+        "security": "Mot de passe, double authentification, sessions",
+        "notifications": "E-mails et alertes",
+        "appearance": "Langue, thème, menu",
+        "privacy": "Export et suppression"
+      },
+      "appearance": {
+        "title": "Langue et apparence",
+        "description": "Ces choix s'appliquent à cet appareil.",
+        "theme": "Thème",
+        "themeHint": "Le thème Système suit le réglage de votre appareil.",
+        "language": "Langue de l'interface",
+        "languageHint": "La langue des e-mails se règle dans votre profil.",
+        "sidebar": "Menu latéral",
+        "sidebarHint": "Sur grand écran, le menu peut être réduit à ses icônes.",
+        "sidebarCompact": "Menu réduit aux icônes",
+        "sidebarFull": "Menu complet"
       }
     },
     "uploads": {

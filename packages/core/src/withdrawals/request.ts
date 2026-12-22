@@ -92,6 +92,13 @@ export function methodView(method: WithdrawalMethod, channel: PayoutChannel) {
     verified: Boolean(method.verifiedAt),
     usableFrom: method.usableFrom,
     createdAt: method.createdAt,
+    // Conditions du canal, montrées avant la saisie du montant : minimum,
+    // frais et délai ne doivent pas se découvrir au dernier écran.
+    minMicros: channel.minMicros,
+    maxMicros: channel.maxMicros,
+    feeFixedMicros: channel.feeFixedMicros,
+    feeBps: channel.feeBps,
+    etaHours: channel.etaHours,
   };
 }
 

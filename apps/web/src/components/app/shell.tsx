@@ -271,16 +271,14 @@ function Breadcrumb({
             <ChevronRight className="size-3.5" aria-hidden="true" />
           </li>
         ) : null}
-        <li
-          className={cn(
-            "flex min-w-0 items-center gap-1.5",
-            deeper ? "text-muted" : "font-medium text-ink",
-          )}
-        >
+        {/* Sur une sous-page (création d'un retrait, onglet des paramètres), la rubrique
+            reste le dernier maillon mais devient un lien : la page elle-même porte son titre,
+            un maillon générique « Détail » n'apprendrait rien. */}
+        <li className="flex min-w-0 items-center font-medium text-ink">
           {deeper ? (
             <NextLink
               href={hrefOf(found.item, locale)}
-              className="truncate hover:text-ink"
+              className="truncate hover:text-accent"
             >
               {found.item.label}
             </NextLink>
@@ -289,15 +287,7 @@ function Breadcrumb({
               {found.item.label}
             </span>
           )}
-          {deeper ? (
-            <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" />
-          ) : null}
         </li>
-        {deeper ? (
-          <li className="font-medium text-ink" aria-current="page">
-            {t("detail")}
-          </li>
-        ) : null}
       </ol>
     </nav>
   );
@@ -314,7 +304,7 @@ const subscribeCollapse = (onChange: () => void) => {
 };
 
 /** Barre latérale réduite aux icônes : choix mémorisé sur l'appareil. */
-function useCollapsed(): [boolean, () => void] {
+export function useCollapsed(): [boolean, () => void] {
   const collapsed = useSyncExternalStore(
     subscribeCollapse,
     () => localStorage.getItem(COLLAPSE_KEY) === "1",

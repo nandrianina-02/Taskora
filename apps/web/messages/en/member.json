@@ -254,7 +254,8 @@
         "operation": "Operation",
         "reference": "Reference",
         "balance": "Balance",
-        "amount": "Amount"
+        "amount": "Amount",
+        "type": "Type"
       },
       "empty": "No operations for these criteria.",
       "detail": {
@@ -280,7 +281,16 @@
         "USER_PENDING": "Pending",
         "USER_AVAILABLE": "Available",
         "USER_LOCKED": "Reserved"
-      }
+      },
+      "history": "Transaction history",
+      "historyHint": "Click an operation to see its detail and download its receipt.",
+      "nature": {
+        "credit": "Credit",
+        "debit": "Debit",
+        "pending": "Pending"
+      },
+      "availableNow": "Available balance",
+      "availableHint": "Amount you can withdraw now."
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -329,7 +339,30 @@
         "noMethod": "Add a payout method first.",
         "addMethod": "Add a method",
         "done": "Withdrawal {reference} requested.",
-        "quote": "Calculating"
+        "quote": "Calculating",
+        "steps": {
+          "method": "Payment method",
+          "amount": "Amount",
+          "review": "Review",
+          "confirm": "Confirmation"
+        },
+        "stepOf": "Step {current} of {total}",
+        "next": "Continue",
+        "previous": "Back",
+        "methodHint": "Your saved methods, among those open in your country.",
+        "manage": "Manage my withdrawal methods",
+        "minimum": "Minimum {amount}",
+        "feeNone": "No fee",
+        "feePercent": "Fee {percent}%",
+        "feeFixed": "Fee {fixed}",
+        "feeBoth": "Fee {percent}% + {fixed}",
+        "etaShort": "About {hours, plural, one {# hour} other {# hours}}",
+        "primary": "Primary",
+        "notYet": "Usable from {date}",
+        "reviewHint": "Check the detail before confirming.",
+        "confirmTitle": "Confirm the request",
+        "confirmBody": "The amount is reserved on your balance until payment. You follow the request from the Withdrawals page.",
+        "to": "To"
       },
       "columns": {
         "reference": "Reference",
@@ -433,7 +466,29 @@
       "empty": "Nobody has used your link yet.",
       "rules": "Programme rules",
       "list": "Your referees",
-      "full": "Read the full rules"
+      "full": "Read the full rules",
+      "share": "Your referral link",
+      "shareHint": "Share this link or the QR code: the sign-ups it brings are attached to you.",
+      "stats": {
+        "visits": "Link visits",
+        "referred": "Referrals",
+        "active": "Active referrals",
+        "validated": "Validated commissions"
+      },
+      "how": {
+        "title": "How it works",
+        "step1": "Share your link or your code.",
+        "step2": "Your referral signs up and completes missions.",
+        "step3": "A commission is paid to you once they meet the programme conditions.",
+        "note": "No commission is guaranteed: it depends only on your referrals' actual activity."
+      },
+      "commissions": {
+        "title": "Commission history",
+        "empty": "No commission yet.",
+        "date": "Date",
+        "operation": "Operation",
+        "amount": "Amount"
+      }
     },
     "notifications": {
       "title": "Notifications",
@@ -559,7 +614,8 @@
         "verification": "Verifications",
         "security": "Security",
         "notifications": "Notifications",
-        "privacy": "Personal data"
+        "privacy": "Personal data",
+        "appearance": "Language and appearance"
       },
       "profile": {
         "title": "Profile",
@@ -749,6 +805,26 @@
           "confirmTitle": "Delete your account permanently?",
           "scheduled": "Deletion scheduled on {date}."
         }
+      },
+      "tabHints": {
+        "profile": "Identity, email, country",
+        "verification": "Documents and checks",
+        "security": "Password, two-factor, sessions",
+        "notifications": "Emails and alerts",
+        "appearance": "Language, theme, menu",
+        "privacy": "Export and deletion"
+      },
+      "appearance": {
+        "title": "Language and appearance",
+        "description": "These choices apply to this device.",
+        "theme": "Theme",
+        "themeHint": "The System theme follows your device setting.",
+        "language": "Interface language",
+        "languageHint": "The email language is set in your profile.",
+        "sidebar": "Side menu",
+        "sidebarHint": "On large screens, the menu can be reduced to its icons.",
+        "sidebarCompact": "Icons-only menu",
+        "sidebarFull": "Full menu"
       }
     },
     "uploads": {

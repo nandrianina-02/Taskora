@@ -14,6 +14,8 @@ export function Card({
 }: ComponentProps<"div"> & { interactive?: boolean }) {
   return (
     <div
+      // Repère pour les blocs qui portent leurs propres filets (état vide) : dans une carte, ils feraient double trait.
+      data-card=""
       className={cn(
         "rounded-lg border border-line bg-card shadow-card",
         interactive &&
