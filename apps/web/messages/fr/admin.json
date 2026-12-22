@@ -207,7 +207,7 @@
       "availableAt": "Disponible le {date}",
       "occurred": "Date",
       "vpnTitle": "VPN détecté au clic",
-      "vpnBody": "Un VPN seul ne prouve pas une fraude (CDC 12). Croisez avec les autres signaux avant de décider.",
+      "vpnBody": "Un VPN seul ne prouve pas une fraude. Croisez avec les autres signaux avant de décider.",
       "facts": "Conversion",
       "type": "Type",
       "externalId": "Identifiant partenaire",
@@ -576,7 +576,7 @@
         "noteFr": "Note aux membres (français)",
         "noteEn": "Note aux membres (anglais)",
         "operationalField": "Un virement réel a abouti par ce moyen",
-        "operationalHint": "Confirmation exigée avant l'ouverture (CDC 10.3).",
+        "operationalHint": "Confirmation exigée avant l'ouverture.",
         "enabledField": "Ouvert aux membres",
         "enabledHint": "Proposé dans les pays listés.",
         "reason": "Motif de la modification",
@@ -756,7 +756,6 @@
         "partnersDown": "Partenaires déconnectés"
       },
       "trends": "Évolution",
-      "trendsHint": "Survolez un graphique ou parcourez-le au clavier pour lire chaque jour.",
       "series": {
         "gross": "Revenu brut",
         "commission": "Commission",
@@ -855,7 +854,7 @@
       "needKeys": "Clés manquantes : {keys}",
       "keysOk": "Clés obligatoires renseignées",
       "needConnection": "Connexion testée avec succès",
-      "needCompliance": "Liste de conformité entièrement confirmée (CDC 25)",
+      "needCompliance": "Liste de conformité entièrement confirmée",
       "stats": {
         "offers": "Missions",
         "gross": "Revenu brut",
@@ -907,10 +906,11 @@
         "replace": "Remplacer la valeur",
         "enter": "Saisir la valeur",
         "save": "Enregistrer les clés",
-        "saved": "Clés enregistrées. Testez la connexion."
+        "saved": "Clés enregistrées. Testez la connexion.",
+        "edit": "Modifier les clés"
       },
       "complianceList": {
-        "title": "Conformité (CDC 25)",
+        "title": "Conformité",
         "progress": "{done} points confirmés sur {total}.",
         "confirmedOn": "Liste entièrement confirmée le {date}.",
         "save": "Enregistrer",
@@ -967,7 +967,9 @@
             "label": "Signature testée",
             "help": "Une notification signée a été reçue et vérifiée en test."
           }
-        }
+        },
+        "addNote": "Ajouter une note",
+        "editNote": "Modifier la note"
       },
       "testUnverified": "Configuration complète, mais rien n'a pu être interrogé chez le partenaire. Envoyez une notification de test depuis son espace.",
       "needSignedTest": "Notification de test signée reçue avec les clés en vigueur",
@@ -1083,7 +1085,7 @@
         "offers": "Missions",
         "privacy": "Données personnelles"
       },
-      "financial": "Exige la permission financière",
+      "financial": "Réglage financier",
       "fallback": "Par défaut : {value}",
       "on": "Activé",
       "off": "Désactivé",
@@ -1153,7 +1155,8 @@
         "moved": "Ordre enregistré.",
         "shown": "Catégorie affichée.",
         "hiddenDone": "Catégorie masquée."
-      }
+      },
+      "changed": "Modifié"
     },
     "shell": {
       "title": "Administration",
@@ -1525,7 +1528,7 @@
       "seen": "vu du {first} au {last}",
       "blocked": "Bloqué",
       "risks": "Alertes et évaluations",
-      "risksHint": "Un indice isolé, comme un VPN, ne prouve pas une fraude (CDC 12).",
+      "risksHint": "Un indice isolé, comme un VPN, ne prouve pas une fraude.",
       "score": "Score",
       "assessment": "Évaluation",
       "security": "Journal de sécurité",
@@ -1564,7 +1567,8 @@
       "newNote": "Ajouter une note pour l'équipe",
       "addNote": "Ajouter la note",
       "noteAdded": "Note ajoutée.",
-      "noNotes": "Aucune note."
+      "noNotes": "Aucune note.",
+      "saveNote": "Enregistrer la note"
     },
     "webhooks": {
       "title": "Notifications reçues",
@@ -1636,7 +1640,7 @@
       "ownTitle": "Votre propre retrait",
       "ownBody": "Un membre de l'équipe ne traite jamais ses propres retraits.",
       "unknownTitle": "Issue du paiement inconnue",
-      "unknownBody": "Le prestataire n'a pas confirmé le résultat. Ne relancez pas l'envoi : vérifiez chez le prestataire, puis constatez la réussite avec sa référence, ou l'échec (CDC 10.6).",
+      "unknownBody": "Le prestataire n'a pas confirmé le résultat. Ne relancez pas l'envoi : vérifiez chez le prestataire, puis constatez la réussite avec sa référence, ou l'échec.",
       "secondTitle": "Double validation",
       "secondBody": "Vous avez approuvé ce retrait. Au-delà du seuil de double validation, une autre personne doit effectuer le paiement.",
       "reviewTitle": "Motifs de vérification",
@@ -1717,7 +1721,7 @@
         "30d": "30 jours"
       },
       "readOnlyTitle": "Lecture seule",
-      "readOnlyBody": "L'assistant consulte les chiffres et propose où regarder. Il ne modifie aucun solde, ne valide aucun paiement et ne change aucun réglage : ces gestes restent les vôtres, soumis aux permissions et au journal d'audit.",
+      "readOnlyBody": "L'assistant consulte les chiffres et indique où regarder. Il ne modifie aucun solde, aucun paiement ni aucun réglage.",
       "open": "Ouvrir",
       "severity": {
         "critical": "Critique",

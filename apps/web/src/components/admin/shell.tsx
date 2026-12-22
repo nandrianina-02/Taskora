@@ -145,7 +145,7 @@ function MfaRequired() {
   const locale = useLocale();
   return (
     <div className="animate-rise max-w-2xl">
-      <Notice tone="warning" icon={<ShieldCheck />} title={t("mfaTitle")}>
+      <Notice tone="warning" title={t("mfaTitle")}>
         <p>{t("mfaBody")}</p>
         <Button asChild size="sm" className="mt-3">
           <NextLink href={`/${locale}/app/settings/security`}>{t("mfaAction")}</NextLink>

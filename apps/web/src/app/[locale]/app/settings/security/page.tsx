@@ -2,7 +2,7 @@
 
 import { Badge, Button, Dialog, DialogActions, DialogContent, Field, Input, Notice, cn, toast } from "@taskora/ui";
 import { mfaEnableSchema, passwordSchema, z } from "@taskora/validation";
-import { Ban, Check, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldCheck, ShieldOff } from "lucide-react";
+import { Ban, Check, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useState, type FormEvent } from "react";
@@ -300,9 +300,9 @@ function MfaSection({ account }: { account: Account }) {
   if (account.mfaEnabled) {
     return (
       <div className="flex flex-col items-start gap-3">
-        <p className="flex items-center gap-2 text-sm text-ink">
-          <ShieldCheck className="size-4 text-gain" aria-hidden="true" />
-          {t("on")} · <span className="text-muted">{t("left", { count: account.recoveryCodesLeft })}</span>
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          <Badge tone="success">{t("on")}</Badge>
+          <span className="text-muted">{t("left", { count: account.recoveryCodesLeft })}</span>
         </p>
         <Button variant="danger-outline" size="sm" onClick={() => setDisabling(true)}>
           <ShieldOff />
@@ -393,7 +393,6 @@ function MfaSection({ account }: { account: Account }) {
           })
         }
       >
-        <ShieldCheck />
         {t("enable")}
       </Button>
     </div>
@@ -418,7 +417,6 @@ function SessionsSection() {
               <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
                 {session.device ?? t("unknownDevice")}
                 {session.current ? <Badge tone="info">{t("current")}</Badge> : null}
-                {session.mfa ? <ShieldCheck className="size-3.5 text-gain" aria-label={t("mfa")} /> : null}
               </p>
               <p className="text-xs text-muted">
                 {[session.country ? countryLabel(session.country, locale) : null, t("lastSeen", { date: relative(session.lastSeenAt, locale) })].filter(Boolean).join(" · ")}

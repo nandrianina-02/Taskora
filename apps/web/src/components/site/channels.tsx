@@ -6,7 +6,7 @@ import { countryLabel, percent, usd } from "@/lib/format";
 /** Moyens de retrait réellement ouverts : jamais un moyen non confirmé (CDC 10, 32). */
 export async function ChannelTable({ channels, locale }: { channels: PublicChannels | null; locale: string }) {
   const t = await getTranslations("site.payoutsShared");
-  if (!channels?.length) return <p className="max-w-prose border-l-2 border-line-strong pl-4 text-[15px] leading-relaxed text-ink-2">{t("empty")}</p>;
+  if (!channels?.length) return <p className="max-w-prose text-[15px] leading-relaxed text-ink-2">{t("empty")}</p>;
   return (
     <Table>
       <THead>

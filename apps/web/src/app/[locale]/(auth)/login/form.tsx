@@ -2,7 +2,7 @@
 
 import { Button, Field, Input, Notice } from "@taskora/ui";
 import { loginSchema, mfaChallengeSchema } from "@taskora/validation";
-import { CircleAlert, CircleCheck, Clock, KeyRound, MailWarning, ServerCrash, ShieldCheck, WifiOff } from "lucide-react";
+import { CircleAlert, CircleCheck, Clock, KeyRound, MailWarning, ServerCrash, WifiOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { Captcha } from "@/components/captcha";
@@ -158,8 +158,7 @@ export function MfaStep({ challenge, next, onBack }: { challenge: string; next: 
   });
   return (
     <form onSubmit={submit} noValidate className="animate-rise flex flex-col gap-5">
-      <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-1 size-5 shrink-0 text-accent" aria-hidden="true" />
+      <div>
         <div>
           <h2 className="font-sans text-lg font-semibold tracking-normal text-ink">{t("title")}</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted">{t("body")}</p>

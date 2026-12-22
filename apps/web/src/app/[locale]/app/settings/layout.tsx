@@ -52,7 +52,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-colors lg:mb-0 lg:items-start lg:gap-3 lg:whitespace-normal lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2.5",
+                      "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-colors lg:mb-0 lg:gap-3 lg:whitespace-normal lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2",
                       active
                         ? "border-accent font-medium text-ink lg:bg-accent-soft"
                         : "border-transparent text-muted hover:text-ink lg:hover:bg-sunken",
@@ -60,18 +60,13 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
                   >
                     <tab.icon
                       className={cn(
-                        "size-4 shrink-0 lg:mt-0.5",
+                        "size-4 shrink-0",
                         active && "lg:text-accent",
                       )}
                       aria-hidden="true"
                     />
-                    <span className="min-w-0">
-                      <span className={cn("block", active && "lg:text-accent")}>
-                        {t(`tabs.${tab.key}`)}
-                      </span>
-                      <span className="hidden text-xs font-normal text-muted lg:block">
-                        {t(`tabHints.${tab.key}`)}
-                      </span>
+                    <span className={cn("min-w-0", active && "lg:text-accent")}>
+                      {t(`tabs.${tab.key}`)}
                     </span>
                   </NextLink>
                 </li>

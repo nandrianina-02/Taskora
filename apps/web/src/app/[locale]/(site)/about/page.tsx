@@ -61,7 +61,7 @@ export default async function AboutPage({ params }: Props) {
             ))}
           </dl>
         ) : (
-          <p className="max-w-prose border-l-2 border-line-strong pl-4 text-[15px] text-ink-2">{t("operator.pending")}</p>
+          <p className="max-w-prose text-[15px] text-ink-2">{t("operator.pending")}</p>
         )}
       </Section>
     </>

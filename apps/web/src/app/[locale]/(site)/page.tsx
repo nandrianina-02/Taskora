@@ -153,7 +153,7 @@ export default async function HomePage({ params }: Props) {
             <p className="mt-6 text-[13px] text-muted">{t("stats.since", { date: date(stats.stats.since, locale, "day") })}</p>
           </>
         ) : (
-          <p className="max-w-prose border-l-2 border-line-strong pl-4 text-[15px] leading-relaxed text-ink-2">{t("stats.pending")}</p>
+          <p className="max-w-prose text-[15px] leading-relaxed text-ink-2">{t("stats.pending")}</p>
         )}
       </Section>
 

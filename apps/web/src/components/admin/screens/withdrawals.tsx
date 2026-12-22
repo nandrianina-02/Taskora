@@ -2,7 +2,7 @@
 
 import { Badge, Button, Notice, toast } from "@taskora/ui";
 import { manualPaymentSchema, withdrawalReviewSchema } from "@taskora/validation";
-import { Banknote, Check, Eye, FileText, HandCoins, Send, ShieldAlert, TriangleAlert, Users2, X } from "lucide-react";
+import { Banknote, Check, Eye, FileText, HandCoins, Send, TriangleAlert, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -190,18 +190,18 @@ export function WithdrawalScreen({ id }: { id: string }) {
           </Notice>
         ) : null}
         {payable && approvedByMe ? (
-          <Notice tone="info" icon={<Users2 />} title={t("secondTitle")}>
+          <Notice tone="info" title={t("secondTitle")}>
             {t("secondBody")}
           </Notice>
         ) : null}
         {data.reviewReasons.length && reviewable ? (
-          <Notice tone="warning" icon={<ShieldAlert />} title={t("reviewTitle")}>
+          <Notice tone="warning" title={t("reviewTitle")}>
             {data.reviewReasons.join(" · ")}
           </Notice>
         ) : null}
         {data.rejectionReason ? <Notice tone="warning" title={t("rejectionReason")}>{data.rejectionReason}</Notice> : null}
         {revealed ? (
-          <Notice tone="info" icon={<Eye />} title={t("revealedTitle")}>
+          <Notice tone="info" title={t("revealedTitle")}>
             <span className="block font-mono text-[13px] text-ink">{revealed.destination}</span>
             <span className="block">{revealed.holderName}</span>
             <span className="mt-1 block text-xs text-muted">{t("revealedTrace")}</span>

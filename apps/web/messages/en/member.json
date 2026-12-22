@@ -574,7 +574,8 @@
         "closeTitle": "Close this request?",
         "closeBody": "You can open a new one at any time.",
         "closed": "This request is closed.",
-        "sent": "Message sent."
+        "sent": "Message sent.",
+        "replyAction": "Reply"
       }
     },
     "disputes": {
@@ -809,11 +810,12 @@
           "security": "Security",
           "support": "Support",
           "referrals": "Referral"
-        }
+        },
+        "mandatoryShort": "Always on"
       },
       "privacy": {
         "title": "Personal data",
-        "description": "Your rights of access and erasure (CDC 21).",
+        "description": "Your rights of access and erasure.",
         "export": {
           "title": "Download my data",
           "body": "We prepare a file with your account data. You are notified when it is ready.",
@@ -834,14 +836,6 @@
           "confirmTitle": "Delete your account permanently?",
           "scheduled": "Deletion scheduled on {date}."
         }
-      },
-      "tabHints": {
-        "profile": "Identity, email, country",
-        "verification": "Documents and checks",
-        "security": "Password, two-factor, sessions",
-        "notifications": "Emails and alerts",
-        "appearance": "Language, theme, menu",
-        "privacy": "Export and deletion"
       },
       "appearance": {
         "title": "Language and appearance",

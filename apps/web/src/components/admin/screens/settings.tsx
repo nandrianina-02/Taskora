@@ -1,9 +1,9 @@
 "use client";
 
-import { Badge, Button, Field, Input, Select, Switch, Textarea, cn } from "@taskora/ui";
+import { Badge, Button, Field, Input, Select, Switch, Textarea } from "@taskora/ui";
 import { CATEGORY_CODES } from "@taskora/shared";
 import { countryUpdateSchema, settingsUpdateSchema } from "@taskora/validation";
-import { ArrowDown, ArrowUp, Flag, Globe2, Lock, SlidersHorizontal } from "lucide-react";
+import { ArrowDown, ArrowUp, Flag, Globe2, Pencil, SlidersHorizontal } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { DataTable, Empty, ErrorState, RowsSkeleton } from "@/components/app/data";
@@ -88,6 +88,8 @@ function SettingsEditor({ view }: { view: SettingsView }) {
   const { attempt, pending } = useAdminAction();
   const [draft, setDraft] = useState<Record<string, string | boolean>>({});
   const [reason, setReason] = useState("");
+  // Change à chaque enregistrement ou abandon : les lignes repartent fermées.
+  const [round, setRound] = useState(0);
   const canManage = session.can("settings.manage");
   const canFinancial = session.can("settings.financial");
 
@@ -114,6 +116,7 @@ function SettingsEditor({ view }: { view: SettingsView }) {
     if (done) {
       setDraft({});
       setReason("");
+      setRound((value) => value + 1);
     }
   };
 
@@ -127,12 +130,13 @@ function SettingsEditor({ view }: { view: SettingsView }) {
             <ul className="border-t border-line">
               {items.map((setting) => (
                 <SettingRow
-                  key={setting.key}
+                  key={`${setting.key}-${round}`}
                   setting={setting}
                   input={setting.key in draft ? draft[setting.key] : toInput(setting, currentOf(setting))}
                   changed={setting.key in draft}
                   locked={!canManage || (setting.financial && !canFinancial)}
                   onChange={(input) => edit(setting, input)}
+                  onReset={() => edit(setting, toInput(setting, currentOf(setting)))}
                 />
               ))}
             </ul>
@@ -150,6 +154,7 @@ function SettingsEditor({ view }: { view: SettingsView }) {
               onClick={() => {
                 setDraft({});
                 setReason("");
+                setRound((value) => value + 1);
               }}
             >
               {t("discard")}
@@ -164,29 +169,63 @@ function SettingsEditor({ view }: { view: SettingsView }) {
   );
 }
 
-function SettingRow({ setting, input, changed, locked, onChange }: { setting: Setting; input: string | boolean; changed: boolean; locked: boolean; onChange: (input: string | boolean) => void }) {
+/**
+ * Un réglage se lit d'abord : valeur actuelle et bouton « Modifier ». La
+ * commande n'apparaît qu'au clic ; « Annuler » rend la valeur d'origine.
+ */
+function SettingRow({ setting, input, changed, locked, onChange, onReset }: { setting: Setting; input: string | boolean; changed: boolean; locked: boolean; onChange: (input: string | boolean) => void; onReset: () => void }) {
   const t = useTranslations("admin.settings");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
   const label = locale === "fr" ? setting.labelFr : setting.labelEn;
   const help = locale === "fr" ? setting.helpFr : setting.helpEn;
   const id = `setting-${setting.key.replace(".", "-")}`;
   const isDefault = JSON.stringify(currentOf(setting)) === JSON.stringify(setting.fallback);
   const show = useShow();
   const fallback = show(setting.fallback, setting.kind);
+  const editing = open || changed;
   return (
-    <li className={cn("grid gap-3 border-b border-line py-4 sm:grid-cols-[1fr_17rem] sm:items-center sm:gap-8", changed && "border-l-2 border-l-accent pl-3")}>
+    <li className="grid gap-3 border-b border-line py-4 sm:grid-cols-[1fr_22rem] sm:items-center sm:gap-8">
       <div className="min-w-0">
-        <label htmlFor={id} className="flex items-center gap-2 text-sm text-ink">
+        {/* La clé technique reste lisible au survol, pour qui la cherche dans le journal. */}
+        <label htmlFor={id} title={setting.key} className="flex flex-wrap items-center gap-x-2 text-sm text-ink">
           {label}
-          {setting.financial ? <Lock className="size-3.5 text-muted" aria-label={t("financial")} /> : null}
+          {setting.financial ? <span className="text-xs text-muted">{t("financial")}</span> : null}
+          {changed ? <span className="text-xs font-medium text-accent">{t("changed")}</span> : null}
         </label>
         {help ? <p className="mt-0.5 text-[13px] text-muted">{help}</p> : null}
-        <p className="mt-0.5 text-xs text-muted">
-          <Mono className="text-xs">{setting.key}</Mono>
-          {isDefault ? null : <> · {t("fallback", { value: fallback })}</>}
-        </p>
+        {isDefault ? null : <p className="mt-0.5 text-xs text-muted">{t("fallback", { value: fallback })}</p>}
       </div>
-      <SettingControl id={id} setting={setting} input={input} locked={locked} onChange={onChange} />
+      {editing ? (
+        <div className="animate-fade flex items-start gap-1">
+          <div className="min-w-0 flex-1">
+            <SettingControl id={id} setting={setting} input={input} locked={locked} onChange={onChange} />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="mt-1"
+            onClick={() => {
+              onReset();
+              setOpen(false);
+            }}
+          >
+            {tCommon("cancel")}
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <span className="min-w-0 truncate text-sm text-ink-2">{show(currentOf(setting), setting.kind)}</span>
+          {locked ? null : (
+            <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(true)} aria-label={`${tCommon("edit")} : ${label}`}>
+              <Pencil />
+              {tCommon("edit")}
+            </Button>
+          )}
+        </div>
+      )}
     </li>
   );
 }

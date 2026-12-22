@@ -514,9 +514,16 @@ function Credentials({ file, canWrite }: { file: PartnerFile; canWrite: boolean 
   const t = useTranslations("admin.partners.credentials");
   const locale = useLocale();
   const errorText = useAdminErrorText();
+  const tCommon = useTranslations("common");
   const [values, setValues] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
+  // Les champs de saisie n'apparaissent qu'à la demande : l'écran montre d'abord l'état des clés.
+  const [open, setOpen] = useState(false);
   const specs: FieldSpec[] = file.adapterInfo.credentials;
+  const close = () => {
+    setValues({});
+    setOpen(false);
+  };
   const save = async (event: FormEvent) => {
     event.preventDefault();
     const credentials = Object.fromEntries(Object.entries(values).filter(([, value]) => value.trim()));
@@ -525,7 +532,7 @@ function Credentials({ file, canWrite }: { file: PartnerFile; canWrite: boolean 
     try {
       await api(`/admin/partners/${file.id}/credentials`, { method: "PUT", body: { credentials } });
       toast.success(t("saved"));
-      setValues({});
+      close();
       invalidate("/admin/partners");
     } catch (error) {
       toast.error(errorText(error));
@@ -535,7 +542,18 @@ function Credentials({ file, canWrite }: { file: PartnerFile; canWrite: boolean 
   };
   if (!specs.length) return null;
   return (
-    <Block title={t("title")} description={t("hint")}>
+    <Block
+      title={t("title")}
+      description={t("hint")}
+      actions={
+        canWrite && !open ? (
+          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+            <KeyRound />
+            {t("edit")}
+          </Button>
+        ) : null
+      }
+    >
       <form onSubmit={(event) => void save(event)} className="flex flex-col gap-4">
         <ul className="border-t border-line">
           {specs.map((spec) => {
@@ -562,8 +580,9 @@ function Credentials({ file, canWrite }: { file: PartnerFile; canWrite: boolean 
                     )}
                   </p>
                 </div>
-                {canWrite ? (
+                {canWrite && open ? (
                   <Input
+                    className="animate-fade"
                     type={spec.secret ? "password" : "text"}
                     autoComplete="off"
                     aria-label={label}
@@ -576,10 +595,12 @@ function Credentials({ file, canWrite }: { file: PartnerFile; canWrite: boolean 
             );
           })}
         </ul>
-        {canWrite ? (
-          <div>
+        {canWrite && open ? (
+          <div className="animate-fade flex gap-2">
+            <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={close}>
+              {tCommon("cancel")}
+            </Button>
             <Button type="submit" size="sm" pending={pending} disabled={!Object.values(values).some((value) => value.trim())}>
-              <KeyRound />
               {t("save")}
             </Button>
           </div>
@@ -603,6 +624,7 @@ function Compliance({ file, canWrite }: { file: PartnerFile; canWrite: boolean }
   const stored = (file.compliance && typeof file.compliance === "object" && !Array.isArray(file.compliance) ? file.compliance : {}) as ComplianceState;
   const [draft, setDraft] = useState<ComplianceState>({});
   const [pending, setPending] = useState(false);
+  const [notes, setNotes] = useState<string[]>([]);
   const value = (item: string) => draft[item] ?? stored[item] ?? { confirmed: false, note: "" };
   const done = COMPLIANCE_ITEMS.filter((item) => value(item).confirmed).length;
   const save = async () => {
@@ -612,6 +634,7 @@ function Compliance({ file, canWrite }: { file: PartnerFile; canWrite: boolean }
       const result = await api<{ complete: boolean }>(`/admin/partners/${file.id}/compliance`, { method: "PUT", body: { items } });
       toast.success(result.complete ? t("complete") : t("saved"));
       setDraft({});
+      setNotes([]);
       invalidate("/admin/partners");
     } catch (error) {
       toast.error(errorText(error));
@@ -651,19 +674,29 @@ function Compliance({ file, canWrite }: { file: PartnerFile; canWrite: boolean }
                   {stored[item]?.at && !draft[item] ? <span className="mt-0.5 block text-xs text-muted">{t("signed", { date: new Date(stored[item].at).toLocaleDateString(locale) })}</span> : null}
                 </span>
               </label>
-              <Field label={<span className="sr-only">{t("note")}</span>}>
-                {(props) => (
-                  <Textarea
-                    rows={2}
-                    className="min-h-0"
-                    placeholder={t("note")}
-                    disabled={!canWrite}
-                    value={entry.note}
-                    onChange={(event) => setDraft((current) => ({ ...current, [item]: { ...entry, note: event.target.value } }))}
-                    {...props}
-                  />
-                )}
-              </Field>
+              {notes.includes(item) ? (
+                <Field label={<span className="sr-only">{t("note")}</span>} className="animate-fade">
+                  {(props) => (
+                    <Textarea
+                      rows={2}
+                      className="min-h-0"
+                      placeholder={t("note")}
+                      value={entry.note}
+                      onChange={(event) => setDraft((current) => ({ ...current, [item]: { ...entry, note: event.target.value } }))}
+                      {...props}
+                    />
+                  )}
+                </Field>
+              ) : (
+                <div className="flex items-start justify-between gap-3 text-[13px]">
+                  <p className="min-w-0 whitespace-pre-line text-ink-2">{entry.note}</p>
+                  {canWrite ? (
+                    <Button type="button" variant="link" size="sm" className="shrink-0" onClick={() => setNotes((current) => [...current, item])}>
+                      {entry.note ? t("editNote") : t("addNote")}
+                    </Button>
+                  ) : null}
+                </div>
+              )}
             </li>
           );
         })}

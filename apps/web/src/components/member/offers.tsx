@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Skeleton, cn, stagger } from "@taskora/ui";
-import { ArrowRight, Clock, Star } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { CATEGORY_ICONS } from "@/components/site/blocks";
@@ -75,12 +75,6 @@ export function OfferCard({
                 : t("by", { partner: offer.partner.name })}
             </p>
           </div>
-          {offer.featured ? (
-            <Star
-              className="mt-0.5 size-4 shrink-0 fill-current text-highlight"
-              aria-label={t("featured")}
-            />
-          ) : null}
         </div>
         {offer.description ? (
           <p className="mt-3 line-clamp-2 px-4 text-[13px] leading-relaxed text-ink-2">

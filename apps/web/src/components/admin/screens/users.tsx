@@ -3,7 +3,7 @@
 import { SENSITIVE_PERMISSIONS } from "@taskora/shared";
 import { Badge, Button, Checkbox, Notice, Textarea, cn } from "@taskora/ui";
 import { changeCountrySchema, noteSchema, roleDefinitionSchema, userStatusSchema, verificationDecisionSchema } from "@taskora/validation";
-import { KeyRound, LogOut, MapPin, NotebookPen, Plus, ShieldCheck, UserCog, Users } from "lucide-react";
+import { ClipboardCheck, KeyRound, LogOut, MapPin, NotebookPen, Plus, UserCog, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -450,7 +450,7 @@ function VerificationDialog({ userId }: { userId: string }) {
     <FormDialog
       trigger={
         <Button size="sm" variant="secondary">
-          <ShieldCheck />
+          <ClipboardCheck />
           {t("decideVerification")}
         </Button>
       }
@@ -483,22 +483,41 @@ function VerificationDialog({ userId }: { userId: string }) {
 /** Notes internes : jamais visibles du membre, toujours signées et datées. */
 function Notes({ userId, notes, canWrite }: { userId: string; notes: UserFile["notes"]; canWrite: boolean }) {
   const t = useTranslations("admin.users");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
   const form = useZodForm(noteSchema, { body: "" });
+  const close = () => {
+    form.reset({ body: "" });
+    setOpen(false);
+  };
   const submit = useSubmit(form, (values) => api(`/admin/users/${userId}/notes`, { method: "POST", body: values }), { success: t("noteAdded"), refresh: "/admin/users" });
   const error = form.formState.errors.body?.message;
   return (
-    <Block title={t("notes")} description={t("notesHint")}>
-      {canWrite ? (
-        <form onSubmit={submit(() => form.reset({ body: "" }))} className="mb-5 flex flex-col gap-2" noValidate>
+    <Block
+      title={t("notes")}
+      description={t("notesHint")}
+      actions={
+        canWrite && !open ? (
+          <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>
+            <NotebookPen />
+            {t("addNote")}
+          </Button>
+        ) : null
+      }
+    >
+      {canWrite && open ? (
+        <form onSubmit={submit(close)} className="animate-fade mb-5 flex flex-col gap-2" noValidate>
           <label htmlFor="note" className="sr-only">
             {t("newNote")}
           </label>
           <Textarea id="note" rows={3} placeholder={t("newNote")} aria-invalid={error ? true : undefined} {...form.register("body")} />
-          <div>
-            <Button type="submit" size="sm" variant="secondary" pending={form.formState.isSubmitting}>
-              <NotebookPen />
-              {t("addNote")}
+          <div className="flex gap-2">
+            <Button type="button" size="sm" variant="ghost" disabled={form.formState.isSubmitting} onClick={close}>
+              {tCommon("cancel")}
+            </Button>
+            <Button type="submit" size="sm" pending={form.formState.isSubmitting}>
+              {t("saveNote")}
             </Button>
           </div>
         </form>

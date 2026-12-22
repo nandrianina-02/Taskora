@@ -207,7 +207,7 @@
       "availableAt": "Available on {date}",
       "occurred": "Date",
       "vpnTitle": "VPN detected at click",
-      "vpnBody": "A VPN alone does not prove fraud (CDC 12). Cross-check the other signals before deciding.",
+      "vpnBody": "A VPN alone does not prove fraud. Cross-check the other signals before deciding.",
       "facts": "Conversion",
       "type": "Type",
       "externalId": "Partner ID",
@@ -576,7 +576,7 @@
         "noteFr": "Note to members (French)",
         "noteEn": "Note to members (English)",
         "operationalField": "A real transfer went through this method",
-        "operationalHint": "Required before opening (CDC 10.3).",
+        "operationalHint": "Required before opening.",
         "enabledField": "Open to members",
         "enabledHint": "Offered in the listed countries.",
         "reason": "Reason for the change",
@@ -756,7 +756,6 @@
         "partnersDown": "Disconnected partners"
       },
       "trends": "Trends",
-      "trendsHint": "Hover a chart or move through it with the keyboard to read each day.",
       "series": {
         "gross": "Gross revenue",
         "commission": "Commission",
@@ -855,7 +854,7 @@
       "needKeys": "Missing keys: {keys}",
       "keysOk": "Required keys entered",
       "needConnection": "Connection tested successfully",
-      "needCompliance": "Compliance checklist fully confirmed (CDC 25)",
+      "needCompliance": "Compliance checklist fully confirmed",
       "stats": {
         "offers": "Missions",
         "gross": "Gross revenue",
@@ -907,10 +906,11 @@
         "replace": "Replace the value",
         "enter": "Enter the value",
         "save": "Save keys",
-        "saved": "Keys saved. Test the connection."
+        "saved": "Keys saved. Test the connection.",
+        "edit": "Edit keys"
       },
       "complianceList": {
-        "title": "Compliance (CDC 25)",
+        "title": "Compliance",
         "progress": "{done} of {total} items confirmed.",
         "confirmedOn": "Checklist fully confirmed on {date}.",
         "save": "Save",
@@ -967,7 +967,9 @@
             "label": "Signature tested",
             "help": "A signed webhook was received and verified in testing."
           }
-        }
+        },
+        "addNote": "Add a note",
+        "editNote": "Edit note"
       },
       "testUnverified": "Configuration complete, but nothing could be queried at the partner. Send a test notification from their dashboard.",
       "needSignedTest": "Signed test notification received with the current keys",
@@ -1083,7 +1085,7 @@
         "offers": "Missions",
         "privacy": "Personal data"
       },
-      "financial": "Requires the financial permission",
+      "financial": "Financial setting",
       "fallback": "Default: {value}",
       "on": "On",
       "off": "Off",
@@ -1153,7 +1155,8 @@
         "moved": "Order saved.",
         "shown": "Category shown.",
         "hiddenDone": "Category hidden."
-      }
+      },
+      "changed": "Changed"
     },
     "shell": {
       "title": "Administration",
@@ -1525,7 +1528,7 @@
       "seen": "seen from {first} to {last}",
       "blocked": "Blocked",
       "risks": "Alerts and assessments",
-      "risksHint": "A single signal, such as a VPN, does not prove fraud (CDC 12).",
+      "risksHint": "A single signal, such as a VPN, does not prove fraud.",
       "score": "Score",
       "assessment": "Assessment",
       "security": "Security log",
@@ -1564,7 +1567,8 @@
       "newNote": "Add a note for the team",
       "addNote": "Add note",
       "noteAdded": "Note added.",
-      "noNotes": "No notes."
+      "noNotes": "No notes.",
+      "saveNote": "Save note"
     },
     "webhooks": {
       "title": "Incoming webhooks",
@@ -1636,7 +1640,7 @@
       "ownTitle": "Your own withdrawal",
       "ownBody": "A team member never handles their own withdrawals.",
       "unknownTitle": "Payment outcome unknown",
-      "unknownBody": "The provider has not confirmed the result. Do not resend: check with the provider, then record the success with its reference, or the failure (CDC 10.6).",
+      "unknownBody": "The provider has not confirmed the result. Do not resend: check with the provider, then record the success with its reference, or the failure.",
       "secondTitle": "Dual approval",
       "secondBody": "You approved this withdrawal. Above the dual approval threshold, someone else must make the payment.",
       "reviewTitle": "Review reasons",
@@ -1717,7 +1721,7 @@
         "30d": "30 days"
       },
       "readOnlyTitle": "Read only",
-      "readOnlyBody": "The assistant reads the figures and suggests where to look. It changes no balance, validates no payment and edits no setting: those actions stay yours, subject to permissions and the audit log.",
+      "readOnlyBody": "The assistant reads the figures and points to where to look. It changes no balance, payment or setting.",
       "open": "Open",
       "severity": {
         "critical": "Critical",

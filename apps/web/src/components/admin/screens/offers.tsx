@@ -71,8 +71,8 @@ export function OffersScreen() {
             cell: (row) => (
               <span className="flex min-w-0 max-w-md flex-col">
                 <span className="flex items-center gap-1.5 font-medium text-ink">
-                  {row.featured ? <Star className="size-3.5 shrink-0 fill-current text-ink-2" aria-label={t("featured")} /> : null}
                   <span className="truncate">{row.title}</span>
+                  {row.featured ? <span className="shrink-0 text-xs font-normal text-muted">{t("featured")}</span> : null}
                 </span>
                 <span className="truncate text-xs text-muted">
                   {row.partner.name} · {tCategory(row.categoryCode as (typeof CATEGORY_CODES)[number])}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Switch } from "@taskora/ui";
-import { Lock } from "lucide-react";
+
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorState, RowsSkeleton } from "@/components/app/data";
@@ -46,7 +46,7 @@ function Grid({ initial }: { initial: Preferences }) {
                 <th scope="row" className="py-3.5 text-left font-normal text-ink">
                   <span className="flex items-center gap-2">
                     {label}
-                    {row.mandatory ? <Lock className="size-3.5 text-muted" aria-label={t("mandatory")} /> : null}
+                    {row.mandatory ? <span className="text-xs text-muted">{t("mandatoryShort")}</span> : null}
                   </span>
                 </th>
                 {CHANNELS.map((channel) => {
@@ -63,10 +63,7 @@ function Grid({ initial }: { initial: Preferences }) {
           })}
         </tbody>
       </table>
-      <p className="mt-4 flex items-center gap-2 text-[13px] text-muted">
-        <Lock className="size-3.5" aria-hidden="true" />
-        {t("mandatory")}
-      </p>
+      <p className="mt-4 text-[13px] text-muted">{t("mandatory")}</p>
       <Button type="submit" className="mt-6" pending={pending} disabled={!dirty}>
         {t("save")}
       </Button>

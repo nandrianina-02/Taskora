@@ -574,7 +574,8 @@
         "closeTitle": "Clore cette demande ?",
         "closeBody": "Vous pourrez en ouvrir une nouvelle à tout moment.",
         "closed": "Cette demande est close.",
-        "sent": "Message envoyé."
+        "sent": "Message envoyé.",
+        "replyAction": "Répondre"
       }
     },
     "disputes": {
@@ -809,11 +810,12 @@
           "security": "Sécurité",
           "support": "Support",
           "referrals": "Parrainage"
-        }
+        },
+        "mandatoryShort": "Toujours actif"
       },
       "privacy": {
         "title": "Données personnelles",
-        "description": "Vos droits d'accès et d'effacement (CDC 21).",
+        "description": "Vos droits d'accès et d'effacement.",
         "export": {
           "title": "Télécharger mes données",
           "body": "Nous préparons un fichier avec les données de votre compte. Vous êtes prévenu quand il est prêt.",
@@ -834,14 +836,6 @@
           "confirmTitle": "Supprimer définitivement votre compte ?",
           "scheduled": "Suppression prévue le {date}."
         }
-      },
-      "tabHints": {
-        "profile": "Identité, adresse, pays",
-        "verification": "Pièces et contrôles",
-        "security": "Mot de passe, double authentification, sessions",
-        "notifications": "E-mails et alertes",
-        "appearance": "Langue, thème, menu",
-        "privacy": "Export et suppression"
       },
       "appearance": {
         "title": "Langue et apparence",

@@ -2,7 +2,7 @@
 
 import { Badge, Button, Checkbox, Dialog, DialogActions, DialogContent, Field, Input, Notice, Select, cn, stagger } from "@taskora/ui";
 import { withdrawalMethodSchema } from "@taskora/validation";
-import { ArrowLeft, CreditCard, Plus, ShieldCheck, Star, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, CreditCard, Plus, Trash2 } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -138,10 +138,6 @@ export default function MethodsPage() {
           {t("noChannel")}
         </Notice>
       ) : null}
-      <p className="animate-rise mb-6 flex items-start gap-2 text-sm text-muted">
-        <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {t("security")}
-      </p>
       {methods.error && !methods.data ? (
         <ErrorState error={methods.error} onRetry={methods.reload} />
       ) : !methods.data ? (
@@ -169,7 +165,7 @@ export default function MethodsPage() {
                 <div className="flex gap-1">
                   {!method.isPrimary ? (
                     <Button variant="ghost" size="sm" onClick={() => void run(() => api(`/withdrawals/methods/${method.id}`, { method: "PATCH", body: { isPrimary: true } }), { refresh: "/withdrawals/methods" })}>
-                      <Star />
+                      <Check />
                       {t("makePrimary")}
                     </Button>
                   ) : null}

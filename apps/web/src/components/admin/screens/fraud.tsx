@@ -1,8 +1,8 @@
 "use client";
 
-import { Button, Dialog, DialogContent, DialogTrigger, Notice } from "@taskora/ui";
+import { Button, Dialog, DialogContent, DialogTrigger, InfoTip } from "@taskora/ui";
 import { blockedEntitySchema, fraudDecisionSchema } from "@taskora/validation";
-import { Ban, Gavel, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { Ban, CircleCheck, Gavel, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ConfirmAction } from "@/components/app/confirm";
@@ -15,7 +15,7 @@ import { FormDialog, useAdminAction } from "../form-dialog";
 import { AdminLink, AreaField, ChoiceFilter, Code, DateTimeField, Filters, FormGrid, Mono, Person, SelectField, SubNav, TextField, When, useList, useStatusOptions } from "../kit";
 import type { Blocks, FraudRow } from "../types";
 
-function FraudFrame({ title, description, actions, children }: { title: string; description: string; actions?: ReactNode; children: ReactNode }) {
+function FraudFrame({ title, description, actions, children }: { title: string; description: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const t = useTranslations("admin.fraud.tabs");
   return (
     <>
@@ -51,11 +51,18 @@ export function FraudScreen() {
   const levelOptions = useStatusOptions("risk", ["LOW", "MEDIUM", "HIGH", "CRITICAL"]);
   const canDecide = session.can("fraud.manage");
   return (
-    <FraudFrame title={t("title")} description={t("description")}>
-      {/* Un signal oriente la revue, il ne condamne pas : un VPN ou un appareil partagé ont souvent une explication honnête (CDC 12.1). */}
-      <Notice tone="info" icon={<ShieldCheck />} title={t("noticeTitle")} className="mb-8">
-        {t("noticeBody")}
-      </Notice>
+    <FraudFrame
+      title={t("title")}
+      description={
+        <span className="inline-flex flex-wrap items-center gap-1.5">
+          {t("description")}
+          {/* Un signal oriente la revue, il ne condamne pas : un VPN ou un appareil partagé ont souvent une explication honnête (CDC 12.1). */}
+          <InfoTip label={t("noticeTitle")}>
+            <span className="font-medium text-ink">{t("noticeTitle")}.</span> {t("noticeBody")}
+          </InfoTip>
+        </span>
+      }
+    >
       <Filters>
         <ChoiceFilter label={t("status")} name="status" options={statusOptions} />
         <ChoiceFilter label={t("level")} name="level" options={levelOptions} />
@@ -68,7 +75,7 @@ export function FraudScreen() {
         className={list.stale ? "opacity-50 transition-opacity" : undefined}
         rowKey={(row) => row.id}
         pagination={list.pagination}
-        empty={<Empty icon={<ShieldCheck />} title={t("empty")} />}
+        empty={<Empty icon={<CircleCheck />} title={t("empty")} />}
         columns={[
           {
             key: "signal",

@@ -44,7 +44,7 @@ export async function LegalDocument({ locale, slug }: { locale: Locale; slug: Sl
             <div className="prose-taskora animate-rise stagger-2 mt-8" dangerouslySetInnerHTML={{ __html: renderMarkdown(page.body) }} />
           </>
         ) : (
-          <p className="mt-8 border-l-2 border-line-strong pl-4 text-ink-2">{t("unavailable")}</p>
+          <p className="mt-8 text-ink-2">{t("unavailable")}</p>
         )}
       </article>
       <aside className="lg:pt-3">

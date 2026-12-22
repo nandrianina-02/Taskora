@@ -174,7 +174,7 @@ export default function DisputesPage() {
               </div>
               <p className="mt-3 max-w-[68ch] whitespace-pre-line text-sm text-ink-2">{item.message}</p>
               {item.resolution ? (
-                <div className="mt-3 max-w-[68ch] border-l-2 border-accent pl-4">
+                <div className="mt-3 max-w-[68ch] rounded-md bg-surface px-4 py-3">
                   <p className="text-[13px] font-medium text-ink">
                     {t("columns.resolution")}
                     {item.resolvedAt ? <span className="font-normal text-muted">{` · ${date(item.resolvedAt, locale)}`}</span> : null}

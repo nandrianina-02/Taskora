@@ -39,7 +39,12 @@ export function Skeleton({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-/** Bandeau d'information dans le flux, sans fond coloré envahissant : un filet de couleur suffit. */
+/**
+ * Message dans le flux, réservé à ce qui change ce que le membre peut faire :
+ * erreur, blocage, avertissement de sécurité ou d'argent. Une explication
+ * générale va dans une infobulle ou disparaît. Fond teinté léger, sans filet
+ * latéral ni bordure.
+ */
 export function Notice({
   tone = "info",
   title,
@@ -53,13 +58,13 @@ export function Notice({
   icon?: ReactNode;
   className?: string;
 }) {
-  const bar = {
-    info: "border-l-accent",
-    success: "border-l-gain",
-    warning: "border-l-warn",
-    danger: "border-l-danger",
+  const surface = {
+    info: "bg-accent-soft",
+    success: "bg-gain-soft",
+    warning: "bg-warn-soft",
+    danger: "bg-danger-soft",
   }[tone];
-  // L'icône reprend la couleur du filet : c'est elle qu'on lit en premier, avant le texte.
+  // L'icône porte la couleur du ton : c'est elle qu'on lit en premier, avant le texte.
   const mark = {
     info: "text-accent",
     success: "text-gain",
@@ -70,8 +75,8 @@ export function Notice({
     <div
       role={tone === "danger" ? "alert" : "status"}
       className={cn(
-        "animate-fade flex gap-3 rounded-md border border-line border-l-[3px] bg-card px-4 py-3 text-sm",
-        bar,
+        "animate-fade flex gap-3 rounded-md px-4 py-3 text-sm",
+        surface,
         className,
       )}
     >

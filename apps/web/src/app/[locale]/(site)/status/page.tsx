@@ -34,7 +34,7 @@ export default async function StatusPageView({ params }: Props) {
       <PageIntro title={t("title")} lead={status ? t("checked", { date: date(status.checkedAt, locale, "long") }) : undefined} />
       <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16">
         {!status ? (
-          <p className="border-l-2 border-danger pl-4 text-ink-2">{t("unavailable")}</p>
+          <p className="text-danger">{t("unavailable")}</p>
         ) : (
           <>
             <p className="flex items-center gap-2.5 text-lg font-medium text-ink">

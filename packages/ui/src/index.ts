@@ -6,5 +6,5 @@ export { Input, Textarea, Select, Checkbox, Label, Field } from "./form";
 export { Badge, Skeleton, Notice, EmptyState, type Tone } from "./feedback";
 export { Card, CardHeader, Segmented } from "./card";
 export { Table, THead, TBody, TR, TH, TD } from "./table";
-export { Dialog, DialogTrigger, DialogClose, DialogContent, DialogActions, Menu, MenuTrigger, MenuContent, MenuItem, MenuLabel, MenuSeparator, Switch } from "./overlay";
+export { Dialog, DialogTrigger, DialogClose, DialogContent, DialogActions, Menu, MenuTrigger, MenuContent, MenuItem, MenuLabel, MenuSeparator, Switch, Tip, InfoTip } from "./overlay";
 export { Toaster, toast } from "./toaster";

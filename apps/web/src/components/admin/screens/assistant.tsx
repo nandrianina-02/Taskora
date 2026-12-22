@@ -4,8 +4,8 @@ import {
   Badge,
   Card,
   CardHeader,
-  Notice,
   Segmented,
+  Tip,
   cn,
   stagger,
 } from "@taskora/ui";
@@ -14,9 +14,7 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
-  FileBarChart,
   Info,
-  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import NextLink from "next/link";
@@ -115,7 +113,17 @@ export function AssistantScreen() {
   return (
     <>
       <PageHeader
-        title={t("title")}
+        title={
+          <span className="inline-flex flex-wrap items-center gap-3">
+            {t("title")}
+            {/* Mention courte ; le détail reste à portée de survol ou de clavier. */}
+            <Tip content={t("readOnlyBody")}>
+              <button type="button" className="rounded-sm border border-line px-2 py-0.5 font-sans text-xs font-medium tracking-normal text-muted transition-colors hover:text-ink">
+                {t("readOnlyTitle")}
+              </button>
+            </Tip>
+          </span>
+        }
         description={t("description")}
         actions={
           <Segmented<Range>
@@ -129,14 +137,6 @@ export function AssistantScreen() {
           />
         }
       />
-      <Notice
-        tone="info"
-        icon={<ShieldCheck />}
-        title={t("readOnlyTitle")}
-        className="animate-rise mb-8"
-      >
-        {t("readOnlyBody")}
-      </Notice>
 
       {error && !data ? <ErrorState error={error} onRetry={reload} /> : null}
       {!data && !error ? <RowsSkeleton rows={5} /> : null}
@@ -251,10 +251,6 @@ export function AssistantScreen() {
                         href={to(href)}
                         className="group flex items-center gap-3 px-5 py-3 text-sm text-ink-2 hover:text-ink"
                       >
-                        <FileBarChart
-                          className="size-4 shrink-0 text-muted"
-                          aria-hidden="true"
-                        />
                         <span className="flex-1">{t(key)}</span>
                         <ArrowRight
                           className="size-4 text-muted transition-transform duration-150 group-hover:translate-x-0.5"

@@ -1,8 +1,8 @@
 "use client";
 
-import { Badge, Button, Notice } from "@taskora/ui";
+import { Badge, Button, InfoTip } from "@taskora/ui";
 import { conversionDecisionSchema } from "@taskora/validation";
-import { ArrowLeftRight, Gavel, Radio, RotateCcw, ShieldAlert } from "lucide-react";
+import { ArrowLeftRight, Gavel, Radio, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ConfirmAction } from "@/components/app/confirm";
@@ -105,9 +105,10 @@ export function ConversionScreen({ id }: { id: string }) {
         actions={session.can("conversions.manage") ? <DecisionDialog file={data} /> : null}
       />
       {data.click?.vpn ? (
-        <Notice tone="info" icon={<ShieldAlert />} title={t("vpnTitle")} className="mb-8">
-          {t("vpnBody")}
-        </Notice>
+        <p className="animate-fade mb-8 flex items-center gap-1.5">
+          <Badge tone="warning">{t("vpnTitle")}</Badge>
+          <InfoTip label={t("vpnTitle")}>{t("vpnBody")}</InfoTip>
+        </p>
       ) : null}
       <div className="flex flex-col gap-12">
         {reward ? (

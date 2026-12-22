@@ -1,7 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
-import { Dialog as D, DropdownMenu as M, Switch as S } from "radix-ui";
+import { Info, X } from "lucide-react";
+import { Dialog as D, DropdownMenu as M, Switch as S, Tooltip as T } from "radix-ui";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
@@ -77,5 +77,35 @@ export function Switch({ className, ...props }: ComponentProps<typeof S.Root>) {
     <S.Root className={cn("relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-line-strong transition-colors data-[state=checked]:bg-accent disabled:opacity-50", className)} {...props}>
       <S.Thumb className="block size-4 translate-x-0.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[18px]" />
     </S.Root>
+  );
+}
+
+/**
+ * Infobulle : le détail d'une mention courte, au survol ou au focus clavier.
+ * Elle ne porte jamais une information indispensable pour agir.
+ */
+export function Tip({ content, children, side = "top" }: { content: ReactNode; children: ReactNode; side?: "top" | "bottom" | "left" | "right" }) {
+  return (
+    <T.Provider delayDuration={200}>
+      <T.Root>
+        <T.Trigger asChild>{children}</T.Trigger>
+        <T.Portal>
+          <T.Content side={side} sideOffset={6} collisionPadding={12} className="animate-fade z-50 max-w-xs rounded-md border border-line bg-card px-3 py-2 text-[13px] leading-relaxed text-ink-2 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]">
+            {content}
+          </T.Content>
+        </T.Portal>
+      </T.Root>
+    </T.Provider>
+  );
+}
+
+/** Pastille « i » qui ouvre une infobulle ; atteignable au clavier, nommée pour les lecteurs d'écran. */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Tip content={children}>
+      <button type="button" aria-label={label} className="inline-flex size-5 items-center justify-center rounded-full text-muted transition-colors hover:text-ink">
+        <Info className="size-3.5" aria-hidden="true" />
+      </button>
+    </Tip>
   );
 }

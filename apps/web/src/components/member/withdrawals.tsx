@@ -1,7 +1,7 @@
 "use client";
 
 import { Notice } from "@taskora/ui";
-import { ShieldCheck } from "lucide-react";
+
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { Blockers } from "@/lib/api-types";
@@ -50,7 +50,6 @@ export function BlockerList({ blockers, title }: { blockers: Blocker[]; title?: 
       </ul>
       {fixable ? (
         <NextLink href={`/${locale}/app/settings/verification`} className="mt-1 inline-flex items-center gap-1.5 font-medium text-accent hover:underline">
-          <ShieldCheck className="size-4" aria-hidden="true" />
           {t("fix.settings")}
         </NextLink>
       ) : null}

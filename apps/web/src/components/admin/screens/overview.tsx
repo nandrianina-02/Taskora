@@ -277,7 +277,7 @@ export function OverviewScreen() {
           <QueuesBlock queues={data.queues} />
 
           <Card className="animate-rise stagger-2">
-            <CardHeader title={t("trends")} description={t("trendsHint")} />
+            <CardHeader title={t("trends")} />
             <div
               className={cn(
                 "grid gap-10 p-5 lg:grid-cols-2",

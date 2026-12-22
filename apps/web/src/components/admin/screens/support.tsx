@@ -3,7 +3,7 @@
 import { Badge, Button, Checkbox, Notice, Select, Textarea, cn, stagger } from "@taskora/ui";
 import { TICKET_CATEGORIES } from "@taskora/shared";
 import { adminReplySchema, disputeDecisionSchema } from "@taskora/validation";
-import { ArrowUpRight, CheckCheck, FileText, Gavel, LifeBuoy, Lock, Mail, Send, UserCheck, UserMinus } from "lucide-react";
+import { ArrowUpRight, CheckCheck, FileText, Gavel, LifeBuoy, Mail, Reply, Send, UserCheck, UserMinus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
@@ -120,7 +120,6 @@ export function TicketScreen({ id }: { id: string }) {
                   {message.fromStaff ? <Badge tone="info">{t("team")}</Badge> : null}
                   {message.internal ? (
                     <Badge tone="warning">
-                      <Lock />
                       {t("internalNote")}
                     </Badge>
                   ) : null}
@@ -218,21 +217,32 @@ export function TicketScreen({ id }: { id: string }) {
  */
 function ReplyForm({ ticketId }: { ticketId: string }) {
   const t = useTranslations("admin.support");
+  const tCommon = useTranslations("common");
+  const [open, setOpen] = useState(false);
   const form = useZodForm(adminReplySchema, { message: "", fileIds: [], internal: false });
   // Pièces déposées par la personne qui répond : l'API vérifie qu'elle en est
   // bien l'autrice avant de les rattacher au message.
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const submit = useSubmit(form, (values) => api(`/admin/tickets/${ticketId}/messages`, { method: "POST", body: values }), { success: t("sent"), refresh: ["/admin/tickets", "/admin/queues"] });
   const error = form.formState.errors.message?.message;
+  const close = () => {
+    form.reset({ message: "", fileIds: [], internal: false });
+    setFiles([]);
+    setOpen(false);
+  };
+  // La zone de réponse s'ouvre au clic : rien ne réclame une saisie à l'arrivée sur la demande.
+  if (!open) {
+    return (
+      <div>
+        <Button size="sm" onClick={() => setOpen(true)}>
+          <Reply />
+          {t("reply")}
+        </Button>
+      </div>
+    );
+  }
   return (
-    <form
-      onSubmit={submit(() => {
-        form.reset({ message: "", fileIds: [], internal: false });
-        setFiles([]);
-      })}
-      className="flex flex-col gap-3"
-      noValidate
-    >
+    <form onSubmit={submit(close)} className="animate-fade flex flex-col gap-3" noValidate>
       <label htmlFor="reply" className="text-sm font-medium text-ink">
         {t("reply")}
       </label>
@@ -252,10 +262,15 @@ function ReplyForm({ ticketId }: { ticketId: string }) {
           <Checkbox {...form.register("internal")} />
           {t("asInternal")}
         </label>
-        <Button type="submit" size="sm" pending={form.formState.isSubmitting}>
-          <Send />
-          {t("send")}
-        </Button>
+        <div className="flex gap-2">
+          <Button type="button" variant="ghost" size="sm" disabled={form.formState.isSubmitting} onClick={close}>
+            {tCommon("cancel")}
+          </Button>
+          <Button type="submit" size="sm" pending={form.formState.isSubmitting}>
+            <Send />
+            {t("send")}
+          </Button>
+        </div>
       </div>
     </form>
   );

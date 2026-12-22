@@ -5,11 +5,11 @@ import {
   ArrowRight,
   Clock,
   Compass,
+  Crosshair,
   ExternalLink,
   Hourglass,
   LayoutGrid,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import NextLink from "next/link";
@@ -489,7 +489,7 @@ export default function MissionsPage() {
           {
             href: "/app/missions?tab=personal",
             label: t("tabs.personal"),
-            icon: Sparkles,
+            icon: Crosshair,
             active: tab === "personal",
           },
         ]}

@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Notice, Textarea, cn } from "@taskora/ui";
-import { ArrowLeft, FileText, Lock, Send } from "lucide-react";
+import { Button, Notice, Textarea } from "@taskora/ui";
+import { Archive, ArrowLeft, FileText, Reply, Send } from "lucide-react";
 import NextLink from "next/link";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,12 +19,15 @@ export default function TicketPage() {
   const t = useTranslations("member.support.thread");
   const tSupport = useTranslations("member.support");
   const tCategory = useTranslations("ticketCategories");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const { id } = useParams<{ id: string }>();
   const ticket = useApi<Ticket>(`/support/tickets/${id}`);
   const { attempt, pending } = useAction();
   const [message, setMessage] = useState("");
   const [files, setFiles] = useState<UploadedFile[]>([]);
+  // La zone de réponse s'ouvre au clic : on lit d'abord l'échange.
+  const [replying, setReplying] = useState(false);
   const data = ticket.data;
 
   const back = (
@@ -45,12 +48,16 @@ export default function TicketPage() {
   const closed = data.status === "CLOSED" || data.status === "RESOLVED";
   const category = data.category as Parameters<typeof tCategory>[0];
 
+  const close = () => {
+    setMessage("");
+    setFiles([]);
+    setReplying(false);
+  };
   const send = async () => {
     // La réponse de l'API est vide (204) : seule l'issue de l'écriture dit s'il faut vider le champ.
     const ok = await attempt(() => api(`/support/tickets/${data.id}/messages`, { body: { message: message.trim(), fileIds: files.map((file) => file.id) } }), { success: t("sent"), refresh: "/support" });
     if (ok) {
-      setMessage("");
-      setFiles([]);
+      close();
     }
   };
 
@@ -70,7 +77,7 @@ export default function TicketPage() {
             <ConfirmAction
               trigger={
                 <Button variant="secondary">
-                  <Lock />
+                  <Archive />
                   {t("close")}
                 </Button>
               }
@@ -87,7 +94,7 @@ export default function TicketPage() {
         {data.messages
           .filter((item) => !item.internal)
           .map((item) => (
-            <li key={item.id} className={cn("animate-fade border-l-2 py-4 pl-5", item.fromStaff ? "border-accent" : "border-line")}>
+            <li key={item.id} className="animate-fade border-b border-line py-4 last:border-b-0">
               <p className="flex flex-wrap items-baseline gap-x-3 text-[13px]">
                 <span className="font-medium text-ink">{item.fromStaff ? t("staff") : t("you")}</span>
                 {item.fromStaff && item.author ? <span className="text-muted">{item.author}</span> : null}
@@ -118,9 +125,14 @@ export default function TicketPage() {
               {tSupport("new")}
             </NextLink>
           </Notice>
+        ) : !replying ? (
+          <Button onClick={() => setReplying(true)}>
+            <Reply />
+            {t("replyAction")}
+          </Button>
         ) : (
           <form
-            className="flex flex-col gap-4"
+            className="animate-fade flex flex-col gap-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (message.trim()) void send();
@@ -131,7 +143,10 @@ export default function TicketPage() {
             </label>
             <Textarea id="reply" rows={5} maxLength={5000} value={message} onChange={(event) => setMessage(event.target.value)} />
             <Uploads purpose="support" files={files} onChange={setFiles} label={tSupport("form.files")} hint={tSupport("form.filesHint")} />
-            <div>
+            <div className="flex gap-2">
+              <Button type="button" variant="ghost" disabled={pending} onClick={close}>
+                {tCommon("cancel")}
+              </Button>
               <Button type="submit" pending={pending} disabled={!message.trim()}>
                 <Send />
                 {t("send")}
