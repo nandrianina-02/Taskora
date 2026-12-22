@@ -34,6 +34,7 @@ export function useCountryOptions() {
 
 export function UsersScreen() {
   const t = useTranslations("admin.users");
+  const tStatus = useTranslations("status");
   const locale = useLocale();
   const router = useRouter();
   const to = useAdminHref();
@@ -64,7 +65,8 @@ export function UsersScreen() {
           { key: "person", header: t("member"), cell: (row) => <Person user={row} /> },
           { key: "country", header: t("country"), cell: (row) => countryLabel(row.country, locale) },
           { key: "status", header: t("status"), cell: (row) => <Status kind="user" value={row.status} /> },
-          { key: "risk", header: t("risk"), cell: (row) => <Status kind="risk" value={row.riskLevel} /> },
+          // Le risque faible est le cas courant : un badge par ligne noierait les comptes à surveiller.
+          { key: "risk", header: t("risk"), cell: (row) => (row.riskLevel === "LOW" ? <span className="text-[13px] text-muted">{tStatus("risk.LOW")}</span> : <Status kind="risk" value={row.riskLevel} />) },
           { key: "roles", header: t("role"), cell: (row) => <span className="text-[13px] text-ink-2">{row.roles.filter((role) => role !== "USER").join(", ") || "—"}</span> },
           { key: "balance", header: t("available"), align: "right", cell: (row) => <Money micros={row.availableMicros} /> },
           { key: "activity", header: t("activity"), align: "right", cell: (row) => <span className="tabular text-[13px] text-muted">{t("activityValue", { conversions: row._count.conversions, withdrawals: row._count.withdrawals })}</span> },

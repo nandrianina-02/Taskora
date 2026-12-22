@@ -25,10 +25,7 @@ export async function ChannelTable({ channels, locale }: { channels: PublicChann
             <TR key={channel.code}>
               <TD>
                 <p className="font-medium text-ink">{locale === "fr" ? channel.nameFr : channel.nameEn}</p>
-                <p className="text-xs text-muted">
-                  {channel.mode === "MANUAL" ? t("manual") : t("automatic")}
-                  {channel.network ? ` · ${t("network", { network: channel.network })}` : ""}
-                </p>
+                {channel.network ? <p className="text-xs text-muted">{t("network", { network: channel.network })}</p> : null}
               </TD>
               <TD className="text-ink-2">{channel.countries.length ? channel.countries.map((code) => countryLabel(code, locale)).join(", ") : t("allCountries")}</TD>
               <TD className="tabular whitespace-nowrap text-ink-2">

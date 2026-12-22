@@ -1,7 +1,6 @@
 "use client";
 
 import { Card, cn } from "@taskora/ui";
-import type { LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -114,38 +113,59 @@ const VALUE_TONES: Record<ValueTone, string> = {
   default: "text-ink",
 };
 
-/** Chiffre clé dans une bande de chiffres : libellé, valeur, précision. */
+/**
+ * Chiffre clé dans une bande de chiffres : libellé, valeur, précision. Pas
+ * d'icône : le libellé suffit, et une icône par chiffre n'ajoute que du bruit.
+ * `href` fait de toute la case un lien vers le détail ; `large` réserve une
+ * taille plus forte au chiffre principal de la bande.
+ */
 export function Metric({
   label,
   value,
   hint,
   tone,
-  icon: Icon,
+  large,
+  href,
+  className,
 }: {
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
   tone?: ValueTone;
-  icon?: LucideIcon;
+  large?: boolean;
+  href?: string;
+  className?: string;
 }) {
+  const locale = useLocale();
   return (
-    <div className="min-w-0 bg-card px-5 py-4">
-      <dt className="flex items-center gap-1.5 text-[13px] text-muted">
-        {Icon ? (
-          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
-        ) : null}
-        <span className="truncate">{label}</span>
-      </dt>
+    <div
+      className={cn(
+        "relative min-w-0 bg-card px-5 py-4",
+        href && "transition-colors hover:bg-surface",
+        className,
+      )}
+    >
+      {href ? (
+        <NextLink
+          href={`/${locale}${href}`}
+          aria-label={typeof label === "string" ? label : undefined}
+          className="absolute inset-0 focus-visible:outline-offset-[-2px]"
+        />
+      ) : null}
+      <dt className="truncate text-[13px] text-muted">{label}</dt>
       <dd
         className={cn(
-          "tabular mt-1.5 truncate font-display text-[1.375rem] font-bold tracking-tight",
+          "tabular mt-2 truncate font-display font-bold leading-none tracking-tight",
+          large ? "text-[2rem]" : "text-[1.375rem]",
           VALUE_TONES[tone ?? "default"],
         )}
       >
         {value}
       </dd>
       {hint ? (
-        <p className="mt-0.5 truncate text-xs text-muted">{hint}</p>
+        <dd className="mt-2 line-clamp-2 text-xs leading-snug text-muted">
+          {hint}
+        </dd>
       ) : null}
     </div>
   );
@@ -176,15 +196,14 @@ export function Metrics({
 }
 
 /**
- * Carte statistique autonome : pour les chiffres qui mènent quelque part
- * (solde vers le portefeuille, retraits vers leur suivi). L'icône reste
- * nue, sans pastille de couleur : elle repère, elle ne décore pas.
+ * Carte statistique autonome, pour une grille de chiffres indépendants
+ * (vue d'ensemble de l'administration). `href` rend la carte entière
+ * cliquable.
  */
 export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
   tone,
   href,
   className,
@@ -192,7 +211,6 @@ export function StatCard({
   label: ReactNode;
   value: ReactNode;
   hint?: ReactNode;
-  icon: LucideIcon;
   tone?: ValueTone;
   href?: string;
   className?: string;
@@ -200,12 +218,9 @@ export function StatCard({
   const locale = useLocale();
   const body = (
     <>
-      <div className="flex items-center justify-between gap-3">
-        <p className="line-clamp-2 text-[13px] font-medium leading-snug text-muted">
-          {label}
-        </p>
-        <Icon className="size-4 shrink-0 text-muted" aria-hidden="true" />
-      </div>
+      <p className="line-clamp-2 text-[13px] leading-snug text-muted">
+        {label}
+      </p>
       <p
         className={cn(
           "tabular mt-3 truncate font-display text-[1.625rem] font-bold leading-none tracking-tight",
@@ -249,7 +264,6 @@ export function TabNav({
     href: string;
     label: ReactNode;
     active?: boolean;
-    icon?: LucideIcon;
     count?: number;
   }[];
   className?: string;
@@ -281,9 +295,6 @@ export function TabNav({
                     : "border-transparent text-muted hover:text-ink",
                 )}
               >
-                {tab.icon ? (
-                  <tab.icon className="size-4" aria-hidden="true" />
-                ) : null}
                 {tab.label}
                 {tab.count ? (
                   <span className="tabular rounded-sm bg-sunken px-1.5 text-[11px] font-semibold leading-5 text-ink-2">

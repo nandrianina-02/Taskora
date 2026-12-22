@@ -11,40 +11,12 @@ import { usd } from "@/lib/format";
 export type OfferItem = OfferList["items"][number];
 
 /**
- * Visuel d'une mission : l'image fournie par le partenaire, sinon son logo,
- * sinon le pictogramme de la catégorie sur un fond neutre, à la même taille
- * pour que les cartes restent alignées.
- */
-function OfferVisual({ offer }: { offer: OfferItem }) {
-  const Icon = CATEGORY_ICONS[offer.category] ?? CATEGORY_ICONS.MICROTASK;
-  const src = offer.imageUrl ?? offer.partner.logoUrl;
-  if (src) {
-    // Les visuels viennent des partenaires, sur des domaines variés : pas d'optimisation d'image Next.
-    return (
-      <img
-        src={src}
-        alt=""
-        width={48}
-        height={48}
-        loading="lazy"
-        className="size-12 shrink-0 rounded-md border border-line bg-surface object-cover"
-      />
-    );
-  }
-  return (
-    <span
-      className="flex size-12 shrink-0 items-center justify-center rounded-md border border-line bg-surface text-ink-2"
-      aria-hidden="true"
-    >
-      <Icon className="size-5" />
-    </span>
-  );
-}
-
-/**
- * Carte de mission : visuel, titre, description courte, catégorie et durée,
+ * Carte de mission : catégorie et durée en tête, titre, description courte,
  * puis la récompense en ambre — c'est ce qu'on cherche d'abord dans une
- * grille. La carte entière mène à la fiche, où la mission se lance.
+ * grille. Le visuel n'apparaît que si le partenaire en fournit un : un
+ * pictogramme générique répété sur chaque carte n'apprend rien. La carte
+ * entière mène à la fiche, où la mission se lance ; un seul bouton plein par
+ * carte ferait une rangée de boutons identiques.
  */
 export function OfferCard({
   offer,
@@ -57,46 +29,61 @@ export function OfferCard({
   const tCategory = useTranslations("categories");
   const locale = useLocale();
   const category = offer.category as Parameters<typeof tCategory>[0];
+  const Icon = CATEGORY_ICONS[offer.category] ?? CATEGORY_ICONS.MICROTASK;
+  const src = offer.imageUrl ?? offer.partner.logoUrl;
   return (
     <Card interactive className={cn("group flex h-full flex-col", className)}>
       <NextLink
         href={`/${locale}/app/missions/${offer.id}`}
-        className="flex h-full flex-col rounded-lg"
+        className="flex h-full flex-col rounded-lg p-5"
       >
-        <div className="flex items-start gap-3 px-4 pt-4">
-          <OfferVisual offer={offer} />
-          <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
-              {offer.title}
-            </p>
-            <p className="mt-0.5 truncate text-[13px] text-muted">
-              {offer.partner.internal
-                ? t("internal")
-                : t("by", { partner: offer.partner.name })}
-            </p>
-          </div>
-        </div>
-        {offer.description ? (
-          <p className="mt-3 line-clamp-2 px-4 text-[13px] leading-relaxed text-ink-2">
-            {offer.description}
-          </p>
-        ) : null}
-        <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 px-4 text-xs text-muted">
-          <span className="rounded-sm border border-line px-1.5 leading-5">
-            {tCategory.has(category) ? tCategory(category) : offer.category}
+        <p className="flex items-center gap-x-3 text-xs text-muted">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">
+              {tCategory.has(category) ? tCategory(category) : offer.category}
+            </span>
           </span>
           {offer.estimatedMinutes ? (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex shrink-0 items-center gap-1">
               <Clock className="size-3.5" aria-hidden="true" />
               {t("minutes", { count: offer.estimatedMinutes })}
             </span>
           ) : null}
         </p>
+        <div className="mt-3 flex items-start gap-3">
+          {src ? (
+            // Les visuels viennent des partenaires, sur des domaines variés : pas d'optimisation d'image Next.
+            <img
+              src={src}
+              alt=""
+              width={40}
+              height={40}
+              loading="lazy"
+              className="size-10 shrink-0 rounded-md border border-line object-cover"
+            />
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
+              {offer.title}
+            </p>
+            {offer.partner.internal ? null : (
+              <p className="mt-0.5 truncate text-[13px] text-muted">
+                {t("by", { partner: offer.partner.name })}
+              </p>
+            )}
+          </div>
+        </div>
+        {offer.description ? (
+          <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted">
+            {offer.description}
+          </p>
+        ) : null}
         {/* L'espaceur pousse le pied en bas : les cartes d'une rangée alignent leur récompense. */}
-        <div className="min-h-4 flex-1" />
-        <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
+        <div className="min-h-5 flex-1" />
+        <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="tabular text-lg font-bold leading-none text-highlight">
+            <p className="tabular font-display text-xl font-bold leading-none tracking-tight text-highlight">
               {usd(offer.rewardMicros, locale)}
             </p>
             {offer.variableReward ? (
@@ -105,7 +92,7 @@ export function OfferCard({
               </p>
             ) : null}
           </div>
-          <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-accent-solid px-3 text-[13px] font-semibold text-accent-ink transition-colors group-hover:bg-accent-solid-hover">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-accent">
             {t("start")}
             <ArrowRight
               className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
@@ -143,19 +130,14 @@ export function OfferGridSkeleton({ count = 6 }: { count?: number }) {
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
         <li key={index}>
-          <Card className="flex h-[212px] flex-col gap-3 p-4">
-            <div className="flex gap-3">
-              <Skeleton className="size-12 rounded-md" />
-              <div className="flex flex-1 flex-col gap-2 pt-1">
-                <Skeleton className="h-4 w-4/5" />
-                <Skeleton className="h-3 w-2/5" />
-              </div>
-            </div>
+          <Card className="flex h-[188px] flex-col gap-3 p-5">
+            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="mt-1 h-4 w-4/5" />
             <Skeleton className="h-3 w-full" />
             <Skeleton className="h-3 w-3/4" />
-            <div className="mt-auto flex items-center justify-between border-t border-line pt-3">
+            <div className="mt-auto flex items-end justify-between">
               <Skeleton className="h-5 w-16" />
-              <Skeleton className="h-8 w-28 rounded-md" />
+              <Skeleton className="h-4 w-20" />
             </div>
           </Card>
         </li>

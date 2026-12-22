@@ -265,7 +265,8 @@ function Breadcrumb({
   return (
     <nav aria-label={t("breadcrumb")} className="hidden min-w-0 lg:block">
       <ol className="flex items-center gap-1.5 text-sm">
-        {found.group.label ? (
+        {/* Une rubrique qui porte le même nom que l'écran (« Membres > Membres ») ne s'affiche pas deux fois. */}
+        {found.group.label && found.group.label !== found.item.label ? (
           <li className="flex items-center gap-1.5 text-muted">
             {found.group.label}
             <ChevronRight className="size-3.5" aria-hidden="true" />

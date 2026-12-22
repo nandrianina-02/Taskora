@@ -2,14 +2,9 @@
 
 import { Button, Card, CardHeader, Input, Notice, toast } from "@taskora/ui";
 import {
-  BadgeCheck,
   Copy,
-  Eye,
   Gift,
-  Share2,
-  UserCheck,
   UserPlus,
-  Users,
 } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
@@ -104,11 +99,9 @@ export default function ReferralPage() {
       <Card className="animate-rise grid overflow-hidden md:grid-cols-[minmax(0,1fr)_220px]">
         <div className="flex flex-col gap-5 p-6">
           <div>
-            <h2 className="flex items-center gap-2 font-sans text-base font-semibold tracking-normal text-ink">
-              <Share2 className="size-4 text-muted" aria-hidden="true" />
+            <h2 className="font-sans text-base font-semibold tracking-normal text-ink">
               {t("share")}
             </h2>
-            <p className="mt-1 text-[13px] text-muted">{t("shareHint")}</p>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
@@ -155,19 +148,16 @@ export default function ReferralPage() {
       </Card>
 
       <Metrics className="mt-6 lg:grid-cols-4">
-        <Metric icon={Eye} label={t("stats.visits")} value={data.visits} />
+        <Metric label={t("stats.visits")} value={data.visits} />
         <Metric
-          icon={Users}
           label={t("stats.referred")}
           value={data.counts.registered}
         />
         <Metric
-          icon={UserCheck}
           label={t("stats.active")}
           value={data.counts.qualified}
         />
         <Metric
-          icon={BadgeCheck}
           label={t("stats.validated")}
           value={usd(data.totalMicros, locale)}
           tone="gain"

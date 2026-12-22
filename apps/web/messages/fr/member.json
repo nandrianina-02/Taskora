@@ -74,7 +74,6 @@
         "table": "Voir les chiffres"
       },
       "categories": "Par type de mission",
-      "ledger": "Montants tirés du registre : ce sont les mêmes que dans le portefeuille.",
       "activity": {
         "title": "Activité récente",
         "empty": "Pas encore d'activité. Votre première mission vous attend.",
@@ -85,8 +84,7 @@
         "status": "Statut",
         "reference": "Référence",
         "all": "Tout l'historique",
-        "withdrawal": "Demande de retrait",
-        "feed": "Dernières missions, récompenses et retraits."
+        "withdrawal": "Demande de retrait"
       },
       "recommended": {
         "title": "Missions recommandées",
@@ -94,11 +92,7 @@
         "empty": "Aucune mission recommandée pour le moment."
       },
       "start": "Voir les missions",
-      "welcome": "Bienvenue sur Taskora",
-      "welcomeName": "Bienvenue sur Taskora, {name}",
-      "intro": "Choisissez une mission, suivez sa validation et retirez vos gains depuis votre espace.",
       "discover": "Découvrir les missions",
-      "openWallet": "Mon portefeuille",
       "stats": {
         "available": "Solde disponible",
         "availableHint": "{amount} en attente de validation",
@@ -232,7 +226,7 @@
     },
     "wallet": {
       "title": "Portefeuille",
-      "description": "Toutes les opérations de votre compte, tirées du registre comptable.",
+      "description": "Vos soldes et toutes les opérations de votre compte.",
       "export": "Exporter en CSV",
       "withdraw": "Retirer mes gains",
       "filters": {
@@ -283,7 +277,6 @@
         "USER_LOCKED": "Réservé"
       },
       "history": "Historique des transactions",
-      "historyHint": "Cliquez sur une opération pour voir son détail et télécharger son reçu.",
       "nature": {
         "credit": "Crédit",
         "debit": "Débit",
@@ -468,7 +461,6 @@
       "list": "Vos filleuls",
       "full": "Lire le règlement complet",
       "share": "Votre lien de parrainage",
-      "shareHint": "Partagez ce lien ou le code QR : l'inscription qui en découle vous est rattachée.",
       "stats": {
         "visits": "Visites du lien",
         "referred": "Filleuls",
@@ -506,7 +498,7 @@
         "denied": "Les notifications sont bloquées dans les réglages du navigateur.",
         "enabled": "Notifications activées sur cet appareil.",
         "disabled": "Notifications désactivées sur cet appareil.",
-        "unavailable": "Les notifications push ne sont pas configurées sur ce serveur."
+        "unavailable": "Les notifications push ne sont pas disponibles pour le moment."
       },
       "types": {
         "WELCOME": "Bienvenue sur Taskora, {name}. Vos premières missions vous attendent.",

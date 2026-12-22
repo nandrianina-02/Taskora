@@ -95,12 +95,11 @@
       },
       "stats": {
         "title": "Taskora en chiffres",
-        "note": "Chiffres tirés du registre comptable de la plateforme, mis à jour toutes les dix minutes.",
+        "note": "Mis à jour toutes les dix minutes.",
         "members": "membres vérifiés",
         "missions": "missions récompensées",
         "withdrawn": "versés aux membres",
-        "since": "Depuis le {date}",
-        "pending": "Les statistiques s'afficheront dès que l'activité sera suffisante pour qu'elles aient un sens. Nous ne publions pas de chiffres estimés."
+        "since": "Depuis le {date}"
       },
       "testimonials": {
         "title": "Ce qu'en disent les membres",
@@ -126,8 +125,6 @@
       "etaValue": "{hours, plural, one {# heure} other {# heures}}",
       "countries": "Pays",
       "allCountries": "Tous les pays ouverts",
-      "manual": "Traité par l'équipe",
-      "automatic": "Automatique",
       "method": "Moyen",
       "limits": "Limites",
       "network": "Réseau {network}",
@@ -194,13 +191,13 @@
       "title": "Missions",
       "description": "Sondages, applications, offres sponsorisées et micro-tâches : les types de missions proposés sur Taskora et leur nombre en direct.",
       "lead": "Les missions sont proposées par des réseaux partenaires ou par notre équipe. Une fois inscrit, vous voyez celles qui sont ouvertes dans votre pays, triées par récompense, durée ou nouveauté.",
-      "country": "Chaque mission est réservée à certains pays. Taskora ne vous montre jamais une mission qui ne vous est pas ouverte.",
+      "country": "Les missions proposées dépendent de votre pays de résidence.",
       "rules": {
         "title": "Avant de commencer",
         "items": {
           "1": "La récompense et la durée estimée sont affichées avant le départ.",
           "2": "Une mission ne se réalise qu'une fois par compte, sauf indication contraire.",
-          "3": "Les missions vidéo ne sont jamais rémunérées par une publicité AdMob : elles viennent de partenaires dédiés."
+          "3": "La récompense est créditée en dollars, puis convertie dans votre devise au moment du retrait."
         }
       },
       "cta": "Voir les missions de mon pays"

@@ -4,15 +4,7 @@ import { Card, CardHeader, Input, Select, cn, stagger } from "@taskora/ui";
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Banknote,
   ChevronRight,
-  Gift,
-  Handshake,
-  LayoutGrid,
-  Plug,
-  TrendingUp,
-  UserCheck,
-  Users,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import {
@@ -166,7 +158,6 @@ export function OverviewScreen() {
             {[
               <StatCard
                 key="members"
-                icon={Users}
                 label={t("kpi.members")}
                 value={count(data.users.total)}
                 hint={
@@ -182,14 +173,12 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="active"
-                icon={UserCheck}
                 label={t("kpi.activeUsers")}
                 value={count(data.users.active)}
                 hint={t("kpi.activeHint")}
               />,
               <StatCard
                 key="revenue"
-                icon={Handshake}
                 label={t("kpi.revenue")}
                 value={usd(data.money.confirmedMicros, locale)}
                 hint={t("kpi.revenueHint", {
@@ -198,7 +187,6 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="rewards"
-                icon={Gift}
                 label={t("kpi.rewards")}
                 value={usd(data.money.userMicros, locale)}
                 hint={t("kpi.conversionsHint", {
@@ -208,7 +196,6 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="withdrawals"
-                icon={Banknote}
                 label={t("kpi.pendingWithdrawals")}
                 value={count(data.queues.withdrawals)}
                 tone={data.queues.withdrawals > 0 ? "highlight" : undefined}
@@ -225,7 +212,6 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="margin"
-                icon={TrendingUp}
                 label={t("kpi.margin")}
                 value={usd(data.money.commissionMicros, locale)}
                 tone="gain"
@@ -238,7 +224,6 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="missions"
-                icon={LayoutGrid}
                 label={t("kpi.missions")}
                 value={count(data.catalog.available)}
                 hint={t("kpi.missionsHint")}
@@ -246,7 +231,6 @@ export function OverviewScreen() {
               />,
               <StatCard
                 key="partners"
-                icon={Plug}
                 label={t("kpi.integrations")}
                 value={t("kpi.integrationsValue", {
                   ok: healthy(data.partners),
@@ -433,7 +417,7 @@ export function OverviewScreen() {
           </div>
 
           <Card className="animate-rise stagger-4">
-            <CardHeader title={t("partners")} description={t("partnersHint")} />
+            <CardHeader title={t("partners")} />
             <div className="p-5">
               <PartnerTable rows={data.partners} />
             </div>
@@ -576,13 +560,13 @@ function QueuesBlock({ queues }: { queues: Queues }) {
       urgent: true,
     },
   ];
-  const visible = items.filter((item) => session.can(item.need));
+  // Ce qui attend une action passe en tête ; les files vides restent accessibles, en retrait.
+  const visible = items
+    .filter((item) => session.can(item.need))
+    .sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
   return (
     <Card className="animate-rise stagger-1">
-      <CardHeader
-        title={tTitle("queuesTitle")}
-        description={tTitle("queuesHint")}
-      />
+      <CardHeader title={tTitle("queuesTitle")} />
       <ul className="grid px-5 pb-1 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
         {visible.map((item, index) => (
           <li
@@ -606,7 +590,12 @@ function QueuesBlock({ queues }: { queues: Queues }) {
                 {item.count}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm text-ink-2 group-hover:text-ink">
+                <span
+                  className={cn(
+                    "block truncate text-sm group-hover:text-ink",
+                    item.count === 0 ? "text-muted" : "font-medium text-ink",
+                  )}
+                >
                   {t(item.key as Parameters<typeof t>[0])}
                 </span>
                 {item.amount && item.count ? (

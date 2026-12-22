@@ -12,17 +12,12 @@ import {
 import {
   ArrowRight,
   Banknote,
-  CalendarDays,
-  CircleCheck,
   Compass,
-  Hourglass,
-  TrendingUp,
-  Wallet,
 } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { StatCard } from "@/components/app/page";
+import { Metric, Metrics } from "@/components/app/page";
 import {
   Empty,
   ErrorState,
@@ -133,7 +128,7 @@ function Earnings() {
   const series = stats.data;
   return (
     <Card className="animate-rise stagger-2 min-w-0">
-      <CardHeader title={t("chart.title")} description={t("ledger")} />
+      <CardHeader title={t("chart.title")} />
       <div className="p-5">
         <div className="mb-5">
           <RangePicker />
@@ -143,20 +138,24 @@ function Earnings() {
         ) : !series ? (
           <RowsSkeleton rows={4} />
         ) : (
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_240px]">
+          <div
+            className={cn(
+              "grid gap-8",
+              series.categories.length > 0 &&
+                "xl:grid-cols-[minmax(0,1fr)_240px]",
+            )}
+          >
             <div className="min-w-0">
-              <p className="mb-4 text-sm text-ink-2">
-                {t("chart.total", {
-                  amount: usd(series.totals.earnedMicros, locale),
-                  count: series.totals.missions,
-                })}
-              </p>
               {series.totals.earnedMicros === "0" ? (
-                <p className="rounded-md border border-dashed border-line py-10 text-center text-sm text-muted">
-                  {t("chart.empty")}
-                </p>
+                <p className="py-6 text-sm text-muted">{t("chart.empty")}</p>
               ) : series.points.length > 1 ? (
                 <>
+                  <p className="mb-4 text-sm text-ink-2">
+                    {t("chart.total", {
+                      amount: usd(series.totals.earnedMicros, locale),
+                      count: series.totals.missions,
+                    })}
+                  </p>
                   <EarningsChart series={series} stale={stats.stale} />
                   <EarningsTable series={series} />
                 </>
@@ -172,16 +171,15 @@ function Earnings() {
                 </p>
               )}
             </div>
-            <div>
-              <h3 className="mb-2 text-sm font-semibold text-ink">
-                {t("categories")}
-              </h3>
-              {series.categories.length ? (
+            {/* Sans gain sur la période, une seconde colonne vide répéterait le même message. */}
+            {series.categories.length ? (
+              <div>
+                <h3 className="mb-2 text-sm font-semibold text-ink">
+                  {t("categories")}
+                </h3>
                 <CategoryBars categories={series.categories} />
-              ) : (
-                <p className="text-sm text-muted">{t("chart.empty")}</p>
-              )}
-            </div>
+              </div>
+            ) : null}
           </div>
         )}
       </div>
@@ -249,7 +247,6 @@ function Activity({
     <Card className="animate-rise stagger-3 flex min-w-0 flex-col">
       <CardHeader
         title={t("title")}
-        description={t("feed")}
         action={
           <NextLink
             href={`/${locale}/app/history`}
@@ -340,29 +337,16 @@ export default function DashboardPage() {
 
   return (
     <>
-      <section className="animate-rise mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold leading-tight tracking-tight text-ink sm:text-[2rem]">
-            {name ? t("welcomeName", { name }) : t("welcome")}
-          </h1>
-          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
-            {t("intro")}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Button asChild variant="secondary" className="hidden sm:inline-flex">
-            <NextLink href={`/${locale}/app/wallet`}>
-              <Wallet />
-              {t("openWallet")}
-            </NextLink>
-          </Button>
-          <Button asChild>
-            <NextLink href={`/${locale}/app/missions`}>
-              <Compass />
-              {t("discover")}
-            </NextLink>
-          </Button>
-        </div>
+      <section className="animate-rise mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-2xl font-bold leading-tight tracking-tight text-ink sm:text-[1.75rem]">
+          {name ? t("greeting", { name }) : t("title")}
+        </h1>
+        <Button asChild>
+          <NextLink href={`/${locale}/app/missions`}>
+            {t("discover")}
+            <ArrowRight />
+          </NextLink>
+        </Button>
       </section>
 
       {overview.error && !data ? (
@@ -373,23 +357,26 @@ export default function DashboardPage() {
         />
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
+      {/*
+        Une seule bande de chiffres plutôt que cinq cartes identiques : le solde
+        domine, les autres chiffres le précisent. Les cases qui mènent quelque
+        part sont des liens entiers.
+      */}
+      <Metrics className="lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
         {data ? (
           <>
-            <StatCard
-              className="animate-rise stagger-1 col-span-2 lg:col-span-1"
-              icon={Wallet}
+            <Metric
+              className="col-span-2 lg:col-span-1"
               label={t("stats.available")}
               value={usd(data.wallet.availableMicros, locale)}
               tone="gain"
+              large
               hint={t("stats.availableHint", {
                 amount: usd(data.wallet.pendingMicros, locale),
               })}
               href="/app/wallet"
             />
-            <StatCard
-              className="animate-rise stagger-2"
-              icon={CalendarDays}
+            <Metric
               label={t("stats.month")}
               value={
                 monthly.data
@@ -404,18 +391,14 @@ export default function DashboardPage() {
                   : undefined
               }
             />
-            <StatCard
-              className="animate-rise stagger-3"
-              icon={TrendingUp}
+            <Metric
               label={t("stats.total")}
               value={usd(data.wallet.earnedMicros, locale)}
               hint={t("stats.totalHint", {
                 amount: usd(data.wallet.withdrawnMicros, locale),
               })}
             />
-            <StatCard
-              className="animate-rise stagger-4"
-              icon={CircleCheck}
+            <Metric
               label={t("stats.completed")}
               value={data.missions.completed}
               hint={t("stats.completedHint", {
@@ -423,12 +406,10 @@ export default function DashboardPage() {
               })}
               href="/app/history"
             />
-            <StatCard
-              className="animate-rise stagger-5"
-              icon={Hourglass}
+            <Metric
               label={t("stats.withdrawals")}
               value={usd(data.wallet.lockedMicros, locale)}
-              tone={data.wallet.withdrawalsOpen ? "highlight" : "default"}
+              tone={data.wallet.withdrawalsOpen ? "highlight" : undefined}
               hint={t("stats.withdrawalsHint", {
                 count: data.wallet.withdrawalsOpen,
               })}
@@ -437,16 +418,16 @@ export default function DashboardPage() {
           </>
         ) : !overview.error ? (
           Array.from({ length: 5 }, (_, index) => (
-            <Card
+            <div
               key={index}
               className={cn(
-                "h-[118px] animate-pulse",
+                "h-[104px] animate-pulse bg-card",
                 index === 0 && "col-span-2 lg:col-span-1",
               )}
             />
           ))
         ) : null}
-      </div>
+      </Metrics>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
         <Earnings />

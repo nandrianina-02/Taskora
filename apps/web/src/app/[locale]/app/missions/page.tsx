@@ -5,10 +5,8 @@ import {
   ArrowRight,
   Clock,
   Compass,
-  Crosshair,
   ExternalLink,
   Hourglass,
-  LayoutGrid,
   Search,
   X,
 } from "lucide-react";
@@ -67,15 +65,11 @@ function CategoryChips({ available }: { available?: string[] }) {
   const { get, set } = useSearch();
   const current = get("category");
   const chips = [
-    { code: "", label: t("allChips"), icon: LayoutGrid },
+    { code: "", label: t("allChips") },
     // La catégorie choisie reste affichée même vide, sinon on ne pourrait plus la désélectionner.
     ...CATEGORIES.filter(
       (code) => !available || available.includes(code) || code === current,
-    ).map((code) => ({
-      code,
-      label: tCategory(code),
-      icon: CATEGORY_ICONS[code] ?? LayoutGrid,
-    })),
+    ).map((code) => ({ code, label: tCategory(code) })),
   ];
   return (
     <div
@@ -92,13 +86,12 @@ function CategoryChips({ available }: { available?: string[] }) {
             aria-pressed={active}
             onClick={() => set({ category: chip.code || null })}
             className={cn(
-              "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] transition-colors duration-150",
+              "inline-flex h-8 shrink-0 items-center rounded-md border px-3 text-[13px] transition-colors duration-150",
               active
-                ? "border-accent bg-accent-soft font-medium text-accent"
+                ? "border-ink bg-ink font-medium text-canvas"
                 : "border-line bg-card text-ink-2 hover:border-line-strong hover:text-ink",
             )}
           >
-            <chip.icon className="size-4" aria-hidden="true" />
             {chip.label}
           </button>
         );
@@ -477,19 +470,16 @@ export default function MissionsPage() {
           {
             href: "/app/missions",
             label: t("tabs.available"),
-            icon: Compass,
             active: tab === "all",
           },
           {
             href: "/app/missions?tab=active",
             label: t("tabs.active"),
-            icon: Hourglass,
             active: tab === "active",
           },
           {
             href: "/app/missions?tab=personal",
             label: t("tabs.personal"),
-            icon: Crosshair,
             active: tab === "personal",
           },
         ]}

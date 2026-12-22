@@ -117,7 +117,7 @@ export function ChoiceFilter({ label, name, options, className }: { label: strin
   const tShell = useTranslations("admin.shell");
   const { get: read, set } = useSearch();
   return (
-    <label className={cn("block w-full sm:w-52", className)}>
+    <label className={cn("block w-full sm:w-44", className)}>
       <span className="sr-only">{label}</span>
       <Select value={read(name)} onChange={(event) => set({ [name]: event.target.value })} aria-label={label}>
         <option value="">

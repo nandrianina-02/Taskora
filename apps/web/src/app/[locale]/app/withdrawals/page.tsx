@@ -3,15 +3,13 @@
 import { Button, Card } from "@taskora/ui";
 import {
   Banknote,
-  CircleCheck,
   CreditCard,
-  Hourglass,
   Plus,
 } from "lucide-react";
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { PageHeader, StatCard } from "@/components/app/page";
+import { Metric, Metrics, PageHeader } from "@/components/app/page";
 import { DataTable, Empty, Money, Status } from "@/components/app/data";
 import { BlockerList, channelName } from "@/components/member/withdrawals";
 import type { Blockers, WalletSummary, Withdrawals } from "@/lib/api-types";
@@ -61,18 +59,14 @@ export default function WithdrawalsPage() {
         </div>
       ) : null}
       {wallet ? (
-        <div className="mb-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
-          <StatCard
-            className="animate-rise"
-            icon={Banknote}
+        <Metrics className="mb-8 sm:grid-cols-3 lg:grid-cols-3">
+          <Metric
             label={tDash("stats.available")}
             value={usd(wallet.availableMicros, locale)}
             tone="gain"
             href="/app/wallet"
           />
-          <StatCard
-            className="animate-rise stagger-1"
-            icon={Hourglass}
+          <Metric
             label={tDash("stats.withdrawals")}
             value={usd(wallet.lockedMicros, locale)}
             tone={wallet.withdrawalsOpen ? "highlight" : "default"}
@@ -80,13 +74,11 @@ export default function WithdrawalsPage() {
               count: wallet.withdrawalsOpen,
             })}
           />
-          <StatCard
-            className="animate-rise stagger-2"
-            icon={CircleCheck}
+          <Metric
             label={tDash("withdrawn")}
             value={usd(wallet.withdrawnMicros, locale)}
           />
-        </div>
+        </Metrics>
       ) : null}
       <Card className="animate-rise stagger-2 px-5 pb-5 pt-2">
         <DataTable<Row>

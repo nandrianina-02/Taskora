@@ -16,8 +16,10 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
 /** En-tête d'une page intérieure : titre franc, chapeau, aligné à gauche. */
 export function PageIntro({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="border-b border-line">
-      <div className="mx-auto max-w-6xl px-5 pb-12 pt-14 lg:px-8 lg:pt-20">
+    // Le bandeau reprend la nuit de l'accueil : chaque page publique s'ouvre sur la même signature.
+    // La classe « dark » bascule les jetons à l'intérieur : boutons et messages s'y adaptent seuls.
+    <div className="dark bg-night text-ink">
+      <div className="mx-auto max-w-6xl px-5 pb-14 pt-14 lg:px-8 lg:pb-16 lg:pt-20">
         <h1 className="animate-rise max-w-3xl text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl">{title}</h1>
         {lead ? <p className="animate-rise stagger-1 mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-2">{lead}</p> : null}
         {children ? <div className="animate-rise stagger-2 mt-8">{children}</div> : null}

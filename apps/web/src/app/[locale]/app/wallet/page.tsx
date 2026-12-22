@@ -13,17 +13,13 @@ import {
 } from "@taskora/ui";
 import {
   ArrowDownLeft,
+  ArrowRight,
   ArrowUpRight,
-  Banknote,
   Clock,
   Download,
   FileDown,
-  Hourglass,
-  Lock,
   Receipt,
   Search,
-  TrendingUp,
-  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -440,8 +436,7 @@ export default function WalletPage() {
         <Card className="animate-rise mb-8 grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div className="flex flex-col justify-between gap-6 border-b border-line p-6 lg:border-b-0 lg:border-r">
             <div>
-              <p className="flex items-center gap-2 text-[13px] font-medium text-muted">
-                <Wallet className="size-4" aria-hidden="true" />
+              <p className="text-[13px] font-medium text-muted">
                 {t("availableNow")}
               </p>
               <p
@@ -462,8 +457,8 @@ export default function WalletPage() {
               className="w-full sm:w-auto sm:self-start"
             >
               <NextLink href={`/${locale}/app/withdrawals/new`}>
-                <Banknote />
                 {t("withdraw")}
+                <ArrowRight />
               </NextLink>
             </Button>
           </div>
@@ -471,34 +466,27 @@ export default function WalletPage() {
             {(
               [
                 {
-                  icon: Hourglass,
                   label: tDash("pending"),
                   value: wallet?.pendingMicros,
                   hint: tDash("pendingHint"),
                 },
                 {
-                  icon: Lock,
                   label: tDash("locked"),
                   value: wallet?.lockedMicros,
                   hint: tDash("lockedHint"),
                 },
                 {
-                  icon: TrendingUp,
                   label: tDash("earned"),
                   value: wallet?.earnedMicros,
                 },
                 {
-                  icon: Banknote,
                   label: tDash("withdrawn"),
                   value: wallet?.withdrawnMicros,
                 },
               ] as const
             ).map((item) => (
               <div key={item.label} className="bg-card p-5">
-                <dt className="flex items-center gap-1.5 text-[13px] text-muted">
-                  <item.icon className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{item.label}</span>
-                </dt>
+                <dt className="truncate text-[13px] text-muted">{item.label}</dt>
                 <dd className="tabular mt-2 font-display text-xl font-bold tracking-tight text-ink">
                   {item.value !== undefined ? usd(item.value, locale) : "—"}
                 </dd>
@@ -514,7 +502,7 @@ export default function WalletPage() {
       )}
 
       <Card className="animate-rise stagger-1">
-        <CardHeader title={t("history")} description={t("historyHint")} />
+        <CardHeader title={t("history")} />
         <div className="px-5 pt-5">
           <Filters />
         </div>

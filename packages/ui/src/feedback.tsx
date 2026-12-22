@@ -91,7 +91,10 @@ export function Notice({
   );
 }
 
-/** État vide : une phrase, éventuellement une action. Pas d'illustration. */
+/**
+ * État vide : une phrase, éventuellement une action. Pas d'illustration :
+ * l'icône, quand il y en a une, reste petite sur la ligne du titre.
+ */
 export function EmptyState({
   icon,
   title,
@@ -108,12 +111,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "animate-fade flex flex-col items-start gap-2 border-y border-line py-10 [[data-card]_&]:border-y-0",
+        "animate-fade flex flex-col items-start gap-2 border-y border-line py-8 [[data-card]_&]:border-y-0",
         className,
       )}
     >
-      {icon ? <span className="text-muted [&_svg]:size-5">{icon}</span> : null}
-      <p className="font-medium text-ink">{title}</p>
+      <p className="flex items-center gap-2 text-[15px] text-ink-2">
+        {icon ? (
+          <span className="shrink-0 text-muted [&_svg]:size-4">{icon}</span>
+        ) : null}
+        {title}
+      </p>
       {children ? (
         <p className="max-w-prose text-sm text-muted">{children}</p>
       ) : null}

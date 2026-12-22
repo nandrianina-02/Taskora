@@ -1,5 +1,5 @@
 import { Button, stagger } from "@taskora/ui";
-import { ArrowRight, Globe } from "lucide-react";
+import { ArrowRight, } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CATEGORY_ICONS, PageIntro, Section } from "@/components/site/blocks";
 import { Link } from "@/i18n/navigation";
@@ -33,10 +33,7 @@ export default async function MissionsPage({ params }: Props) {
       </PageIntro>
       <section className="border-b border-line">
         <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
-          <p className="flex items-start gap-3 text-[15px] text-ink-2">
-            <Globe className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-            {t("missionsPage.country")}
-          </p>
+          <p className="text-[15px] text-ink-2">{t("missionsPage.country")}</p>
           <ul className="mt-8 grid gap-px border-y border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {(categories ?? []).map((category, index) => {
               const Icon = CATEGORY_ICONS[category.code] ?? CATEGORY_ICONS.MICROTASK;

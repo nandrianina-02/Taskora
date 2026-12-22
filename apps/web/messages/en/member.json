@@ -74,7 +74,6 @@
         "table": "Show the figures"
       },
       "categories": "By type of mission",
-      "ledger": "Amounts read from the ledger: they are the same as in the wallet.",
       "activity": {
         "title": "Recent activity",
         "empty": "No activity yet. Your first mission is waiting.",
@@ -85,8 +84,7 @@
         "status": "Status",
         "reference": "Reference",
         "all": "Full history",
-        "withdrawal": "Withdrawal request",
-        "feed": "Latest missions, rewards and withdrawals."
+        "withdrawal": "Withdrawal request"
       },
       "recommended": {
         "title": "Recommended missions",
@@ -94,11 +92,7 @@
         "empty": "No recommended missions right now."
       },
       "start": "See the missions",
-      "welcome": "Welcome to Taskora",
-      "welcomeName": "Welcome to Taskora, {name}",
-      "intro": "Pick a mission, follow its validation and withdraw your earnings from your space.",
       "discover": "Discover missions",
-      "openWallet": "My wallet",
       "stats": {
         "available": "Available balance",
         "availableHint": "{amount} awaiting validation",
@@ -232,7 +226,7 @@
     },
     "wallet": {
       "title": "Wallet",
-      "description": "Every operation on your account, read from the accounting ledger.",
+      "description": "Your balances and every transaction on your account.",
       "export": "Export as CSV",
       "withdraw": "Withdraw my earnings",
       "filters": {
@@ -283,7 +277,6 @@
         "USER_LOCKED": "Reserved"
       },
       "history": "Transaction history",
-      "historyHint": "Click an operation to see its detail and download its receipt.",
       "nature": {
         "credit": "Credit",
         "debit": "Debit",
@@ -468,7 +461,6 @@
       "list": "Your referees",
       "full": "Read the full rules",
       "share": "Your referral link",
-      "shareHint": "Share this link or the QR code: the sign-ups it brings are attached to you.",
       "stats": {
         "visits": "Link visits",
         "referred": "Referrals",
@@ -506,7 +498,7 @@
         "denied": "Notifications are blocked in the browser settings.",
         "enabled": "Notifications turned on for this device.",
         "disabled": "Notifications turned off for this device.",
-        "unavailable": "Push notifications are not configured on this server."
+        "unavailable": "Push notifications are not available at the moment."
       },
       "types": {
         "WELCOME": "Welcome to Taskora, {name}. Your first missions are waiting.",

@@ -1,4 +1,4 @@
-import { Badge, Button, stagger } from "@taskora/ui";
+import { Button, stagger } from "@taskora/ui";
 import { ArrowRight, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -112,22 +112,25 @@ export default async function HomePage({ params }: Props) {
       </Section>
 
       <Section title={t("rewards.title")} lead={t("rewards.lead")}>
-        <dl className="grid gap-8 sm:grid-cols-3">
+        {/* Le parcours d'une récompense : les deux premiers états se suivent, le troisième est l'issue possible. */}
+        <ol className="grid gap-8 sm:grid-cols-3 sm:gap-0">
           {(
             [
-              ["pending", "warning"],
-              ["available", "success"],
-              ["refused", "danger"],
+              ["pending", "bg-warn"],
+              ["available", "bg-gain"],
+              ["refused", "bg-danger"],
             ] as const
-          ).map(([key, tone]) => (
-            <div key={key} className="border-t-2 border-line-strong pt-4">
-              <dt>
-                <Badge tone={tone}>{t(`rewards.${key}.title`)}</Badge>
-              </dt>
-              <dd className="mt-3 text-sm leading-relaxed text-ink-2">{t(`rewards.${key}.body`)}</dd>
-            </div>
+          ).map(([key, dot], index) => (
+            <li key={key} className={`animate-rise ${stagger(index + 1)} sm:pr-8`}>
+              <div className="flex items-center gap-3">
+                <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+                <span className="hidden h-px flex-1 bg-line sm:block" aria-hidden="true" />
+              </div>
+              <p className="mt-4 text-[15px] font-semibold text-ink">{t(`rewards.${key}.title`)}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t(`rewards.${key}.body`)}</p>
+            </li>
           ))}
-        </dl>
+        </ol>
       </Section>
 
       <Section title={t("payouts.title")} lead={t("payouts.lead")}>
@@ -135,8 +138,9 @@ export default async function HomePage({ params }: Props) {
         <MoreLink href="/payouts">{t("payouts.all")}</MoreLink>
       </Section>
 
-      <Section title={t("stats.title")} lead={t("stats.note")}>
-        {stats?.stats ? (
+      {/* Pas de section vide : les chiffres n'apparaissent qu'une fois l'activité suffisante. */}
+      {stats?.stats ? (
+        <Section title={t("stats.title")} lead={t("stats.note")}>
           <>
             <dl className="grid gap-8 sm:grid-cols-3">
               {[
@@ -152,10 +156,8 @@ export default async function HomePage({ params }: Props) {
             </dl>
             <p className="mt-6 text-[13px] text-muted">{t("stats.since", { date: date(stats.stats.since, locale, "day") })}</p>
           </>
-        ) : (
-          <p className="max-w-prose text-[15px] leading-relaxed text-ink-2">{t("stats.pending")}</p>
-        )}
-      </Section>
+        </Section>
+      ) : null}
 
       {testimonials?.length ? (
         <Section title={t("testimonials.title")} lead={t("testimonials.note")}>
