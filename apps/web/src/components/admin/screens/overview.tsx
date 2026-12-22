@@ -736,7 +736,7 @@ export function AnalyticsScreen() {
       />
       <Filters>
         <div
-          className="flex gap-1 rounded-md border border-line p-0.5"
+          className="flex max-w-full gap-1 overflow-x-auto rounded-md border border-line p-0.5"
           role="group"
           aria-label={t("kind")}
         >
@@ -747,7 +747,7 @@ export function AnalyticsScreen() {
               aria-pressed={kind === value}
               onClick={() => set({ kind: value === "partners" ? null : value })}
               className={cn(
-                "rounded-[5px] px-3 py-1.5 text-sm transition-colors",
+                "shrink-0 whitespace-nowrap rounded-[5px] px-3 py-1.5 text-sm transition-colors",
                 kind === value
                   ? "bg-sunken font-medium text-ink"
                   : "text-muted hover:text-ink",

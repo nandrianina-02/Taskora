@@ -32,7 +32,7 @@ export default async function MissionsPage({ params }: Props) {
         </Button>
       </PageIntro>
       <section className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
+        <div className="site-container py-12">
           <p className="text-[15px] text-ink-2">{t("missionsPage.country")}</p>
           <ul className="mt-8 grid gap-px border-y border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {(categories ?? []).map((category, index) => {

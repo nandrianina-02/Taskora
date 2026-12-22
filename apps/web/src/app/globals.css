@@ -5,6 +5,19 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
+ * Conteneur des pages publiques : les marges suivent la largeur de l'écran
+ * (20 px sur téléphone, jusqu'à 64 px sur grand écran) et le contenu
+ * s'élargit jusqu'à 1920 px, au lieu de rester à 1152 px au milieu d'un
+ * écran large.
+ */
+@utility site-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 120rem;
+  padding-inline: clamp(1.25rem, 4vw, 4rem);
+}
+
+/*
  * Textes juridiques et pages éditées par l'équipe (Markdown) : une colonne de
  * lecture, des titres francs, des filets plutôt que des encadrés.
  */

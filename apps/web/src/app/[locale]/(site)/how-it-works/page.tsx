@@ -21,7 +21,7 @@ export default async function HowPage({ params }: Props) {
     <>
       <PageIntro title={t("how.title")} lead={t("how.lead")} />
       <section className="border-b border-line">
-        <ol className="mx-auto max-w-6xl px-5 py-6 lg:px-8">
+        <ol className="site-container py-6">
           {steps.map((step, index) => (
             <li key={step} className={`animate-rise ${stagger(index + 1)} grid gap-2 border-b border-line py-8 last:border-b-0 sm:grid-cols-[120px_minmax(0,1fr)]`}>
               <span className="tabular font-display text-3xl font-bold text-line-strong">{String(index + 1).padStart(2, "0")}</span>

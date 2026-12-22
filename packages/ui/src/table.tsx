@@ -1,10 +1,15 @@
 import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
-/** Tableau à filets : pas de cadre autour, des lignes fines entre les rangées. */
+/**
+ * Tableau à filets : pas de cadre autour, des lignes fines entre les rangées.
+ * L'enveloppe est « relative » : sans cela, les éléments positionnés d'une
+ * cellule (libellés masqués des boutons) se rattachent à un ancêtre hors de la
+ * zone de défilement, échappent au découpage et élargissent toute la page.
+ */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="w-full overflow-x-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-sm", className)} {...props} />
     </div>
   );

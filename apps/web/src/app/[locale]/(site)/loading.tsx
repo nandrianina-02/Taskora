@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 export default function Loading() {
   const t = useTranslations("common");
   return (
-    <div className="mx-auto max-w-6xl px-5 py-24 lg:px-8">
+    <div className="site-container py-24">
       <Loader label={t("loading")} />
     </div>
   );

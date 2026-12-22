@@ -523,7 +523,7 @@ export function AppShell({
           <WithSearch>
             {(search) => <Breadcrumb groups={groups} search={search} />}
           </WithSearch>
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2">
             {top}
             <div className="hidden items-center gap-1 border-l border-line pl-2 sm:flex">
               <LocaleSwitch />
@@ -534,7 +534,8 @@ export function AppShell({
         <main
           id="contenu"
           className={cn(
-            "mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10",
+            // Même plafond que le site public : les tableaux profitent d'un grand écran, la marge suit la largeur.
+            "mx-auto w-full max-w-[120rem] flex-1 px-4 py-8 sm:px-6 lg:px-10 lg:py-10 2xl:px-14",
             quick && "pb-28 lg:pb-10",
           )}
         >

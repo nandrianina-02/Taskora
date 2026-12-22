@@ -49,7 +49,7 @@ export default async function ReferralPage({ params }: Props) {
       </PageIntro>
       {settings ? (
         <section className="border-b border-line">
-          <ul className="mx-auto max-w-6xl px-5 py-8 lg:px-8">
+          <ul className="site-container py-8">
             {terms.map((line) => (
               <li key={line} className="border-b border-line py-5 text-[17px] leading-relaxed text-ink last:border-b-0">
                 {line}

@@ -31,7 +31,7 @@ export async function LegalDocument({ locale, slug }: { locale: Locale; slug: Sl
   const t = await getTranslations("site.legal");
   const page = await publicApi<LegalPage>(`/pages/${slug}`, locale, 600);
   return (
-    <div className="mx-auto grid max-w-6xl gap-12 px-5 py-14 lg:grid-cols-[minmax(0,1fr)_220px] lg:px-8 lg:py-20">
+    <div className="grid site-container gap-12 py-14 lg:grid-cols-[minmax(0,1fr)_220px] lg:py-20">
       <article>
         <h1 className="animate-rise text-[2.25rem] font-bold leading-tight text-ink sm:text-[2.75rem]">{page?.title ?? t(`titles.${slug}`)}</h1>
         {page ? (

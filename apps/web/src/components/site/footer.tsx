@@ -44,7 +44,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
   ];
   return (
     <footer className="border-t border-line bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:px-8">
+      <div className="grid site-container gap-10 py-14 lg:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="flex max-w-xs flex-col gap-4">
           <Logo className="text-ink" />
           <p className="text-sm leading-relaxed text-muted">{t("footer.tagline")}</p>
@@ -65,7 +65,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
         ))}
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-[13px] text-muted sm:flex-row sm:justify-between lg:px-8">
+        <div className="flex site-container flex-col gap-2 py-6 text-[13px] text-muted sm:flex-row sm:justify-between">
           <span>{t("footer.rights", { year: new Date().getFullYear() })}</span>
           <span>{legalName ? t("footer.operator", { name: legalName }) : t("footer.operatorPending")}</span>
         </div>

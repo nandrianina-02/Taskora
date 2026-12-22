@@ -19,7 +19,7 @@ export function PageIntro({ title, lead, children }: { title: string; lead?: Rea
     // Le bandeau reprend la nuit de l'accueil : chaque page publique s'ouvre sur la même signature.
     // La classe « dark » bascule les jetons à l'intérieur : boutons et messages s'y adaptent seuls.
     <div className="dark bg-night text-ink">
-      <div className="mx-auto max-w-6xl px-5 pb-14 pt-14 lg:px-8 lg:pb-16 lg:pt-20">
+      <div className="site-container pb-14 pt-14 lg:pb-16 lg:pt-20">
         <h1 className="animate-rise max-w-3xl text-[2.25rem] font-bold leading-[1.1] text-ink sm:text-5xl">{title}</h1>
         {lead ? <p className="animate-rise stagger-1 mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-2">{lead}</p> : null}
         {children ? <div className="animate-rise stagger-2 mt-8">{children}</div> : null}
@@ -32,7 +32,7 @@ export function PageIntro({ title, lead, children }: { title: string; lead?: Rea
 export function Section({ title, lead, children, className, id }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
     <section id={id} className={cn("border-b border-line", className)}>
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16 lg:px-8 lg:py-20">
+      <div className="grid site-container gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16 lg:py-20">
         <div className="animate-rise">
           <h2 className="text-2xl font-bold leading-tight text-ink sm:text-[1.75rem]">{title}</h2>
           {lead ? <p className="mt-3 text-[15px] leading-relaxed text-muted">{lead}</p> : null}

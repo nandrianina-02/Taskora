@@ -109,7 +109,7 @@ function Filters({ total }: { total?: number }) {
   const filtered = FILTER_KEYS.some((key) => params.has(key));
   return (
     <div className="animate-rise stagger-2 mb-6 flex flex-col gap-3">
-      <div className="flex flex-col gap-3 lg:flex-row">
+      <div className="flex flex-col gap-3 xl:flex-row">
         <form
           role="search"
           className="relative flex-1"
@@ -131,12 +131,12 @@ function Filters({ total }: { total?: number }) {
             maxLength={120}
           />
         </form>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:flex">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:flex">
           <Select
             aria-label={t("filters.minReward")}
             value={get("minReward")}
             onChange={(event) => set({ minReward: event.target.value })}
-            className="lg:w-52"
+            className="xl:w-52"
           >
             <option value="">{t("filters.anyReward")}</option>
             {REWARDS.map((amount) => (
@@ -151,7 +151,7 @@ function Filters({ total }: { total?: number }) {
             aria-label={t("filters.maxMinutes")}
             value={get("maxMinutes")}
             onChange={(event) => set({ maxMinutes: event.target.value })}
-            className="lg:w-40"
+            className="xl:w-40"
           >
             <option value="">{t("filters.anyDuration")}</option>
             {DURATIONS.map((minutes) => (
@@ -164,7 +164,7 @@ function Filters({ total }: { total?: number }) {
             aria-label={t("filters.device")}
             value={get("device")}
             onChange={(event) => set({ device: event.target.value })}
-            className="lg:w-48"
+            className="xl:w-48"
           >
             <option value="">{t("filters.anyDevice")}</option>
             {DEVICES.map((device) => (
@@ -184,7 +184,7 @@ function Filters({ total }: { total?: number }) {
                     : event.target.value,
               })
             }
-            className="lg:w-44"
+            className="xl:w-44"
           >
             {SORTS.map((sort) => (
               <option key={sort} value={sort}>

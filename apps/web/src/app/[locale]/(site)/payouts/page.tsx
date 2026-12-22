@@ -37,7 +37,7 @@ export default async function PayoutsPage({ params }: Props) {
         {values["withdrawals.paused"] === true ? <Notice tone="warning" icon={<PauseCircle />} title={t("paused")} /> : null}
       </PageIntro>
       <section className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8">
+        <div className="site-container py-12">
           <ChannelTable channels={channels} locale={locale} />
         </div>
       </section>

@@ -202,10 +202,10 @@ function Shell({ children }: { children: ReactNode }) {
       {wallet.data ? (
         <NextLink
           href={`/${locale}/app/wallet`}
-          className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2.5 transition-colors hover:border-line-strong"
+          className="flex h-9 items-center gap-2 rounded-md border border-line bg-surface px-2 transition-colors hover:border-line-strong sm:px-2.5"
           aria-label={`${t("available")} ${usd(wallet.data.availableMicros, locale)}`}
         >
-          <Wallet className="size-4 text-muted" aria-hidden="true" />
+          <Wallet className="hidden size-4 text-muted min-[400px]:block" aria-hidden="true" />
           <span className="hidden text-[13px] text-muted md:inline">
             {t("available")}
           </span>

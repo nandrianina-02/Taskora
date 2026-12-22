@@ -22,7 +22,7 @@ export default async function ContactPage({ params }: Props) {
   return (
     <>
       <PageIntro title={t("title")} lead={t("description")} />
-      <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16">
+      <div className="site-container py-12 lg:py-16">
         <ContactForm siteKey={settings?.turnstileSiteKey ?? null} />
       </div>
     </>

@@ -41,7 +41,7 @@ export default async function FaqPage({ params }: Props) {
           </>
         }
       />
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[200px_minmax(0,1fr)] lg:px-8 lg:py-16">
+      <div className="grid site-container gap-10 py-12 lg:grid-cols-[200px_minmax(0,1fr)] lg:py-16">
         <nav className="hidden lg:block" aria-label={t("faqPage.title")}>
           <ul className="sticky top-24 flex flex-col gap-1 border-l border-line">
             {topics.map((topic) => (

@@ -17,7 +17,7 @@ export async function SiteHeader() {
   const items = NAV.map((item) => ({ href: item.href, label: t(item.key) }));
   return (
     <header className="sticky top-0 z-40 select-none border-b border-line bg-canvas">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5 lg:px-8">
+      <div className="flex h-16 site-container items-center gap-8">
         <Link href="/" className="text-ink" aria-label="Taskora">
           <Logo />
         </Link>

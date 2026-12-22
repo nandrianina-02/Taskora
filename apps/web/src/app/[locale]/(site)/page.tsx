@@ -56,7 +56,7 @@ export default async function HomePage({ params }: Props) {
       />
 
       <section className="bg-night text-night-ink">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16 lg:px-8 lg:pb-24 lg:pt-20">
+        <div className="grid site-container gap-12 pb-16 pt-14 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-20">
           <div>
             <h1 className="animate-rise text-[2.6rem] font-extrabold leading-[1.04] tracking-[-0.03em] sm:text-6xl">{t("title")}</h1>
             <p className="animate-rise stagger-1 mt-6 max-w-xl text-[17px] leading-relaxed text-night-muted">{t("lead")}</p>
@@ -78,7 +78,7 @@ export default async function HomePage({ params }: Props) {
       </section>
 
       <section className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-5 py-14 lg:px-8 lg:py-20">
+        <div className="site-container py-14 lg:py-20">
           <h2 className="animate-rise text-2xl font-bold text-ink sm:text-[1.75rem]">{t("steps.title")}</h2>
           <ol className="mt-10 grid gap-px overflow-hidden border-y border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
@@ -196,7 +196,7 @@ export default async function HomePage({ params }: Props) {
       ) : null}
 
       <section className="bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 py-16 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <div className="flex site-container flex-col items-start gap-6 py-16 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-2xl font-bold text-ink sm:text-3xl">{t("final.title")}</h2>
             <p className="mt-2 max-w-xl text-[15px] text-muted">{t("final.body")}</p>

@@ -43,7 +43,7 @@ export default async function HelpPage({ params }: Props) {
           </Button>
         </div>
       </PageIntro>
-      <div className="mx-auto max-w-6xl px-5 py-12 lg:px-8 lg:py-16">
+      <div className="site-container py-12 lg:py-16">
         <ul className="grid gap-px border-y border-line bg-line md:grid-cols-2">
           {GUIDES.map((guide, index) => (
             <li key={guide.key} className={`animate-rise ${stagger(index + 1)} flex gap-4 bg-canvas py-7 md:px-6 md:odd:pl-0`}>
