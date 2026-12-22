@@ -636,7 +636,9 @@
           "new": "New address",
           "password": "Current password",
           "submit": "Change address",
-          "sent": "A confirmation link was sent to the new address."
+          "sent": "A confirmation link was sent to the new address.",
+          "open": "Change email address",
+          "newHint": "A confirmation link will be sent there; the current address stays active until then."
         },
         "country": {
           "title": "Country of residence",
@@ -645,7 +647,8 @@
           "new": "New country",
           "reason": "Reason for the change",
           "submit": "Request the change",
-          "sent": "Request sent to the team."
+          "sent": "Request sent to the team.",
+          "open": "Request a change"
         },
         "testimonial": {
           "title": "Give your opinion",
@@ -653,8 +656,12 @@
           "text": "Your review",
           "name": "Displayed name",
           "submit": "Send my review",
-          "sent": "Thank you, your review will be read before publication."
-        }
+          "sent": "Thank you, your review will be read before publication.",
+          "open": "Write a testimonial",
+          "summary": "Share your experience; it is reviewed before publication."
+        },
+        "edit": "Edit",
+        "empty": "Not provided"
       },
       "verification": {
         "title": "Verifications",
@@ -690,11 +697,33 @@
         "title": "Security",
         "password": {
           "title": "Password",
-          "current": "Current password",
           "new": "New password",
-          "submit": "Change the password",
           "done": "Password changed. Your other sessions have been closed.",
-          "none": "Your account uses Google. You can also set a password."
+          "none": "Your account uses Google. You can also set a password.",
+          "body": "Change your account password.",
+          "open": "Change password",
+          "create": "Create a password",
+          "steps": {
+            "identity": "Identity",
+            "code": "Code",
+            "password": "New password"
+          },
+          "sendBody": "To confirm it is you, a code will be sent to",
+          "send": "Send the code",
+          "sent": "Code sent to {email}. It is valid for ten minutes.",
+          "code": "Verification code",
+          "verify": "Verify the code",
+          "confirm": "Confirm password",
+          "save": "Save",
+          "expired": "The time to choose a password has run out. Request a new code.",
+          "rules": {
+            "title": "Password rules",
+            "length": "At least 12 characters",
+            "variety": "At least 5 different characters",
+            "common": "Not a sequence or a common word",
+            "met": "met",
+            "unmet": "not met"
+          }
         },
         "mfa": {
           "title": "Two-factor authentication",
@@ -844,7 +873,8 @@
       "send": "Get a code by email",
       "resend": "Send the code again",
       "why": "Your account has no password: a code sent to your address confirms it is really you.",
-      "sent": "Code sent. It is valid for ten minutes."
+      "sent": "Code sent. It is valid for ten minutes.",
+      "resendIn": "Resend the code in {seconds}s"
     }
   }
 }

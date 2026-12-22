@@ -432,6 +432,7 @@
     "phone": "Invalid number: include the country code.",
     "csv": "Invalid list.",
     "invalid": "Invalid value.",
-    "ipAddress": "Invalid IP address or CIDR range."
+    "ipAddress": "Invalid IP address or CIDR range.",
+    "passwordMismatch": "The two passwords do not match."
   }
 }

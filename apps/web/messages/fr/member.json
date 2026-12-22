@@ -636,7 +636,9 @@
           "new": "Nouvelle adresse",
           "password": "Mot de passe actuel",
           "submit": "Changer d'adresse",
-          "sent": "Un lien de confirmation a été envoyé à la nouvelle adresse."
+          "sent": "Un lien de confirmation a été envoyé à la nouvelle adresse.",
+          "open": "Modifier l'adresse e-mail",
+          "newHint": "Un lien de confirmation y sera envoyé ; l'adresse actuelle reste active jusque-là."
         },
         "country": {
           "title": "Pays de résidence",
@@ -645,7 +647,8 @@
           "new": "Nouveau pays",
           "reason": "Raison du changement",
           "submit": "Demander le changement",
-          "sent": "Demande envoyée à l'équipe."
+          "sent": "Demande envoyée à l'équipe.",
+          "open": "Demander un changement"
         },
         "testimonial": {
           "title": "Donner votre avis",
@@ -653,8 +656,12 @@
           "text": "Votre avis",
           "name": "Nom affiché",
           "submit": "Envoyer mon avis",
-          "sent": "Merci, votre avis sera relu avant publication."
-        }
+          "sent": "Merci, votre avis sera relu avant publication.",
+          "open": "Écrire un témoignage",
+          "summary": "Racontez votre expérience ; il sera relu avant publication."
+        },
+        "edit": "Modifier",
+        "empty": "Non renseigné"
       },
       "verification": {
         "title": "Vérifications",
@@ -690,11 +697,33 @@
         "title": "Sécurité",
         "password": {
           "title": "Mot de passe",
-          "current": "Mot de passe actuel",
           "new": "Nouveau mot de passe",
-          "submit": "Changer le mot de passe",
           "done": "Mot de passe modifié. Vos autres sessions ont été fermées.",
-          "none": "Votre compte utilise Google. Vous pouvez aussi définir un mot de passe."
+          "none": "Votre compte utilise Google. Vous pouvez aussi définir un mot de passe.",
+          "body": "Modifiez le mot de passe de votre compte.",
+          "open": "Modifier le mot de passe",
+          "create": "Créer un mot de passe",
+          "steps": {
+            "identity": "Identité",
+            "code": "Code",
+            "password": "Nouveau mot de passe"
+          },
+          "sendBody": "Pour confirmer qu'il s'agit bien de vous, un code va être envoyé à",
+          "send": "Envoyer le code",
+          "sent": "Code envoyé à {email}. Il est valable dix minutes.",
+          "code": "Code de vérification",
+          "verify": "Vérifier le code",
+          "confirm": "Confirmer le mot de passe",
+          "save": "Enregistrer",
+          "expired": "Le délai pour choisir le mot de passe est dépassé. Demandez un nouveau code.",
+          "rules": {
+            "title": "Règles du mot de passe",
+            "length": "Au moins 12 caractères",
+            "variety": "Au moins 5 caractères différents",
+            "common": "Pas une suite ou un mot trop courant",
+            "met": "respectée",
+            "unmet": "non respectée"
+          }
         },
         "mfa": {
           "title": "Double authentification",
@@ -844,7 +873,8 @@
       "send": "Recevoir un code par e-mail",
       "resend": "Renvoyer le code",
       "why": "Votre compte n'a pas de mot de passe : un code envoyé à votre adresse confirme qu'il s'agit bien de vous.",
-      "sent": "Code envoyé. Il est valable dix minutes."
+      "sent": "Code envoyé. Il est valable dix minutes.",
+      "resendIn": "Renvoyer le code dans {seconds} s"
     }
   }
 }

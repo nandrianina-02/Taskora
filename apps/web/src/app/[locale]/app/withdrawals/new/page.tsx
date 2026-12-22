@@ -447,7 +447,6 @@ export default function NewWithdrawalPage() {
                       <Input
                         inputMode="decimal"
                         autoComplete="off"
-                        autoFocus
                         placeholder="0.00"
                         value={amount}
                         onChange={(event) =>
@@ -606,7 +605,6 @@ export default function NewWithdrawalPage() {
                         <Input
                           inputMode="numeric"
                           autoComplete="one-time-code"
-                          autoFocus
                           maxLength={20}
                           value={code}
                           onChange={(event) => setCode(event.target.value)}

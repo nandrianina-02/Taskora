@@ -1,5 +1,9 @@
-import { cn } from "@taskora/ui";
-import type { ReactNode } from "react";
+"use client";
+
+import { Button, cn } from "@taskora/ui";
+import { RotateCw } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 /**
  * Rubrique de paramètres : intitulé et explication à gauche, réglage à droite,
@@ -48,5 +52,82 @@ export function SettingsSection({
       </div>
       <div className="min-w-0 max-w-xl">{children}</div>
     </section>
+  );
+}
+
+/**
+ * Réglage replié : on montre la valeur actuelle et une action. Les champs
+ * n'apparaissent qu'au clic, sans prendre le focus : rien ne réclame une
+ * saisie tant que le membre n'a pas commencé.
+ */
+export function EditableBlock({
+  summary,
+  action,
+  icon,
+  variant = "secondary",
+  open,
+  onOpenChange,
+  children,
+}: {
+  summary: ReactNode;
+  action: ReactNode;
+  icon?: ReactNode;
+  variant?: "secondary" | "danger-outline" | "primary";
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  if (open) return <div className="animate-fade">{children}</div>;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 text-sm text-ink-2">{summary}</div>
+      <Button type="button" size="sm" variant={variant} onClick={() => onOpenChange(true)}>
+        {icon}
+        {action}
+      </Button>
+    </div>
+  );
+}
+
+/** Annuler à gauche, action principale à droite ; les deux bloqués pendant la requête. */
+export function FormActions({ onCancel, submit, pending, disabled, danger }: { onCancel: () => void; submit: ReactNode; pending?: boolean; disabled?: boolean; danger?: boolean }) {
+  const t = useTranslations("common");
+  return (
+    <div className="flex flex-wrap items-center gap-2 pt-1">
+      <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>
+        {t("cancel")}
+      </Button>
+      <Button type="submit" variant={danger ? "danger" : "primary"} pending={pending} disabled={disabled}>
+        {submit}
+      </Button>
+    </div>
+  );
+}
+
+/** Décompte avant de pouvoir renvoyer un code : évite les envois en rafale que l'API refuserait. */
+export function useCooldown(seconds = 60): [number, () => void] {
+  const [until, setUntil] = useState(0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (until <= now) return;
+    const timer = window.setTimeout(() => setNow(Date.now()), 1000);
+    return () => window.clearTimeout(timer);
+  }, [until, now]);
+  const start = useCallback(() => {
+    const at = Date.now();
+    setNow(at);
+    setUntil(at + seconds * 1000);
+  }, [seconds]);
+  return [Math.max(0, Math.ceil((until - now) / 1000)), start];
+}
+
+/** Lien de renvoi d'un code, désactivé pendant le décompte. */
+export function ResendCode({ remaining, pending, onResend }: { remaining: number; pending?: boolean; onResend: () => void }) {
+  const t = useTranslations("member.reauth");
+  return (
+    <Button type="button" variant="link" size="sm" disabled={remaining > 0 || pending} onClick={onResend}>
+      <RotateCw />
+      {remaining > 0 ? t("resendIn", { seconds: remaining }) : t("resend")}
+    </Button>
   );
 }

@@ -29,6 +29,10 @@ export const EMAIL_TEMPLATES = {
     fr: { subject: `${text(p, "code")} : votre code de confirmation Taskora`, body: [`Votre code de confirmation est ${text(p, "code")}. Il est valable dix minutes et ne sert qu'une fois.`, "Il confirme une action sensible sur votre compte : moyen de retrait, mot de passe, double authentification, adresse ou suppression. Si vous n'êtes pas à l'origine de cette demande, changez la sécurité de votre compte Google et contactez-nous."], action: "" },
     en: { subject: `${text(p, "code")}: your Taskora confirmation code`, body: [`Your confirmation code is ${text(p, "code")}. It is valid for ten minutes and works only once.`, "It confirms a sensitive action on your account: payout method, password, two-step verification, address or deletion. If you did not request it, secure your Google account and contact us."], action: "" },
   }),
+  PASSWORD_CODE: (p) => ({
+    fr: { subject: `${text(p, "code")} : votre code pour changer de mot de passe`, body: [`Votre code est ${text(p, "code")}. Il est valable dix minutes et ne sert qu'une fois.`, "Il a été demandé depuis les paramètres de votre compte Taskora pour changer de mot de passe. Si vous n'êtes pas à l'origine de cette demande, ne communiquez ce code à personne et changez votre mot de passe."], action: "" },
+    en: { subject: `${text(p, "code")}: your code to change your password`, body: [`Your code is ${text(p, "code")}. It is valid for ten minutes and works only once.`, "It was requested from your Taskora account settings to change your password. If you did not request it, share this code with no one and change your password."], action: "" },
+  }),
   CHANGE_EMAIL: () => ({
     fr: { subject: "Confirmez votre nouvelle adresse e-mail", body: ["Confirmez cette adresse pour qu'elle remplace l'ancienne sur votre compte Taskora. Ce lien est valable 24 heures."], action: "Confirmer cette adresse" },
     en: { subject: "Confirm your new email address", body: ["Confirm this address so it replaces the previous one on your Taskora account. This link is valid for 24 hours."], action: "Confirm this address" },

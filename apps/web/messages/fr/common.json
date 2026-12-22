@@ -312,6 +312,7 @@
     "phone": "Numéro invalide : indiquez l’indicatif du pays.",
     "csv": "Liste invalide.",
     "invalid": "Valeur invalide.",
-    "ipAddress": "Adresse IP ou plage CIDR invalide."
+    "ipAddress": "Adresse IP ou plage CIDR invalide.",
+    "passwordMismatch": "Les deux mots de passe ne correspondent pas."
   }
 }

@@ -46,7 +46,7 @@ export function ResetForm({ token }: { token: string }) {
     <form onSubmit={submit} noValidate className="animate-rise stagger-1 flex flex-col gap-5">
       {failure ? <Notice tone="danger">{failure}</Notice> : null}
       <Field label={t("password")} error={fieldError(form.formState.errors.password?.message)}>
-        {(props) => <PasswordInput autoComplete="new-password" autoFocus className={AUTH_FIELD} {...props} {...form.register("password")} />}
+        {(props) => <PasswordInput autoComplete="new-password" className={AUTH_FIELD} {...props} {...form.register("password")} />}
       </Field>
       <Field label={t("confirm")} error={mismatch ? t("mismatch") : undefined}>
         {(props) => <PasswordInput autoComplete="new-password" className={AUTH_FIELD} value={confirm} onChange={(event) => setConfirm(event.target.value)} {...props} />}

@@ -133,6 +133,35 @@ test("la réinitialisation ferme toutes les sessions et retient les retraits un 
   assert.equal(relogged.kind, "session");
 });
 
+test("changer de mot de passe par code e-mail : code vérifié côté serveur, preuve liée à la session et à usage unique", async () => {
+  const member = await createMember(ctx);
+  const login = await auth.login(ctx, { email: member.email, password: PASSWORD }, origin(80));
+  const session = login.kind === "session" ? login.session : null;
+  assert.ok(session);
+  const sessionId = (await auth.readSession(ctx, session.token))?.id ?? "";
+  assert.ok(sessionId);
+
+  // Sans code vérifié, le mot de passe actuel reste exigé.
+  await assert.rejects(auth.changePassword(ctx, member, sessionId, { password: "nouveau-mot-de-passe-1" }, origin(80)), (error) => code(error) === "WRONG_PASSWORD");
+
+  await auth.sendPasswordCode(ctx, member);
+  await ctx.queue.idle();
+  const sent = /\b(\d{6})\b/.exec(lastMail(member.email)?.text ?? "")?.[1];
+  assert.ok(sent, "le code part à l'adresse du compte");
+  await assert.rejects(auth.verifyPasswordCode(ctx, member, sessionId, sent === "000000" ? "111111" : "000000"), (error) => code(error) === "INVALID_CODE");
+  await auth.verifyPasswordCode(ctx, member, sessionId, sent);
+  // Un code ne sert qu'une fois.
+  await assert.rejects(auth.verifyPasswordCode(ctx, member, sessionId, sent), (error) => code(error) === "INVALID_CODE");
+  // La preuve ne vaut que pour la session qui l'a obtenue.
+  await assert.rejects(auth.changePassword(ctx, member, randomUUID(), { password: "nouveau-mot-de-passe-1" }, origin(80)), (error) => code(error) === "WRONG_PASSWORD");
+
+  await auth.changePassword(ctx, member, sessionId, { password: "nouveau-mot-de-passe-1" }, origin(80));
+  const relogged = await auth.login(ctx, { email: member.email, password: "nouveau-mot-de-passe-1" }, origin(81));
+  assert.equal(relogged.kind, "session");
+  // Et la preuve est consommée : un second changement redemande une preuve.
+  await assert.rejects(auth.changePassword(ctx, await fresh(member), sessionId, { password: "encore-un-autre-mot-2" }, origin(80)), (error) => code(error) === "WRONG_PASSWORD");
+});
+
 test("une adresse inconnue ne révèle rien à la demande de réinitialisation", async () => {
   const email = `inconnu-${randomUUID()}@exemple.mg`;
   await auth.forgotPassword(ctx, { email }, origin(80));

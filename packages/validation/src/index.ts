@@ -87,6 +87,7 @@ export const changePasswordSchema = z.object({
   // Premier mot de passe d'un compte Google : code envoyé par e-mail, ou de double authentification.
   code: z.string().trim().max(20).optional(),
 });
+export const passwordCodeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "code") });
 export const mfaCodeSchema = z.object({ code: z.string().trim().min(6, "code").max(20, "code") });
 export const mfaEnableSchema = mfaCodeSchema.extend({ password: z.string().max(128).optional(), emailCode: z.string().trim().max(20).optional() });
 export const reauthSchema = z.object({ password: z.string().max(128).optional(), code: z.string().trim().max(20).optional() });

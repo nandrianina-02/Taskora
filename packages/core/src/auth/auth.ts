@@ -456,15 +456,55 @@ export async function resetPassword(ctx: Context, input: { token: string; passwo
   await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
 }
 
+const PASSWORD_CODE_TTL = 600;
+const passwordCodeKey = (userId: string) => `password-code:${userId}`;
+// La preuve est liée à la session qui l'a obtenue : une autre session du même
+// compte, peut-être volée, ne peut pas s'en servir.
+const passwordProofKey = (userId: string, sessionId: string) => `password-proof:${userId}:${sessionId}`;
+
+/**
+ * Changement de mot de passe en trois temps depuis les paramètres : un code
+ * part à l'adresse du compte, il est vérifié, puis le nouveau mot de passe est
+ * enregistré. La preuve est la même que celle de la réinitialisation par
+ * e-mail, que tout membre peut déjà demander : ce parcours n'ouvre aucune
+ * porte de plus.
+ */
+export async function sendPasswordCode(ctx: Context, user: User): Promise<void> {
+  await enforceLimit(ctx.store, "password-code", user.id, 5, 3600);
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  await ctx.store.set(passwordCodeKey(user.id), sha256Hex(`password:${user.id}:${code}`), PASSWORD_CODE_TTL);
+  await queueEmail(ctx, { userId: user.id, to: user.email, locale: user.locale, template: "PASSWORD_CODE", params: { code } });
+}
+
+/** Vérifie le code et ouvre, pour cette session seulement, dix minutes pour choisir le mot de passe. */
+export async function verifyPasswordCode(ctx: Context, user: User, sessionId: string, code: string): Promise<void> {
+  // Un code à six chiffres se devine en un million d'essais : on en laisse dix par quart d'heure.
+  await enforceLimit(ctx.store, "password-code-check", user.id, 10, 900);
+  const key = passwordCodeKey(user.id);
+  const expected = await ctx.store.get<string>(key);
+  if (!expected || expected !== sha256Hex(`password:${user.id}:${code.replace(/\s/g, "")}`)) {
+    throw new DomainError("INVALID_CODE", "Code incorrect ou expiré", 401, { field: "code" });
+  }
+  await ctx.store.delete(key);
+  await ctx.store.set(passwordProofKey(user.id, sessionId), "1", PASSWORD_CODE_TTL);
+}
+
 export async function changePassword(ctx: Context, user: User, sessionId: string, input: { currentPassword?: string; password: string; code?: string }, origin: Origin): Promise<void> {
   await enforceLimit(ctx.store, "password-change", user.id, 10, 3600);
-  if (user.passwordHash && !(await verifyPassword(input.currentPassword ?? "", user.passwordHash)).valid) {
-    throw new DomainError("WRONG_PASSWORD", "Mot de passe actuel incorrect", 401, { field: "currentPassword" });
+  const proof = passwordProofKey(user.id, sessionId);
+  // Code e-mail déjà vérifié dans cette session : il tient lieu de mot de passe actuel.
+  const proven = (await ctx.store.get<string>(proof)) === "1";
+  if (!proven) {
+    if (user.passwordHash && !(await verifyPassword(input.currentPassword ?? "", user.passwordHash)).valid) {
+      throw new DomainError("WRONG_PASSWORD", "Mot de passe actuel incorrect", 401, { field: "currentPassword" });
+    }
+    // Premier mot de passe d'un compte Google : sans confirmation, une session
+    // volée s'en servirait ensuite pour passer toute réauthentification.
+    if (!user.passwordHash) await reauthenticate(ctx, user, { code: input.code });
   }
-  // Premier mot de passe d'un compte Google : sans confirmation, une session
-  // volée s'en servirait ensuite pour passer toute réauthentification.
-  if (!user.passwordHash) await reauthenticate(ctx, user, { code: input.code });
   await ctx.db.$transaction((tx) => applyPassword(ctx, tx, user, input.password, origin, "PASSWORD_CHANGED"));
+  // La preuve ne sert qu'une fois.
+  if (proven) await ctx.store.delete(proof);
   await revokeSessions(ctx, user.id, { except: sessionId, reason: "PASSWORD_CHANGED" });
   await notify(ctx, { userId: user.id, type: "SECURITY_PASSWORD_CHANGED", params: {}, link: "/app/support" });
 }

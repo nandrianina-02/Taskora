@@ -341,7 +341,7 @@ function QuickBar({
   return (
     <nav
       aria-label={t("quickNav")}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 select-none border-t border-line bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul
         className="mx-auto grid max-w-md"
@@ -420,7 +420,7 @@ export function AppShell({
           : "lg:grid-cols-[248px_minmax(0,1fr)]",
       )}
     >
-      <aside className="hidden border-r border-line bg-surface lg:block">
+      <aside className="hidden select-none border-r border-line bg-surface lg:block">
         <div className="sticky top-0 flex h-dvh flex-col">
           <div
             className={cn(
@@ -484,7 +484,7 @@ export function AppShell({
         </div>
       </aside>
       <div className="flex min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-16 select-none items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6 lg:px-8">
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger
               className="inline-flex size-9 items-center justify-center rounded-md text-ink-2 hover:bg-surface lg:hidden"

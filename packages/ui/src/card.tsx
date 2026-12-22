@@ -19,7 +19,7 @@ export function Card({
       className={cn(
         "rounded-lg border border-line bg-card shadow-card",
         interactive &&
-          "transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover focus-within:border-line-strong",
+          "select-none transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover focus-within:border-line-strong",
         className,
       )}
       {...props}

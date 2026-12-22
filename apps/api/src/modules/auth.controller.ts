@@ -4,7 +4,7 @@ import type { Response } from "express";
 import { auth, devices, DomainError, type Context, type Origin } from "@taskora/core";
 import type { User } from "@taskora/database";
 import { asLocale } from "@taskora/shared";
-import { changePasswordSchema, emailOnlySchema, googleCompleteSchema, loginSchema, mfaChallengeSchema, mfaEnableSchema, pageQuery, reauthSchema, registerSchema, resetPasswordSchema, tokenSchema, z } from "@taskora/validation";
+import { changePasswordSchema, emailOnlySchema, googleCompleteSchema, loginSchema, mfaChallengeSchema, mfaEnableSchema, pageQuery, passwordCodeSchema, reauthSchema, registerSchema, resetPasswordSchema, tokenSchema, z } from "@taskora/validation";
 import { CONTEXT, CurrentSession, DuringMaintenance, Filters, From, Id, Input, Me, Public } from "../http/decorators.js";
 import { clearSessionCookie, REFERRAL_COOKIE, sessionBody, setSessionCookie, type ApiRequest, type Session } from "../http/request.js";
 
@@ -166,6 +166,22 @@ export class AuthController {
   @HttpCode(204)
   async changePassword(@Me() user: User, @CurrentSession() session: Session, @Input(changePasswordSchema) body: z.output<typeof changePasswordSchema>, @From() origin: Origin): Promise<void> {
     await auth.changePassword(this.ctx, user, session.id, body, origin);
+  }
+
+  @ApiCookieAuth()
+  @Post("password/code")
+  @HttpCode(204)
+  @ApiOperation({ summary: "Envoie à l'adresse du compte un code pour changer de mot de passe" })
+  async passwordCode(@Me() user: User): Promise<void> {
+    await auth.sendPasswordCode(this.ctx, user);
+  }
+
+  @ApiCookieAuth()
+  @Post("password/verify")
+  @HttpCode(204)
+  @ApiOperation({ summary: "Vérifie ce code ; la session peut alors enregistrer un nouveau mot de passe pendant dix minutes" })
+  async passwordVerify(@Me() user: User, @CurrentSession() session: Session, @Input(passwordCodeSchema) body: z.output<typeof passwordCodeSchema>): Promise<void> {
+    await auth.verifyPasswordCode(this.ctx, user, session.id, body.code);
   }
 
   @ApiCookieAuth()

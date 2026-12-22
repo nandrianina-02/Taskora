@@ -108,10 +108,10 @@ export function LoginForm({ next, email, googleEnabled, siteKey }: { next: strin
           </Notice>
         ) : null}
         <Field label={t("login.email")} error={fieldError(errors.email?.message)}>
-          {(props) => <Input type="email" autoComplete="email" autoFocus={!email} className={AUTH_FIELD} {...props} {...form.register("email")} />}
+          {(props) => <Input type="email" autoComplete="email" className={AUTH_FIELD} {...props} {...form.register("email")} />}
         </Field>
         <Field label={t("login.password")} error={fieldError(errors.password?.message)}>
-          {(props) => <PasswordInput autoComplete="current-password" autoFocus={Boolean(email)} className={AUTH_FIELD} {...props} {...form.register("password")} />}
+          {(props) => <PasswordInput autoComplete="current-password" className={AUTH_FIELD} {...props} {...form.register("password")} />}
         </Field>
         <div className="-mt-2 text-right">
           <Link href="/forgot-password" className="rounded-sm text-sm font-medium text-accent hover:underline">
@@ -168,7 +168,7 @@ export function MfaStep({ challenge, next, onBack }: { challenge: string; next: 
       {signedIn ? <SignedIn text={tl("successMfa")} /> : null}
       {failure ? <FailureNotice failure={failure} /> : null}
       <Field label={t("code")} error={fieldError(form.formState.errors.code?.message)}>
-        {(props) => <Input inputMode="text" autoComplete="one-time-code" autoFocus className={`tabular tracking-[0.2em] ${AUTH_FIELD}`} maxLength={20} {...props} {...form.register("code")} />}
+        {(props) => <Input inputMode="text" autoComplete="one-time-code" className={`tabular tracking-[0.2em] ${AUTH_FIELD}`} maxLength={20} {...props} {...form.register("code")} />}
       </Field>
       <Button type="submit" size="lg" pending={pending || signedIn}>
         {t("submit")}

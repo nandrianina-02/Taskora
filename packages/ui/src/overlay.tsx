@@ -9,16 +9,24 @@ export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
 
-export function DialogContent({ className, children, title, description, closeLabel, wide, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
+export function DialogContent({ className, children, title, description, closeLabel, wide, onOpenAutoFocus, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
   return (
     <D.Portal>
       <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45" />
       <D.Content
         className={cn(
-          "animate-pop fixed left-1/2 top-[8vh] z-50 flex max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
+          "animate-pop fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
           wide ? "max-w-3xl" : "max-w-lg",
           className,
         )}
+        // Le focus entre dans la boîte (et y reste) sans se poser sur le premier
+        // champ : sur mobile, cela ouvrirait le clavier avant toute action.
+        onOpenAutoFocus={(event) => {
+          onOpenAutoFocus?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus({ preventScroll: true });
+        }}
         {...props}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
@@ -53,7 +61,7 @@ export function MenuContent({ className, align = "end", ...props }: ComponentPro
 }
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof M.Item>) {
-  return <M.Item className={cn("flex cursor-default select-none items-center gap-2.5 px-3 py-2 text-sm text-ink-2 outline-none data-[highlighted]:bg-surface data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted", className)} {...props} />;
+  return <M.Item className={cn("flex cursor-pointer select-none items-center gap-2.5 px-3 py-2 text-sm text-ink-2 outline-none data-[highlighted]:bg-surface data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted", className)} {...props} />;
 }
 
 export function MenuLabel({ className, ...props }: ComponentProps<typeof M.Label>) {

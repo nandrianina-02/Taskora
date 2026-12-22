@@ -40,7 +40,7 @@ export function ForgotForm({ siteKey }: { siteKey: string | null }) {
   return (
     <form onSubmit={submit} noValidate className="animate-rise stagger-1 flex flex-col gap-5">
       <Field label={t("email")} error={fieldError(form.formState.errors.email?.message)}>
-        {(props) => <Input type="email" autoComplete="email" autoFocus className={AUTH_FIELD} {...props} {...form.register("email")} />}
+        {(props) => <Input type="email" autoComplete="email" className={AUTH_FIELD} {...props} {...form.register("email")} />}
       </Field>
       <Captcha siteKey={siteKey} locale={locale} onToken={setCaptcha} />
       <Button type="submit" size="lg" pending={pending}>

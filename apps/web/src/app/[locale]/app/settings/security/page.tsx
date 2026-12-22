@@ -1,65 +1,202 @@
 "use client";
 
 import { Badge, Button, Dialog, DialogActions, DialogContent, Field, Input, Notice, cn, toast } from "@taskora/ui";
-import { changePasswordSchema, mfaEnableSchema } from "@taskora/validation";
-import { Ban, Copy, Download, KeyRound, LogOut, Monitor, ShieldCheck, ShieldOff } from "lucide-react";
+import { mfaEnableSchema, passwordSchema, z } from "@taskora/validation";
+import { Ban, Check, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldCheck, ShieldOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { PasswordInput } from "@/components/auth/parts";
 import { ConfirmAction } from "@/components/app/confirm";
 import { ErrorState, Pagination, RowsSkeleton } from "@/components/app/data";
-import { SettingsSection } from "@/components/member/settings";
+import { EditableBlock, FormActions, ResendCode, SettingsSection, useCooldown } from "@/components/member/settings";
 import { useAccount } from "@/components/member/shell";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { Account, Devices, MfaEnabled, MfaSetup, SecurityLog, Sessions } from "@/lib/api-types";
 import { countryLabel, date, relative } from "@/lib/format";
 import { applyServerErrors, useFieldError, useZodForm } from "@/lib/forms";
-import { invalidate, useAction, useApi } from "@/lib/hooks";
+import { invalidate, useAction, useApi, useErrorText } from "@/lib/hooks";
 import { useSearch } from "@/lib/search";
-import { ReauthFields, reauthKind } from "@/components/member/reauth";
+import { ReauthFields } from "@/components/member/reauth";
 
-function PasswordForm({ account }: { account: Account }) {
+type PasswordStep = "idle" | "send" | "code" | "new";
+
+const newPasswordSchema = z
+  .object({ password: passwordSchema, confirm: z.string() })
+  .refine((values) => values.password === values.confirm, { path: ["confirm"], message: "passwordMismatch" });
+
+/** Règles affichées pendant la saisie ; elles reprennent celles que l'API applique (passwordSchema). */
+function PasswordRules({ value }: { value: string }) {
+  const t = useTranslations("member.settings.security.password.rules");
+  const rules = [
+    { key: "length", ok: value.length >= 12 },
+    { key: "variety", ok: new Set(value).size >= 5 },
+    { key: "common", ok: value.length > 0 && passwordSchema.safeParse(value).success },
+  ] as const;
+  return (
+    <ul className="flex flex-col gap-1.5 text-[13px]" aria-label={t("title")}>
+      {rules.map((rule) => (
+        <li key={rule.key} className={cn("flex items-center gap-2 transition-colors duration-150", rule.ok ? "text-gain" : "text-muted")}>
+          {rule.ok ? <Check className="size-3.5 shrink-0" aria-hidden="true" /> : <Circle className="size-3.5 shrink-0" aria-hidden="true" />}
+          {t(rule.key)}
+          <span className="sr-only">{rule.ok ? t("met") : t("unmet")}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Changement de mot de passe en étapes : rien n'est demandé avant le clic, le
+ * champ du code n'apparaît qu'après un envoi réussi, et le nouveau mot de
+ * passe qu'après la vérification du code par l'API.
+ */
+function PasswordSection({ account }: { account: Account }) {
   const t = useTranslations("member.settings.security.password");
   const fieldError = useFieldError();
-  const { run, fail, pending } = useAction();
-  const form = useZodForm(changePasswordSchema, { currentPassword: "", password: "", code: "" });
+  const errorText = useErrorText();
+  const { attempt, run, fail, pending } = useAction();
+  const [step, setStep] = useState<PasswordStep>("idle");
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [remaining, startCooldown] = useCooldown();
+  const form = useZodForm(newPasswordSchema, { password: "", confirm: "" });
   const { errors } = form.formState;
-  const submit = form.handleSubmit(async (values) => {
+
+  const close = () => {
+    setStep("idle");
+    setCode("");
+    setCodeError(null);
+    setNotice(null);
+    form.reset();
+  };
+  const send = async () => {
+    if (await attempt(() => api("/auth/password/code", { method: "POST" }))) {
+      setStep("code");
+      setCodeError(null);
+      setNotice(null);
+      startCooldown();
+    }
+  };
+  const verify = async (event: FormEvent) => {
+    event.preventDefault();
+    const clean = code.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(clean)) {
+      setCodeError(fieldError("code") ?? null);
+      return;
+    }
     try {
-      await run(() => api("/auth/password", { body: { password: values.password, currentPassword: values.currentPassword || undefined, code: values.code || undefined } }), { quiet: true, success: t("done"), refresh: ["/users/me", "/auth/sessions"] });
-      form.reset();
+      await run(() => api("/auth/password/verify", { body: { code: clean } }), { quiet: true });
+      setStep("new");
     } catch (error) {
+      // Le code reste à corriger sur place : on ne revient pas en arrière.
+      setCodeError(errorText(error));
+    }
+  };
+  const save = form.handleSubmit(async (values) => {
+    try {
+      await run(() => api("/auth/password", { body: { password: values.password } }), { quiet: true, success: t("done"), refresh: ["/users/me", "/auth/sessions"] });
+      close();
+    } catch (error) {
+      // Preuve expirée (dix minutes) : il faut un nouveau code, on le dit et on revient à l'envoi.
+      if (error instanceof ApiError && error.code === "WRONG_PASSWORD") {
+        form.reset();
+        setCode("");
+        setStep("send");
+        setNotice(t("expired"));
+        return;
+      }
       if (!applyServerErrors(form as never, error)) fail(error);
     }
   });
+
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      {!account.hasPassword ? <p className="text-sm text-ink-2">{t("none")}</p> : null}
-      {account.hasPassword ? (
-        <Field label={t("current")} error={fieldError(errors.currentPassword?.message)}>
-          {(props) => <PasswordInput autoComplete="current-password" {...props} {...form.register("currentPassword")} />}
-        </Field>
-      ) : null}
-      <Field label={t("new")} error={fieldError(errors.password?.message)}>
-        {(props) => <PasswordInput autoComplete="new-password" {...props} {...form.register("password")} />}
-      </Field>
-      {/* Premier mot de passe d'un compte Google : il faut d'abord prouver son identité. */}
-      {!account.hasPassword ? (
-        <ReauthFields
-          kind={reauthKind(account)}
-          value={{ password: "", code: form.watch("code") ?? "" }}
-          onChange={(next) => form.setValue("code", next.code)}
-          errors={{ code: fieldError(errors.code?.message) }}
-        />
-      ) : null}
-      <div>
-        <Button type="submit" variant="secondary" pending={pending}>
-          <KeyRound />
-          {t("submit")}
-        </Button>
+    <EditableBlock
+      open={step !== "idle"}
+      onOpenChange={(open) => setStep(open ? "send" : "idle")}
+      summary={account.hasPassword ? t("body") : t("none")}
+      action={account.hasPassword ? t("open") : t("create")}
+      icon={<KeyRound />}
+    >
+      <div className="flex flex-col gap-4">
+        <Steps current={step === "send" ? 0 : step === "code" ? 1 : 2} labels={[t("steps.identity"), t("steps.code"), t("steps.password")]} />
+        {notice ? <Notice tone="warning">{notice}</Notice> : null}
+
+        {step === "send" ? (
+          <div className="animate-fade flex flex-col gap-4">
+            <p className="text-sm text-ink-2">
+              {t("sendBody")} <span className="font-medium text-ink">{account.email}</span>
+            </p>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void send();
+              }}
+            >
+              <FormActions onCancel={close} pending={pending} submit={<><Mail />{t("send")}</>} />
+            </form>
+          </div>
+        ) : null}
+
+        {step === "code" ? (
+          <form onSubmit={(event) => void verify(event)} noValidate className="animate-fade flex flex-col gap-4">
+            <p className="text-[13px] text-gain" aria-live="polite">
+              {t("sent", { email: account.email })}
+            </p>
+            <Field label={t("code")} error={codeError ?? undefined}>
+              {(props) => (
+                <Input
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  className="tabular w-40 tracking-[0.2em]"
+                  value={code}
+                  onChange={(event) => {
+                    setCode(event.target.value.replace(/\D/g, ""));
+                    setCodeError(null);
+                  }}
+                  {...props}
+                />
+              )}
+            </Field>
+            <div>
+              <ResendCode remaining={remaining} pending={pending} onResend={() => void send()} />
+            </div>
+            <FormActions onCancel={close} pending={pending} disabled={code.length !== 6} submit={t("verify")} />
+          </form>
+        ) : null}
+
+        {step === "new" ? (
+          <form onSubmit={save} noValidate className="animate-fade flex max-w-md flex-col gap-4">
+            <Field label={t("new")} error={fieldError(errors.password?.message)}>
+              {(props) => <PasswordInput autoComplete="new-password" {...props} {...form.register("password")} />}
+            </Field>
+            <Field label={t("confirm")} error={fieldError(errors.confirm?.message)}>
+              {(props) => <PasswordInput autoComplete="new-password" {...props} {...form.register("confirm")} />}
+            </Field>
+            <PasswordRules value={form.watch("password")} />
+            <FormActions onCancel={close} pending={pending} submit={t("save")} />
+          </form>
+        ) : null}
       </div>
-    </form>
+    </EditableBlock>
+  );
+}
+
+/** Repère d'étapes : numéro, libellé, et l'étape en cours annoncée aux lecteurs d'écran. */
+function Steps({ current, labels }: { current: number; labels: string[] }) {
+  return (
+    <ol className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+      {labels.map((label, index) => (
+        <li key={label} aria-current={index === current ? "step" : undefined} className={cn("flex items-center gap-2", index === current ? "font-medium text-ink" : index < current ? "text-gain" : "text-muted")}>
+          <span className={cn("flex size-5 items-center justify-center rounded-full border text-[11px]", index === current ? "border-accent text-accent" : index < current ? "border-gain" : "border-line")}>
+            {index < current ? <Check className="size-3" aria-hidden="true" /> : index + 1}
+          </span>
+          {label}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -235,6 +372,9 @@ function MfaSection({ account }: { account: Account }) {
             <Button type="submit" pending={pending}>
               {t("confirm")}
             </Button>
+            <Button type="button" variant="ghost" disabled={pending} onClick={() => setSetup(null)}>
+              {tCommon("cancel")}
+            </Button>
           </div>
         </form>
       </div>
@@ -382,7 +522,7 @@ export default function SecurityPage() {
   return (
     <div>
       <SettingsSection title={t("password.title")} index={0}>
-        <PasswordForm account={data} />
+        <PasswordSection account={data} />
       </SettingsSection>
       <SettingsSection title={t("mfa.title")} index={1}>
         <MfaSection account={data} />

@@ -3,7 +3,8 @@
 import { Button, Field, Input } from "@taskora/ui";
 import { Mail } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { ResendCode, useCooldown } from "@/components/member/settings";
 import { PasswordInput } from "@/components/auth/parts";
 import { api } from "@/lib/api";
 import { useAction } from "@/lib/hooks";
@@ -45,37 +46,51 @@ export function ReauthFields({
       </Field>
     );
   }
-  const code = (
+  const field = (
     <Field label={kind === "mfa" ? t("mfaCode") : t("emailCode")} hint={kind === "mfa" ? t("mfaHint") : undefined} error={errors?.code}>
       {(props) => <Input inputMode="numeric" autoComplete="one-time-code" maxLength={20} className="tabular" value={value.code} onChange={(event) => onChange({ ...value, code: event.target.value })} {...props} />}
     </Field>
   );
-  if (kind === "mfa") return code;
-  return (
-    <div className="flex flex-col gap-3">
-      <EmailCodeRequest />
-      {code}
-    </div>
-  );
+  if (kind === "mfa") return field;
+  return <EmailCode field={field} />;
 }
 
-/** Envoi du code e-mail ; l'API limite le nombre d'envois par heure. */
-function EmailCodeRequest() {
+/**
+ * Code envoyé par e-mail : le champ n'apparaît qu'après un envoi réussi, pour
+ * ne pas demander un code que le membre n'a pas encore reçu. L'API limite le
+ * nombre d'envois par heure ; le décompte évite d'atteindre cette limite.
+ */
+function EmailCode({ field }: { field: ReactNode }) {
   const t = useTranslations("member.reauth");
   const { attempt, pending } = useAction();
   const [sent, setSent] = useState(false);
+  const [remaining, startCooldown] = useCooldown();
   const send = async () => {
-    if (await attempt(() => api("/auth/reauth-code", { method: "POST" }))) setSent(true);
+    if (await attempt(() => api("/auth/reauth-code", { method: "POST" }))) {
+      setSent(true);
+      startCooldown();
+    }
   };
+  if (!sent) {
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <p className="text-[13px] text-muted">{t("why")}</p>
+        <Button type="button" size="sm" variant="secondary" pending={pending} onClick={() => void send()}>
+          <Mail />
+          {t("send")}
+        </Button>
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button type="button" size="sm" variant="secondary" pending={pending} onClick={() => void send()}>
-        <Mail />
-        {sent ? t("resend") : t("send")}
-      </Button>
-      <p className="text-[13px] text-muted" aria-live="polite">
-        {sent ? t("sent") : t("why")}
+    <div className="animate-fade flex flex-col gap-2">
+      <p className="text-[13px] text-gain" aria-live="polite">
+        {t("sent")}
       </p>
+      {field}
+      <div>
+        <ResendCode remaining={remaining} pending={pending} onResend={() => void send()} />
+      </div>
     </div>
   );
 }

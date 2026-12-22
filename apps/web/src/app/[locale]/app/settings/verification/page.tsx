@@ -7,6 +7,7 @@ import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { ErrorState, RowsSkeleton } from "@/components/app/data";
+import { ResendCode, useCooldown } from "@/components/member/settings";
 import { useAccount } from "@/components/member/shell";
 import { api } from "@/lib/api";
 import type { Account } from "@/lib/api-types";
@@ -44,6 +45,13 @@ function PhoneStep({ account }: { account: Account }) {
   const { run, attempt, pending } = useAction();
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
+  const [remaining, startCooldown] = useCooldown();
+  const send = () =>
+    void attempt(() => api("/users/me/phone/code", { method: "POST" }), { success: t("codeSent") }).then((ok) => {
+      if (!ok) return;
+      setSent(true);
+      startCooldown();
+    });
   if (!account.phone) {
     return (
       <NextLink href={`/${locale}/app/settings`} className="text-accent hover:underline">
@@ -61,11 +69,7 @@ function PhoneStep({ account }: { account: Account }) {
             variant="secondary"
             size="sm"
             pending={pending}
-            onClick={() =>
-              void attempt(() => api("/users/me/phone/code", { method: "POST" }), { success: t("codeSent") }).then((ok) => {
-                if (ok) setSent(true);
-              })
-            }
+            onClick={send}
           >
             {t("sendCode")}
           </Button>
@@ -85,6 +89,9 @@ function PhoneStep({ account }: { account: Account }) {
           <Button type="submit" size="sm" pending={pending} disabled={code.length !== 6}>
             {t("confirm")}
           </Button>
+          <div className="basis-full">
+            <ResendCode remaining={remaining} pending={pending} onResend={send} />
+          </div>
         </form>
       )}
     </div>
