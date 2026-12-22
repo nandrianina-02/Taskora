@@ -303,27 +303,31 @@ export function Pagination({
   perPage,
   total,
   onPage,
+  count = true,
 }: {
   page: number;
   perPage: number;
   total: number;
   onPage: (page: number) => void;
+  /** Faux quand la page affiche déjà le nombre de résultats au-dessus de la liste. */
+  count?: boolean;
 }) {
   const t = useTranslations("common");
   const pages = Math.max(1, Math.ceil(total / perPage));
   if (pages <= 1)
-    return (
+    return count ? (
       <p className="mt-4 text-[13px] text-muted">
         {t("results", { count: total })}
       </p>
-    );
+    ) : null;
   return (
     <nav
       className="mt-4 flex items-center justify-between gap-4"
       aria-label={t("page", { page, pages })}
     >
       <p className="text-[13px] text-muted">
-        {t("results", { count: total })} · {t("page", { page, pages })}
+        {count ? `${t("results", { count: total })} · ` : null}
+        {t("page", { page, pages })}
       </p>
       <div className="flex gap-2">
         <Button

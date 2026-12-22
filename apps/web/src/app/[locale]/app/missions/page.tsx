@@ -61,14 +61,17 @@ const ACTIVE_STATUSES = "STARTED,SUBMITTED,PENDING";
  * Catégories en puces au-dessus de la grille : c'est le filtre qu'on change
  * le plus, il se voit et se touche sans ouvrir de liste.
  */
-function CategoryChips() {
+function CategoryChips({ available }: { available?: string[] }) {
   const t = useTranslations("member.missions.filters");
   const tCategory = useTranslations("categories");
   const { get, set } = useSearch();
   const current = get("category");
   const chips = [
     { code: "", label: t("allChips"), icon: LayoutGrid },
-    ...CATEGORIES.map((code) => ({
+    // La catégorie choisie reste affichée même vide, sinon on ne pourrait plus la désélectionner.
+    ...CATEGORIES.filter(
+      (code) => !available || available.includes(code) || code === current,
+    ).map((code) => ({
       code,
       label: tCategory(code),
       icon: CATEGORY_ICONS[code] ?? LayoutGrid,
@@ -240,7 +243,7 @@ function Catalog() {
   const data = offers.data;
   return (
     <>
-      <CategoryChips />
+      <CategoryChips available={data?.categories} />
       <Filters total={data?.total} />
       {data && !data.countryOpen ? (
         <Notice tone="info" className="mb-6">
@@ -263,6 +266,7 @@ function Catalog() {
             page={data.page}
             perPage={data.perPage}
             total={data.total}
+            count={false}
             onPage={(next) => set({ page: next }, { keepPage: true })}
           />
         </div>

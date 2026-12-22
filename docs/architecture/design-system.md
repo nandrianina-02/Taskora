@@ -60,7 +60,27 @@ Tous exportés par `@taskora/ui`.
 | `Badge` | Statut discret. Tons `neutral`, `info`, `success`, `warning`, `danger`, `highlight`, `violet`. |
 | `Dialog*`, `Menu*`, `Switch` | Dialogue, menu ancré, interrupteur. |
 | `toast` / `Toaster` | Notification passagère après une action qui a abouti ou échoué. |
-| `Skeleton`, `Loader`, `Spinner`, `EmptyState` | Chargement et état vide. |
+| `Skeleton`, `Loader`, `Spinner`, `EmptyState` | Chargement et état vide. Dans une `Card`, `EmptyState` perd ses filets pour ne pas doubler le bord de la carte. |
+| `Card`, `CardHeader` | Surface `bg-card`, filet fin, rayon modéré, ombre `shadow-card`. `interactive` ajoute au survol un déplacement d'un pixel et l'ombre `shadow-card-hover`. `CardHeader` : titre, description et action, séparés du contenu par un filet. |
+| `Segmented` | Choix exclusif court (période d'un graphique, plage d'analyse) en boutons `aria-pressed`. |
+
+Composants de l'application, dans `apps/web/src/components` :
+
+| Composant | Rôle |
+|---|---|
+| `AppShell` (`app/shell.tsx`) | Barre latérale repliable sur grand écran (choix gardé dans le navigateur), fil d'Ariane, barre d'accès rapide en bas d'écran sur mobile. Partagée par l'espace membre et l'administration. |
+| `PageHeader`, `StatCard`, `Metrics`, `TabNav`, `Details` (`app/page.tsx`) | Titre de page ; indicateur en carte (icône, valeur, précision, lien facultatif) ; bande de chiffres ; onglets reliés à des adresses ; liste libellé-valeur. |
+| `OfferCard`, `OfferGrid` (`member/offers.tsx`) | Carte de mission homogène : visuel, titre, partenaire, description, catégorie, durée, récompense en `text-highlight`, « Commencer ». |
+| `SettingsSection` (`member/settings.tsx`) | Rubrique de réglages : intitulé à gauche, contrôle à droite. |
+
+Couleurs de valeur : `text-gain` pour un gain ou une opération réussie,
+`text-highlight` pour une récompense ou un point à regarder, `text-danger`
+pour une erreur. Un crédit, un débit et une opération en attente se
+distinguent aussi par une icône et un libellé : jamais par la couleur seule.
+
+Les chiffres affichés viennent toujours de l'API. L'assistant de
+l'administration (`admin/screens/assistant.tsx`) applique des seuils écrits
+dans le code et ne propose que des liens : il ne déclenche aucune écriture.
 
 Messages : on n'affiche une confirmation qu'après une action réellement
 aboutie. Un échec réseau ne doit jamais produire « lien envoyé ».

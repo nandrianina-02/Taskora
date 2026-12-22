@@ -74,7 +74,7 @@ async function assertCountryOpen(ctx: Context, code: string): Promise<void> {
 
 export async function listOffers(ctx: Context, viewer: Viewer, query: z.output<typeof offersQuery>, locale: Locale) {
   const country = await ctx.db.country.findUnique({ where: { code: viewer.user.country } });
-  const empty = { items: [] as OfferView[], total: 0, page: query.page, perPage: query.perPage, countryOpen: Boolean(country?.enabled), partners: [] as Array<{ slug: string; name: string }> };
+  const empty = { items: [] as OfferView[], total: 0, page: query.page, perPage: query.perPage, countryOpen: Boolean(country?.enabled), partners: [] as Array<{ slug: string; name: string }>, categories: [] as string[] };
   if (!country?.enabled) return empty;
 
   const base = await eligibility(ctx, viewer);
@@ -97,16 +97,19 @@ export async function listOffers(ctx: Context, viewer: Viewer, query: z.output<t
     recommended: [{ featured: "desc" as const }, { completions: "desc" as const }, { rewardMicros: "desc" as const }],
   }[query.sort];
 
-  const [rows, total, partners] = await Promise.all([
+  const [rows, total, partners, categories] = await Promise.all([
     ctx.db.offer.findMany({ where, orderBy: [...orderBy, { id: "asc" }], skip: (query.page - 1) * query.perPage, take: query.perPage, include: { partner: { select: PARTNER_FIELDS } } }),
     ctx.db.offer.count({ where }),
     ctx.db.partner.findMany({ where: { offers: { some: base } }, select: { slug: true, name: true }, orderBy: { name: "asc" } }),
+    // Catégories où le membre a au moins une mission : un filtre qui ne peut rien donner
+    // (catégorie vide, vidéos désactivées) n'est pas proposé.
+    ctx.db.offer.groupBy({ by: ["categoryCode"], where: base }),
   ]);
   if (rows.length) {
     // Compteur d'affichages : approximatif par nature, il ne retarde pas la réponse.
     void ctx.db.offer.updateMany({ where: { id: { in: rows.map((row) => row.id) } }, data: { impressions: { increment: 1 } } }).catch(() => undefined);
   }
-  return { items: rows.map((row) => offerView(row, locale)), total, page: query.page, perPage: query.perPage, countryOpen: true, partners };
+  return { items: rows.map((row) => offerView(row, locale)), total, page: query.page, perPage: query.perPage, countryOpen: true, partners, categories: categories.map((row) => row.categoryCode) };
 }
 
 export async function getOffer(ctx: Context, viewer: Viewer, id: string, locale: Locale) {
