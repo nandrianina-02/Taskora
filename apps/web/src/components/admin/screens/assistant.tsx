@@ -5,7 +5,6 @@ import {
   Card,
   CardHeader,
   Segmented,
-  Tip,
   cn,
   stagger,
 } from "@taskora/ui";
@@ -113,17 +112,7 @@ export function AssistantScreen() {
   return (
     <>
       <PageHeader
-        title={
-          <span className="inline-flex flex-wrap items-center gap-3">
-            {t("title")}
-            {/* Mention courte ; le détail reste à portée de survol ou de clavier. */}
-            <Tip content={t("readOnlyBody")}>
-              <button type="button" className="rounded-sm border border-line px-2 py-0.5 font-sans text-xs font-medium tracking-normal text-muted transition-colors hover:text-ink">
-                {t("readOnlyTitle")}
-              </button>
-            </Tip>
-          </span>
-        }
+        title={t("title")}
         description={t("description")}
         actions={
           <Segmented<Range>
@@ -145,7 +134,6 @@ export function AssistantScreen() {
           <Card className="animate-rise stagger-1 self-start">
             <CardHeader
               title={t("findings.title")}
-              description={t("findings.hint")}
               action={
                 sorted.length ? (
                   <Badge
@@ -235,7 +223,6 @@ export function AssistantScreen() {
               <Card className="animate-rise stagger-3">
                 <CardHeader
                   title={t("reports.title")}
-                  description={t("reports.hint")}
                 />
                 <ul className="divide-y divide-line">
                   {(

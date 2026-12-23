@@ -1,7 +1,8 @@
 "use client";
 
 import { Button, Checkbox, cn, stagger } from "@taskora/ui";
-import { Bell, BellOff, BellRing, CheckCheck, ChevronRight } from "lucide-react";
+import { NOTIFICATION_TYPES } from "@taskora/shared";
+import { Banknote, Bell, BellOff, BellRing, CheckCheck, ChevronRight, Coins, Compass, LifeBuoy, ShieldCheck, UserPlus, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -14,6 +15,25 @@ import { useMounted } from "@/lib/client";
 import { relative } from "@/lib/format";
 import { invalidate, useAction, useApi } from "@/lib/hooks";
 import { useSearch } from "@/lib/search";
+
+/** Repère de chaque famille d'avis : il dit de quoi parle l'avis avant qu'on le lise. */
+const GROUP_MARK: Record<string, { icon: LucideIcon; tone: string }> = {
+  missions: { icon: Compass, tone: "bg-accent-soft text-accent" },
+  rewards: { icon: Coins, tone: "bg-gain-soft text-gain" },
+  withdrawals: { icon: Banknote, tone: "bg-highlight-soft text-highlight" },
+  security: { icon: ShieldCheck, tone: "bg-sunken text-ink-2" },
+  support: { icon: LifeBuoy, tone: "bg-sunken text-ink-2" },
+  referrals: { icon: UserPlus, tone: "bg-violet/12 text-violet" },
+};
+
+/** Jour de rattachement d'un avis : aujourd'hui, hier ou plus ancien, dans le fuseau du navigateur. */
+function dayOf(at: string | Date): "today" | "yesterday" | "earlier" {
+  const day = new Date(at);
+  const today = new Date();
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((start(today) - start(day)) / 86_400_000);
+  return diff <= 0 ? "today" : diff === 1 ? "yesterday" : "earlier";
+}
 
 function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
   const padded = (base64 + "=".repeat((4 - (base64.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/");
@@ -165,23 +185,38 @@ export default function NotificationsPage() {
         <Empty icon={<Bell />} title={t("empty")} />
       ) : (
         <div className={cn("transition-opacity", list.stale && "opacity-50")}>
-          <ul className="border-t border-line">
-            {data.items.map((item, index) => {
-              const href = notificationHref(item.link, locale);
-              return (
-                <li key={item.id} className={cn("animate-fade border-b border-line", stagger(index))}>
-                  <button type="button" onClick={() => void open(item)} className="group flex w-full items-start gap-4 py-4 text-left hover:bg-surface sm:px-2">
-                    <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", item.readAt ? "bg-transparent" : "bg-accent")} aria-hidden="true" />
-                    <span className="min-w-0 flex-1">
-                      <span className={cn("block text-[15px]", item.readAt ? "text-ink-2" : "font-medium text-ink")}>{text(item)}</span>
-                      <span className="mt-0.5 block text-[13px] text-muted">{relative(item.createdAt, locale)}</span>
-                    </span>
-                    {href ? <ChevronRight className="mt-1 size-4 shrink-0 text-muted" aria-label={t("open")} /> : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Groupés par jour : on voit d'un coup ce qui est nouveau. */}
+          {(["today", "yesterday", "earlier"] as const).map((day) => {
+            const items = data.items.filter((item) => dayOf(item.createdAt) === day);
+            if (!items.length) return null;
+            return (
+              <section key={day} className="mb-6">
+                <h2 className="mb-2 font-sans text-sm font-semibold tracking-normal text-ink-2">{t(`days.${day}`)}</h2>
+                <ul className="border-t border-line">
+                  {items.map((item, index) => {
+                    const href = notificationHref(item.link, locale);
+                    const mark = GROUP_MARK[NOTIFICATION_TYPES[item.type as keyof typeof NOTIFICATION_TYPES] ?? ""] ?? { icon: Bell, tone: "bg-sunken text-ink-2" };
+                    const Icon = mark.icon;
+                    return (
+                      <li key={item.id} className={cn("animate-fade border-b border-line", stagger(Math.min(index, 6)))}>
+                        <button type="button" onClick={() => void open(item)} className="group flex w-full items-start gap-4 py-4 text-left transition-colors hover:bg-surface sm:px-2">
+                          <span className={cn("relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full", mark.tone)}>
+                            <Icon className="size-4" aria-hidden="true" />
+                            {item.readAt ? null : <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-canvas bg-accent" aria-hidden="true" />}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className={cn("block text-[15px]", item.readAt ? "text-ink-2" : "font-medium text-ink")}>{text(item)}</span>
+                            <span className="mt-0.5 block text-[13px] text-muted">{relative(item.createdAt, locale)}</span>
+                          </span>
+                          {href ? <ChevronRight className="mt-2 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-label={t("open")} /> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
           <Pagination page={data.page} perPage={data.perPage} total={data.total} onPage={(next) => set({ page: next }, { keepPage: true })} />
         </div>
       )}

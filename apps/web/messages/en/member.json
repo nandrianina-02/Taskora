@@ -593,6 +593,11 @@
         "DATA_EXPORT_READY": "Your data export is ready.",
         "OTHER": "New message on your account.",
         "DELETION_CANCELLED": "The scheduled deletion of your account is cancelled."
+      },
+      "days": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "earlier": "Earlier"
       }
     },
     "support": {

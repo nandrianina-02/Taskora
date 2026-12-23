@@ -753,7 +753,9 @@
         "verifications": "Pending verifications",
         "adjustments": "Adjustments to approve",
         "failedWebhooks": "Failed webhooks",
-        "partnersDown": "Disconnected partners"
+        "partnersDown": "Disconnected partners",
+        "allClear": "Nothing to handle right now.",
+        "idle": "{count, plural, one {# empty queue} other {# empty queues}}"
       },
       "trends": "Trends",
       "series": {
@@ -1720,8 +1722,6 @@
         "7d": "7 days",
         "30d": "30 days"
       },
-      "readOnlyTitle": "Read only",
-      "readOnlyBody": "The assistant reads the figures and points to where to look. It changes no balance, payment or setting.",
       "open": "Open",
       "severity": {
         "critical": "Critical",
@@ -1730,7 +1730,6 @@
       },
       "findings": {
         "title": "Points of attention",
-        "hint": "Sorted from most serious to most routine, against fixed thresholds.",
         "count": "{count, plural, one {# item} other {# items}}",
         "none": "Nothing unusual in this period.",
         "noneHint": "No threshold is crossed and no queue is waiting."
@@ -1741,8 +1740,8 @@
           "7d": "Last seven days, compared with the seven before.",
           "30d": "Last thirty days, compared with the thirty before."
         },
-        "members": "{count} new members; {active} members opened at least one mission.",
-        "membersChange": "{count} new members ({change} versus the previous period); {active} members opened at least one mission.",
+        "members": "{count, plural, =0 {No new members} one {# new member} other {# new members}}; {active, plural, =0 {no member opened a mission} one {# member opened at least one mission} other {# members opened at least one mission}}.",
+        "membersChange": "{count, plural, one {# new member} other {# new members}} ({change} versus the previous period); {active, plural, =0 {no member opened a mission} one {# member opened at least one mission} other {# members opened at least one mission}}.",
         "conversions": "{approved} confirmed conversions, {pending} pending, {rejected} rejected.",
         "money": "Confirmed partner revenue: {revenue}. Members' share: {rewards}. Taskora margin: {margin}.",
         "moneyChange": "Confirmed partner revenue: {revenue}. Members' share: {rewards}. Taskora margin: {margin} ({change} versus the previous period).",
@@ -1750,7 +1749,6 @@
       },
       "reports": {
         "title": "Reports",
-        "hint": "To go further than the summary.",
         "exports": "Exports and scheduled reports",
         "partners": "Partner analysis",
         "users": "Member funnel and cohorts",

@@ -4,6 +4,7 @@ import { Card, CardHeader, Input, Select, cn, stagger } from "@taskora/ui";
 import {
   ArrowDownRight,
   ArrowUpRight,
+  CheckCheck,
   ChevronRight,
 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
@@ -13,7 +14,6 @@ import {
   Metric,
   Metrics,
   PageHeader,
-  StatCard,
 } from "@/components/app/page";
 import {
   DataTable,
@@ -154,9 +154,10 @@ export function OverviewScreen() {
       {!data && !error ? <RowsSkeleton rows={6} /> : null}
       {data ? (
         <div className="flex flex-col gap-8">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {/* Huit chiffres en une bande découpée par des filets, plutôt que huit cartes identiques. */}
+          <Metrics className="sm:grid-cols-2 lg:grid-cols-4">
             {[
-              <StatCard
+              <Metric
                 key="members"
                 label={t("kpi.members")}
                 value={count(data.users.total)}
@@ -171,13 +172,13 @@ export function OverviewScreen() {
                 }
                 href={session.can("users.read") ? "/admin/users" : undefined}
               />,
-              <StatCard
+              <Metric
                 key="active"
                 label={t("kpi.activeUsers")}
                 value={count(data.users.active)}
                 hint={t("kpi.activeHint")}
               />,
-              <StatCard
+              <Metric
                 key="revenue"
                 label={t("kpi.revenue")}
                 value={usd(data.money.confirmedMicros, locale)}
@@ -185,7 +186,7 @@ export function OverviewScreen() {
                   received: usd(data.money.receivedMicros, locale),
                 })}
               />,
-              <StatCard
+              <Metric
                 key="rewards"
                 label={t("kpi.rewards")}
                 value={usd(data.money.userMicros, locale)}
@@ -194,7 +195,7 @@ export function OverviewScreen() {
                   total: data.conversions.total,
                 })}
               />,
-              <StatCard
+              <Metric
                 key="withdrawals"
                 label={t("kpi.pendingWithdrawals")}
                 value={count(data.queues.withdrawals)}
@@ -210,7 +211,7 @@ export function OverviewScreen() {
                     : undefined
                 }
               />,
-              <StatCard
+              <Metric
                 key="margin"
                 label={t("kpi.margin")}
                 value={usd(data.money.commissionMicros, locale)}
@@ -222,14 +223,14 @@ export function OverviewScreen() {
                   />
                 }
               />,
-              <StatCard
+              <Metric
                 key="missions"
                 label={t("kpi.missions")}
                 value={count(data.catalog.available)}
                 hint={t("kpi.missionsHint")}
                 href={session.can("offers.read") ? "/admin/offers" : undefined}
               />,
-              <StatCard
+              <Metric
                 key="partners"
                 label={t("kpi.integrations")}
                 value={t("kpi.integrationsValue", {
@@ -248,15 +249,8 @@ export function OverviewScreen() {
                   session.can("partners.read") ? "/admin/partners" : undefined
                 }
               />,
-            ].map((card, index) => (
-              <div
-                key={card.key}
-                className={cn("animate-rise", stagger(index))}
-              >
-                {card}
-              </div>
-            ))}
-          </div>
+            ]}
+          </Metrics>
 
           <QueuesBlock queues={data.queues} />
 
@@ -560,13 +554,19 @@ function QueuesBlock({ queues }: { queues: Queues }) {
       urgent: true,
     },
   ];
-  // Ce qui attend une action passe en tête ; les files vides restent accessibles, en retrait.
-  const visible = items
-    .filter((item) => session.can(item.need))
-    .sort((a, b) => Number(b.count > 0) - Number(a.count > 0));
+  // Seules les files qui attendent une action s'affichent ; les files vides restent à un clic, repliées.
+  const allowed = items.filter((item) => session.can(item.need));
+  const visible = allowed.filter((item) => item.count > 0);
+  const idle = allowed.filter((item) => item.count === 0);
   return (
     <Card className="animate-rise stagger-1">
       <CardHeader title={tTitle("queuesTitle")} />
+      {visible.length === 0 ? (
+        <p className="flex items-center gap-2 px-5 pt-4 text-sm text-ink-2">
+          <CheckCheck className="size-4 text-gain" aria-hidden="true" />
+          {t("allClear")}
+        </p>
+      ) : null}
       <ul className="grid px-5 pb-1 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-3">
         {visible.map((item, index) => (
           <li
@@ -612,6 +612,23 @@ function QueuesBlock({ queues }: { queues: Queues }) {
           </li>
         ))}
       </ul>
+      {idle.length ? (
+        <details className="group px-5 pb-4 pt-2">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
+            {t("idle", { count: idle.length })}
+          </summary>
+          <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">
+            {idle.map((item) => (
+              <li key={item.key}>
+                <NextLink href={to(item.href)} className="text-[13px] text-muted hover:text-ink hover:underline">
+                  {t(item.key as Parameters<typeof t>[0])}
+                </NextLink>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </Card>
   );
 }

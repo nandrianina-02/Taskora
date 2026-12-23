@@ -593,6 +593,11 @@
         "DATA_EXPORT_READY": "L'export de vos données est prêt.",
         "OTHER": "Nouveau message sur votre compte.",
         "DELETION_CANCELLED": "La suppression programmée de votre compte est annulée."
+      },
+      "days": {
+        "today": "Aujourd'hui",
+        "yesterday": "Hier",
+        "earlier": "Plus ancien"
       }
     },
     "support": {

@@ -753,7 +753,9 @@
         "verifications": "Vérifications en attente",
         "adjustments": "Ajustements à approuver",
         "failedWebhooks": "Notifications en échec",
-        "partnersDown": "Partenaires déconnectés"
+        "partnersDown": "Partenaires déconnectés",
+        "allClear": "Rien à traiter pour le moment.",
+        "idle": "{count, plural, one {# file vide} other {# files vides}}"
       },
       "trends": "Évolution",
       "series": {
@@ -1720,8 +1722,6 @@
         "7d": "7 jours",
         "30d": "30 jours"
       },
-      "readOnlyTitle": "Lecture seule",
-      "readOnlyBody": "L'assistant consulte les chiffres et indique où regarder. Il ne modifie aucun solde, aucun paiement ni aucun réglage.",
       "open": "Ouvrir",
       "severity": {
         "critical": "Critique",
@@ -1730,7 +1730,6 @@
       },
       "findings": {
         "title": "Points d'attention",
-        "hint": "Classés du plus grave au plus courant, selon des seuils fixes.",
         "count": "{count, plural, one {# point} other {# points}}",
         "none": "Rien d'anormal sur la période.",
         "noneHint": "Aucun seuil n'est franchi et aucune file n'attend de traitement."
@@ -1741,8 +1740,8 @@
           "7d": "Sept derniers jours, comparés aux sept précédents.",
           "30d": "Trente derniers jours, comparés aux trente précédents."
         },
-        "members": "{count} nouveaux membres ; {active} membres ont ouvert au moins une mission.",
-        "membersChange": "{count} nouveaux membres ({change} par rapport à la période précédente) ; {active} membres ont ouvert au moins une mission.",
+        "members": "{count, plural, =0 {Aucun nouveau membre} one {# nouveau membre} other {# nouveaux membres}} ; {active, plural, =0 {aucun membre n'a ouvert de mission} one {# membre a ouvert au moins une mission} other {# membres ont ouvert au moins une mission}}.",
+        "membersChange": "{count, plural, one {# nouveau membre} other {# nouveaux membres}} ({change} par rapport à la période précédente) ; {active, plural, =0 {aucun membre n'a ouvert de mission} one {# membre a ouvert au moins une mission} other {# membres ont ouvert au moins une mission}}.",
         "conversions": "{approved} conversions confirmées, {pending} en attente, {rejected} refusées.",
         "money": "Revenus partenaires confirmés : {revenue}. Part versée aux membres : {rewards}. Marge Taskora : {margin}.",
         "moneyChange": "Revenus partenaires confirmés : {revenue}. Part versée aux membres : {rewards}. Marge Taskora : {margin} ({change} par rapport à la période précédente).",
@@ -1750,7 +1749,6 @@
       },
       "reports": {
         "title": "Rapports",
-        "hint": "Pour aller plus loin que la synthèse.",
         "exports": "Exports et rapports programmés",
         "partners": "Analyse par partenaire",
         "users": "Parcours et cohortes de membres",
