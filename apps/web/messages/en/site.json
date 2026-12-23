@@ -64,7 +64,9 @@
         "count": "{count, plural, =0 {No active missions} one {# active mission} other {# active missions}}",
         "types": "Mission types",
         "emptyTitle": "No missions available right now",
-        "emptyBody": "New missions will be added soon. Create your account now to discover the ones open in your country."
+        "emptyBody": "New missions will be added soon. Create your account now to discover the ones open in your country.",
+        "filter": "Filter missions by type",
+        "all": "All"
       },
       "rewards": {
         "title": "Tracking your rewards",
@@ -85,7 +87,16 @@
       "payouts": {
         "title": "Withdraw your rewards",
         "lead": "The methods offered depend on your country. A method only opens after a first real transfer has succeeded.",
-        "all": "All payout methods"
+        "all": "All payout methods",
+        "estimator": {
+          "title": "Estimate a withdrawal",
+          "amount": "Drag to choose the amount withdrawn.",
+          "fee": "Fee",
+          "net": "You receive",
+          "below": "Minimum {amount}",
+          "above": "Maximum {amount}",
+          "note": "Calculated with the fees published above, in dollars, before conversion into the method's currency."
+        }
       },
       "stats": {
         "title": "Taskora in figures",

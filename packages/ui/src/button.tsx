@@ -4,8 +4,9 @@ import type { ComponentProps } from "react";
 import { cn } from "./cn";
 import { Spinner } from "./loader";
 
+// Une flèche vers la droite avance d'un cran au survol : le bouton annonce qu'il mène quelque part.
 export const buttonStyles = cva(
-  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,border-color,color,transform] duration-(--motion-control) active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap rounded-md font-medium transition-[background-color,border-color,color,transform] duration-(--motion-control) active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress [&_svg]:size-4 [&_svg]:shrink-0 [&_.lucide-arrow-right]:transition-transform [&_.lucide-arrow-right]:duration-(--motion-control) hover:[&_.lucide-arrow-right]:translate-x-0.5",
   {
     variants: {
       variant: {

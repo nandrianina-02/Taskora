@@ -47,24 +47,8 @@ function availability(countries: string[], locale: string, labels: { everywhere:
  * Les types de missions en cartes illustrées : chaque catégorie a sa scène
  * et sa couleur. Le compteur n'apparaît que s'il y a des missions actives.
  */
-export async function CategoryGrid({ categories, locale, compact = false }: { categories: PublicCategories; locale: string; compact?: boolean }) {
+export async function CategoryGrid({ categories, locale }: { categories: PublicCategories; locale: string }) {
   const t = await getTranslations("site.home.missions");
-  // Sous une vitrine de missions, les mêmes scènes en grand feraient doublon : une rangée de vignettes suffit.
-  if (compact) {
-    return (
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-        {categories.map((category, index) => (
-          <li key={category.code} className={`animate-fade ${stagger(Math.min(index + 1, 6))} flex items-center gap-3 rounded-lg border border-line bg-card p-2.5`}>
-            <CategoryArt code={category.code} square className="size-11 shrink-0 rounded-md" />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
-              {category.activeOffers > 0 ? <p className="tabular text-xs text-muted">{t("count", { count: category.activeOffers })}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ul>
-    );
-  }
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       {categories.map((category, index) => (
@@ -83,17 +67,19 @@ export async function CategoryGrid({ categories, locale, compact = false }: { ca
 }
 
 /**
- * Quelques missions réellement actives, en cartes. Le lien mène à la fiche
- * dans l'espace membre : un visiteur passe d'abord par la connexion.
+ * Quelques missions réellement actives, en cartes rendues côté serveur ; le
+ * filtre par type (MissionExplorer) choisit ensuite lesquelles montrer. Le
+ * lien mène à la fiche dans l'espace membre : un visiteur passe d'abord par
+ * la connexion.
  */
-export async function OfferShowcase({ offers, categories, locale }: { offers: PublicOffers; categories: PublicCategories | null; locale: string }) {
+export async function offerCards({ offers, categories, locale }: { offers: PublicOffers; categories: PublicCategories | null; locale: string }) {
   const t = await getTranslations("site.home.available");
   const names = new Map((categories ?? []).map((category) => [category.code, locale === "fr" ? category.nameFr : category.nameEn]));
   const labels = { everywhere: t("everywhere"), many: (count: number) => t("countries", { count }) };
-  return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {offers.map((offer, index) => (
-        <li key={offer.id} className={`animate-rise ${stagger(Math.min(index + 1, 6))}`}>
+  return offers.map((offer) => ({
+    id: offer.id,
+    category: offer.category,
+    node: (
           <MissionCard
             href={`/${locale}/app/missions/${offer.id}`}
             code={offer.category}
@@ -106,10 +92,8 @@ export async function OfferShowcase({ offers, categories, locale }: { offers: Pu
             partner={offer.partner.internal ? null : offer.partner.name}
             variable={[offer.variableReward ? t("variable") : null, availability(offer.countries, locale, labels)].filter(Boolean).join(" · ")}
           />
-        </li>
-      ))}
-    </ul>
-  );
+    ),
+  }));
 }
 
 /**

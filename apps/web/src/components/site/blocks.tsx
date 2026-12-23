@@ -35,7 +35,7 @@ export function PageIntro({ title, lead, children }: { title: string; lead?: Rea
  */
 export function Section({ title, lead, children, className, id, reveal = true }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string; reveal?: boolean }) {
   return (
-    <section id={id} data-reveal={reveal ? "" : undefined} className={cn("border-b border-line", className)}>
+    <section id={id} data-reveal={reveal ? "" : undefined} suppressHydrationWarning className={cn("border-b border-line", className)}>
       <div className="grid site-container gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16 lg:py-20">
         <div className="animate-rise">
           <h2 className="text-[1.75rem] font-bold leading-[1.1] tracking-[-0.02em] text-ink sm:text-[2.25rem]">{title}</h2>

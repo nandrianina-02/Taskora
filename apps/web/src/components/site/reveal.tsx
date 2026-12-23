@@ -19,6 +19,10 @@ const SELECTOR = "[data-reveal]:not([data-revealed])";
  * l'affichage, et la navigation côté client remplace le contenu sans
  * recharger la page. Un MutationObserver confie donc à l'IntersectionObserver
  * chaque bloc qui apparaît, au lieu de ne voir que ceux du premier rendu.
+ *
+ * data-revealed est posé hors de React, parfois avant que la partie de page
+ * concernée ait fini de s'hydrater : chaque élément data-reveal porte donc
+ * suppressHydrationWarning, comme la classe de thème sur <html>.
  */
 export function RevealOnScroll() {
   useEffect(() => {
@@ -55,7 +59,28 @@ export function RevealOnScroll() {
       }
     });
     mutations.observe(document.body, { childList: true, subtree: true });
+    /*
+     * Bas de page : un bloc logé dans la dernière bande de l'écran n'entre
+     * jamais dans la zone d'observation, réduite de 8 % en bas, si la page ne
+     * peut plus défiler. Arrivé en bas, tout ce qui attend encore s'affiche.
+     */
+    let frame = 0;
+    const atBottom = () => {
+      frame = 0;
+      if (window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 2) return;
+      document.querySelectorAll(SELECTOR).forEach((element) => {
+        element.setAttribute("data-revealed", "");
+        observer.unobserve(element);
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(atBottom);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
       mutations.disconnect();
       observer.disconnect();
     };

@@ -64,7 +64,9 @@
         "count": "{count, plural, =0 {Aucune mission active} one {# mission active} other {# missions actives}}",
         "types": "Les types de missions",
         "emptyTitle": "Aucune mission disponible pour le moment",
-        "emptyBody": "De nouvelles missions seront bientôt proposées. Créez votre compte dès maintenant pour découvrir celles ouvertes dans votre pays."
+        "emptyBody": "De nouvelles missions seront bientôt proposées. Créez votre compte dès maintenant pour découvrir celles ouvertes dans votre pays.",
+        "filter": "Filtrer les missions par type",
+        "all": "Toutes"
       },
       "rewards": {
         "title": "Suivi de vos récompenses",
@@ -85,7 +87,16 @@
       "payouts": {
         "title": "Retirez vos récompenses",
         "lead": "Les moyens proposés dépendent de votre pays. Un moyen n'est ouvert qu'après un premier virement réel réussi.",
-        "all": "Tous les moyens de paiement"
+        "all": "Tous les moyens de paiement",
+        "estimator": {
+          "title": "Estimer un retrait",
+          "amount": "Faites glisser pour choisir le montant retiré.",
+          "fee": "Frais",
+          "net": "Vous recevez",
+          "below": "Minimum {amount}",
+          "above": "Maximum {amount}",
+          "note": "Calcul fait avec les frais publiés ci-dessus, en dollars, avant la conversion dans la devise du moyen."
+        }
       },
       "stats": {
         "title": "Taskora en chiffres",
