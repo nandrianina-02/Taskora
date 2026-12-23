@@ -602,7 +602,7 @@
     },
     "support": {
       "title": "Support",
-      "description": "A request is linked to your account and tracked until it is resolved.",
+      "description": "A quick answer or a request to the team, followed through to resolution.",
       "new": "New request",
       "empty": "No requests yet.",
       "columns": {
@@ -637,6 +637,36 @@
         "closed": "This request is closed.",
         "sent": "Message sent.",
         "replyAction": "Reply"
+      },
+      "mine": "Your requests",
+      "quick": {
+        "title": "Quick answers",
+        "mission": {
+          "title": "A mission wasn't credited",
+          "body": "Check its status and validation delay in your history. Once the delay has passed, you can dispute it.",
+          "action": "Open history"
+        },
+        "withdrawal": {
+          "title": "A withdrawal is taking long",
+          "body": "Each withdrawal shows its progress step by step, with the expected delay of the chosen method.",
+          "action": "See my withdrawals"
+        },
+        "account": {
+          "title": "Access and security",
+          "body": "Password, two-factor authentication, open sessions and known devices.",
+          "action": "Open security"
+        },
+        "faq": {
+          "title": "Frequently asked questions",
+          "body": "Signing up, missions, rewards and withdrawals: answers to the most common questions.",
+          "action": "Read the FAQ"
+        }
+      },
+      "tips": {
+        "title": "To get it right the first time",
+        "reference": "Give the reference of the mission or withdrawal concerned.",
+        "when": "Say when it happened and what you saw.",
+        "proof": "Attach a screenshot if you have one."
       }
     },
     "disputes": {
@@ -720,7 +750,7 @@
           "submit": "Send my review",
           "sent": "Thank you, your review will be read before publication.",
           "open": "Write a testimonial",
-          "summary": "Share your experience; it is reviewed before publication."
+          "summary": "Share your experience with other members."
         },
         "edit": "Edit",
         "empty": "Not provided"
@@ -853,7 +883,9 @@
             "SESSION_REVOKED": "Session closed",
             "PASSWORD_CHANGED": "Password changed"
           }
-        }
+        },
+        "showMore": "{count, plural, one {Show # more} other {Show # more}}",
+        "showLess": "Show less"
       },
       "notifications": {
         "title": "Notifications",
@@ -909,6 +941,19 @@
         "sidebarHint": "On large screens, the menu can be reduced to its icons.",
         "sidebarCompact": "Icons-only menu",
         "sidebarFull": "Full menu"
+      },
+      "banner": {
+        "since": "Member since {date}",
+        "level": "Level {level} · {name}",
+        "progress": "Account completion: {done, plural, =0 {no steps} one {# step} other {# steps}} of {total}",
+        "complete": "Account fully verified",
+        "progressLabel": "Account verification progress",
+        "steps": {
+          "email": "Email confirmed",
+          "phone": "Phone verified",
+          "identity": "Identity verified",
+          "mfa": "Two-factor authentication"
+        }
       }
     },
     "uploads": {

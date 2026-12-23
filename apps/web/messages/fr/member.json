@@ -601,8 +601,8 @@
       }
     },
     "support": {
-      "title": "Support",
-      "description": "Une demande est liée à votre compte et suivie jusqu'à sa résolution.",
+      "title": "Assistance",
+      "description": "Une réponse rapide ou une demande à l'équipe, suivie jusqu'à sa résolution.",
       "new": "Nouvelle demande",
       "empty": "Aucune demande pour le moment.",
       "columns": {
@@ -637,6 +637,36 @@
         "closed": "Cette demande est close.",
         "sent": "Message envoyé.",
         "replyAction": "Répondre"
+      },
+      "mine": "Vos demandes",
+      "quick": {
+        "title": "Réponses rapides",
+        "mission": {
+          "title": "Une mission n'est pas créditée",
+          "body": "Vérifiez son statut et son délai de validation dans l'historique. Passé ce délai, vous pouvez la contester.",
+          "action": "Ouvrir l'historique"
+        },
+        "withdrawal": {
+          "title": "Un retrait tarde",
+          "body": "Chaque retrait affiche son avancement étape par étape, avec le délai indicatif du moyen choisi.",
+          "action": "Voir mes retraits"
+        },
+        "account": {
+          "title": "Accès et sécurité",
+          "body": "Mot de passe, double authentification, sessions ouvertes et appareils connus.",
+          "action": "Ouvrir la sécurité"
+        },
+        "faq": {
+          "title": "Questions fréquentes",
+          "body": "Inscription, missions, récompenses et retraits : les réponses aux questions les plus posées.",
+          "action": "Lire la FAQ"
+        }
+      },
+      "tips": {
+        "title": "Pour une réponse du premier coup",
+        "reference": "Indiquez la référence de la mission ou du retrait concerné.",
+        "when": "Précisez la date et ce que vous avez constaté.",
+        "proof": "Joignez une capture d'écran si vous en avez une."
       }
     },
     "disputes": {
@@ -720,7 +750,7 @@
           "submit": "Envoyer mon avis",
           "sent": "Merci, votre avis sera relu avant publication.",
           "open": "Écrire un témoignage",
-          "summary": "Racontez votre expérience ; il sera relu avant publication."
+          "summary": "Partagez votre expérience avec les autres membres."
         },
         "edit": "Modifier",
         "empty": "Non renseigné"
@@ -853,7 +883,9 @@
             "SESSION_REVOKED": "Session fermée",
             "PASSWORD_CHANGED": "Mot de passe modifié"
           }
-        }
+        },
+        "showMore": "{count, plural, one {Afficher # de plus} other {Afficher # de plus}}",
+        "showLess": "Afficher moins"
       },
       "notifications": {
         "title": "Notifications",
@@ -909,6 +941,19 @@
         "sidebarHint": "Sur grand écran, le menu peut être réduit à ses icônes.",
         "sidebarCompact": "Menu réduit aux icônes",
         "sidebarFull": "Menu complet"
+      },
+      "banner": {
+        "since": "Membre depuis le {date}",
+        "level": "Niveau {level} · {name}",
+        "progress": "Compte complété : {done, plural, =0 {aucune étape} one {# étape} other {# étapes}} sur {total}",
+        "complete": "Compte entièrement vérifié",
+        "progressLabel": "Avancement de la vérification du compte",
+        "steps": {
+          "email": "Adresse e-mail confirmée",
+          "phone": "Téléphone vérifié",
+          "identity": "Identité vérifiée",
+          "mfa": "Double authentification"
+        }
       }
     },
     "uploads": {

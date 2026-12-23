@@ -6,6 +6,7 @@ import NextLink from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { PageHeader } from "@/components/app/page";
+import { QuickAnswers } from "@/components/member/support-help";
 import { DataTable, Empty, Status } from "@/components/app/data";
 import type { Tickets } from "@/lib/api-types";
 import { relative } from "@/lib/format";
@@ -36,6 +37,8 @@ export default function SupportPage() {
           </Button>
         }
       />
+      <QuickAnswers />
+      <h2 className="mb-3 font-sans text-[15px] font-semibold tracking-normal text-ink">{t("mine")}</h2>
       <DataTable<Row>
         rows={list.data?.items}
         loading={list.loading}

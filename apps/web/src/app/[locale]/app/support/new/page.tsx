@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { PageHeader } from "@/components/app/page";
+import { TicketTips } from "@/components/member/support-help";
 import { Uploads, type UploadedFile } from "@/components/member/uploads";
 import { api } from "@/lib/api";
 import { applyServerErrors, useFieldError, useZodForm } from "@/lib/forms";
@@ -62,7 +63,8 @@ export default function NewTicketPage() {
         }
         title={t("form.title")}
       />
-      <form onSubmit={submit} noValidate className="animate-rise flex max-w-2xl flex-col gap-5">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,42rem)_minmax(0,320px)] lg:justify-between">
+      <form onSubmit={submit} noValidate className="animate-rise flex min-w-0 flex-col gap-5">
         {withdrawalId || conversionId ? <p className="text-sm text-muted">{t("form.linked", { item: get("subject") || (withdrawalId ?? conversionId ?? "") })}</p> : null}
         <Field label={t("form.category")} error={fieldError(errors.category?.message)}>
           {(props) => (
@@ -89,6 +91,8 @@ export default function NewTicketPage() {
           </Button>
         </div>
       </form>
+      <TicketTips />
+      </div>
     </>
   );
 }

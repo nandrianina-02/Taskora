@@ -1,7 +1,7 @@
 "use client";
 
-import { Button, Notice, Textarea } from "@taskora/ui";
-import { Archive, ArrowLeft, FileText, Reply, Send } from "lucide-react";
+import { Button, Notice, Textarea, cn } from "@taskora/ui";
+import { Archive, ArrowLeft, FileText, LifeBuoy, Reply, Send, UserRound } from "lucide-react";
 import NextLink from "next/link";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -90,29 +90,35 @@ export default function TicketPage() {
         }
       />
 
-      <ol className="flex max-w-3xl flex-col">
+      {/* Une conversation : l'équipe à gauche, marquée en bleu ; vos messages à droite. */}
+      <ol className="flex max-w-3xl flex-col gap-5">
         {data.messages
           .filter((item) => !item.internal)
           .map((item) => (
-            <li key={item.id} className="animate-fade border-b border-line py-4 last:border-b-0">
-              <p className="flex flex-wrap items-baseline gap-x-3 text-[13px]">
-                <span className="font-medium text-ink">{item.fromStaff ? t("staff") : t("you")}</span>
-                {item.fromStaff && item.author ? <span className="text-muted">{item.author}</span> : null}
-                <span className="text-muted">{date(item.createdAt, locale)}</span>
-              </p>
-              <p className="mt-2 whitespace-pre-line text-[15px] leading-relaxed text-ink-2">{item.body}</p>
-              {item.files.length ? (
-                <ul className="mt-3 flex flex-wrap gap-3">
-                  {item.files.map((file) => (
-                    <li key={file.id}>
-                      <a href={`/api/v1/files/${file.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
-                        <FileText className="size-3.5" aria-hidden="true" />
-                        {file.name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+            <li key={item.id} className={cn("animate-fade flex items-end gap-3", !item.fromStaff && "flex-row-reverse")}>
+              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full", item.fromStaff ? "bg-accent-soft text-accent" : "bg-sunken text-ink-2")} aria-hidden="true">
+                {item.fromStaff ? <LifeBuoy className="size-4" /> : <UserRound className="size-4" />}
+              </span>
+              <div className={cn("min-w-0 max-w-[85%] rounded-2xl border px-4 py-3", item.fromStaff ? "rounded-bl-md border-accent/15 bg-accent-soft/50" : "rounded-br-md border-line bg-surface")}>
+                <p className={cn("flex flex-wrap items-baseline gap-x-2 text-[12px]", !item.fromStaff && "justify-end")}>
+                  <span className="font-semibold text-ink">{item.fromStaff ? t("staff") : t("you")}</span>
+                  {item.fromStaff && item.author ? <span className="text-muted">{item.author}</span> : null}
+                  <span className="text-muted">{date(item.createdAt, locale)}</span>
+                </p>
+                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-ink">{item.body}</p>
+                {item.files.length ? (
+                  <ul className="mt-3 flex flex-wrap gap-3">
+                    {item.files.map((file) => (
+                      <li key={file.id}>
+                        <a href={`/api/v1/files/${file.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-accent hover:underline">
+                          <FileText className="size-3.5" aria-hidden="true" />
+                          {file.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </li>
           ))}
       </ol>

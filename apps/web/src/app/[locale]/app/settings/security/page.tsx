@@ -2,7 +2,7 @@
 
 import { Badge, Button, Dialog, DialogActions, DialogContent, Field, Input, Notice, cn, toast } from "@taskora/ui";
 import { mfaEnableSchema, passwordSchema, z } from "@taskora/validation";
-import { Ban, Check, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldOff } from "lucide-react";
+import { Ban, Check, ChevronDown, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useState, type FormEvent } from "react";
@@ -399,18 +399,36 @@ function MfaSection({ account }: { account: Account }) {
   );
 }
 
+const VISIBLE = 5;
+
+/** Déplie une longue liste de sessions ou d'appareils ; rien n'est caché, seulement replié. */
+function ShowMore({ total, expanded, onToggle }: { total: number; expanded: boolean; onToggle: () => void }) {
+  const t = useTranslations("member.settings.security");
+  if (total <= VISIBLE) return null;
+  return (
+    <button type="button" onClick={onToggle} aria-expanded={expanded} className="mt-3 flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+      <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden="true" />
+      {expanded ? t("showLess") : t("showMore", { count: total - VISIBLE })}
+    </button>
+  );
+}
+
 function SessionsSection() {
   const t = useTranslations("member.settings.security.sessions");
   const locale = useLocale();
   const sessions = useApi<Sessions>("/auth/sessions");
   const { run, attempt, pending } = useAction();
+  const [expanded, setExpanded] = useState(false);
   if (sessions.error && !sessions.data) return <ErrorState error={sessions.error} onRetry={sessions.reload} />;
   if (!sessions.data) return <RowsSkeleton rows={3} />;
   const others = sessions.data.filter((session) => !session.current).length;
+  // La session en cours d'abord, puis les plus récentes ; au-delà de cinq, la liste se déplie à la demande.
+  const ordered = [...sessions.data].sort((a, b) => Number(b.current) - Number(a.current));
+  const shown = expanded ? ordered : ordered.slice(0, VISIBLE);
   return (
     <div>
       <ul className="border-t border-line">
-        {sessions.data.map((session) => (
+        {shown.map((session) => (
           <li key={session.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3">
             <Monitor className="size-4 shrink-0 text-muted" aria-hidden="true" />
             <div className="min-w-0 flex-1">
@@ -431,6 +449,7 @@ function SessionsSection() {
           </li>
         ))}
       </ul>
+      <ShowMore total={ordered.length} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
       {others ? (
         <Button variant="secondary" size="sm" className="mt-4" pending={pending} onClick={() => void run(() => api("/auth/sessions/revoke-others", { method: "POST" }), { success: t("othersRevoked"), refresh: "/auth/sessions" })}>
           {t("revokeOthers")}
@@ -445,11 +464,16 @@ function DevicesSection() {
   const locale = useLocale();
   const devices = useApi<Devices>("/auth/devices");
   const { attempt } = useAction();
+  const [expanded, setExpanded] = useState(false);
   if (devices.error && !devices.data) return <ErrorState error={devices.error} onRetry={devices.reload} />;
   if (!devices.data) return <RowsSkeleton rows={3} />;
+  // Les appareils bloqués d'abord : ce sont ceux sur lesquels on revient.
+  const ordered = [...devices.data].sort((a, b) => Number(Boolean(b.blockedAt)) - Number(Boolean(a.blockedAt)));
+  const shown = expanded ? ordered : ordered.slice(0, VISIBLE);
   return (
+    <div>
     <ul className="border-t border-line">
-      {devices.data.map((device) => (
+      {shown.map((device) => (
         <li key={device.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3">
           <Monitor className={cn("size-4 shrink-0", device.blockedAt ? "text-danger" : "text-muted")} aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -481,6 +505,8 @@ function DevicesSection() {
         </li>
       ))}
     </ul>
+    <ShowMore total={ordered.length} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+    </div>
   );
 }
 

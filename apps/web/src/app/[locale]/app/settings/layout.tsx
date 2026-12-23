@@ -13,6 +13,8 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { AccountBanner } from "@/components/member/account-banner";
+import { useAccount } from "@/components/member/shell";
 
 const TABS = [
   { key: "profile", href: "/app/settings", icon: UserRound },
@@ -32,12 +34,14 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const t = useTranslations("member.settings");
   const locale = useLocale();
   const pathname = usePathname();
+  const account = useAccount();
   return (
     <>
       <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem]">
         {t("title")}
       </h1>
-      <div className="mt-6 lg:mt-8 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-10">
+      <AccountBanner account={account.data} />
+      <div className="mt-8 lg:grid lg:grid-cols-[232px_minmax(0,1fr)] lg:gap-10">
         <nav
           aria-label={t("title")}
           className="animate-rise -mx-4 mb-8 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:mb-0 lg:self-start lg:overflow-visible lg:border-b-0"
