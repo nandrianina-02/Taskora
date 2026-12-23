@@ -87,20 +87,66 @@ aboutie. Un échec réseau ne doit jamais produire « lien envoyé ».
 
 ## Animations
 
-Utilitaires de `styles.css`, à réutiliser plutôt qu'à réinventer :
+Tout passe par `packages/ui/src/styles.css` ; rien ne s'invente au cas par
+cas, et aucune bibliothèque d'animation n'est ajoutée : CSS et les
+transitions de vue de React suffisent.
+
+### Durées
+
+Jetons de `:root`, à utiliser tels quels (`duration-(--motion-control)`) :
+
+| Jeton | Valeur | Usage |
+|---|---|---|
+| `--motion-micro` | 140 ms | Survol, champ, élément de menu |
+| `--motion-control` | 180 ms | Bouton, menu, onglet, carte |
+| `--motion-modal` | 240 ms | Boîte de dialogue |
+| `--motion-page` | 260 ms | Changement d'écran |
+| `--motion-section` | 460 ms | Bloc qui entre au défilement |
+| `--motion-exit` | 140 ms | Toute sortie, plus courte qu'une entrée |
+
+Courbes : `--ease-out-soft` pour une entrée, `--ease-in-soft` pour une
+sortie. Seuls `transform` et `opacity` sont animés.
+
+### Utilitaires
 
 | Classe | Usage |
 |---|---|
 | `animate-rise` | Entrée d'un bloc : section, carte, formulaire |
 | `animate-fade` | Apparition sans déplacement : message, ligne |
-| `animate-pop` | Ouverture d'un menu ou d'un dialogue |
+| `animate-pop` | Ouverture d'un menu |
+| `animate-dialog` | Ouverture d'une boîte de dialogue |
+| `animate-fade-out`, `animate-pop-out` | Fermeture (`data-[state=closed]:`) ; Radix attend la fin |
 | `animate-fill` | Remplissage d'une jauge depuis la gauche |
+| `animate-celebrate` | Évènement réel tout juste survenu, une seule fois |
+| `animate-drift` | Flottement lent des illustrations de l'accueil, seule boucle du site |
 | `stagger-1` … `stagger-6` | Cascade, six éléments au plus |
 
-Courtes (150 à 400 ms), quelques pixels et de l'opacité, jamais de rebond.
-La réduction d'animation demandée par le système est respectée globalement.
-Le passage clair/sombre est fondu en 220 ms par la classe `theme-switching`,
-posée par `apps/web/src/lib/theme.ts` le temps de la bascule seulement.
+Les lignes de tableau (`tbody > tr.animate-fade`) se décalent seules sur les
+six premières.
+
+### Mécanismes
+
+- **Changement de page** : chaque `template.tsx` passe par
+  `PageTransition` (`<ViewTransition>` de React). La vue qui part s'efface,
+  celle qui arrive entre en fondu ; l'en-tête et la navigation ne bougent
+  pas. Un filtre qui change l'adresse ne rejoue rien (`default="none"`).
+- **Entrée au défilement** : un élément `data-reveal` garde ses animations en
+  attente jusqu'à ce qu'il soit vu. `Section` (site public) et `Block`
+  (espace membre, administration) le posent d'office. Un seul observateur,
+  `RevealOnScroll`, monté dans le layout racine, suit aussi les blocs chargés
+  après coup. Sans JavaScript, à l'impression ou avec la réduction
+  d'animation, tout s'affiche aussitôt.
+- **Célébrations** : `useCelebrateOnce` (`lib/celebrate.ts`) ne salue un
+  évènement qu'une fois par navigateur et seulement s'il date de moins de
+  14 jours ; `useLevelUp` compare au niveau de la dernière visite. Jamais de
+  célébration sur un chiffre fictif.
+- **Parallaxe** : `Parallax`, quelques pixels, réservée aux illustrations de
+  l'accueil.
+
+La réduction d'animation demandée par le système est respectée globalement,
+transitions de vue comprises. Le passage clair/sombre est fondu en 220 ms par
+la classe `theme-switching`, posée par `apps/web/src/lib/theme.ts` le temps
+de la bascule seulement.
 
 ## Écrans de compte
 

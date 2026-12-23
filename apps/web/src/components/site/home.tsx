@@ -68,8 +68,9 @@ export async function CategoryGrid({ categories, locale, compact = false }: { ca
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       {categories.map((category, index) => (
-        <li key={category.code} className={`animate-rise ${stagger(Math.min(index + 1, 6))} group overflow-hidden rounded-lg border border-line bg-card transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-line-strong`}>
-          <CategoryArt code={category.code} className="h-24 sm:h-28" />
+        <li key={category.code} className={`animate-rise ${stagger(Math.min(index + 1, 6))} group overflow-hidden rounded-lg border border-line bg-card transition-[border-color,transform] duration-(--motion-control) hover:-translate-y-0.5 hover:border-line-strong`}>
+          {/* Au survol, la scène se rapproche à peine : la carte répond sans sauter. */}
+          <CategoryArt code={category.code} className="h-24 transition-transform duration-(--motion-section) ease-(--ease-out-soft) group-hover:scale-[1.04] sm:h-28" />
           <div className="p-3.5 sm:p-4">
             <p className="text-[15px] font-semibold text-ink">{locale === "fr" ? category.nameFr : category.nameEn}</p>
             <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{locale === "fr" ? category.descriptionFr : category.descriptionEn}</p>

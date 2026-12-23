@@ -5,9 +5,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChannelTable } from "@/components/site/channels";
 import { MoreLink, Section } from "@/components/site/blocks";
 import { Advantages, CategoryGrid, OfferShowcase, StepIllustration } from "@/components/site/home";
+import { Parallax } from "@/components/site/parallax";
 import { HeroDemo } from "@/components/site/hero-demo";
 import { MissionsEmpty } from "@/components/missions-empty";
-import { RevealOnScroll } from "@/components/site/reveal";
 import { JsonLd } from "@/components/site/json-ld";
 import { Link } from "@/i18n/navigation";
 import type { Locale, PublicPath } from "@/i18n/routing";
@@ -71,7 +71,6 @@ export default async function HomePage({ params }: Props) {
           ],
         }}
       />
-      <RevealOnScroll />
 
       {/* La classe « dark » bascule les jetons dans le bandeau : vert et ambre y gardent leur contraste en thème clair. */}
       <section
@@ -150,7 +149,10 @@ export default async function HomePage({ params }: Props) {
           <ol className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((step, index) => (
               <li key={step} className={`animate-rise ${stagger(index + 1)}`}>
-                <StepIllustration step={step} locale={locale} />
+                {/* Profondeur alternée d'une étape à l'autre : les images ne glissent pas d'un bloc. */}
+                <Parallax depth={index % 2 ? 6 : 10}>
+                  <StepIllustration step={step} locale={locale} />
+                </Parallax>
                 <p className="tabular mt-5 font-display text-sm font-semibold text-accent">{String(index + 1).padStart(2, "0")}</p>
                 <h3 className="mt-1.5 text-[17px] font-semibold text-ink">{t(`steps.items.${step}.title`)}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{t(`steps.items.${step}.body`)}</p>
@@ -185,7 +187,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Seuls les moyens réellement ouverts sont montrés : sans eux, la section n'existe pas encore. */}
       {channels?.length ? (
-        <Section reveal title={t("payouts.title")} lead={t("payouts.lead")}>
+        <Section title={t("payouts.title")} lead={t("payouts.lead")}>
           <ChannelTable channels={channels} locale={locale} />
           <MoreLink href="/payouts">{t("payouts.all")}</MoreLink>
         </Section>
@@ -193,7 +195,7 @@ export default async function HomePage({ params }: Props) {
 
       {/* Pas de section vide : les chiffres n'apparaissent qu'une fois l'activité suffisante. */}
       {stats?.stats ? (
-        <Section reveal title={t("stats.title")} lead={t("stats.note")}>
+        <Section title={t("stats.title")} lead={t("stats.note")}>
           <>
             <dl className="grid gap-8 sm:grid-cols-3">
               {[
@@ -212,7 +214,7 @@ export default async function HomePage({ params }: Props) {
         </Section>
       ) : null}
 
-      <Section reveal title={t("trust.title")} lead={t("trust.lead")}>
+      <Section title={t("trust.title")} lead={t("trust.lead")}>
         <dl className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
           {commitments.map(({ key, href }, index) => (
             <div key={key} className={`animate-fade ${stagger(index + 1)}`}>
@@ -251,7 +253,7 @@ export default async function HomePage({ params }: Props) {
       ) : null}
 
       {testimonials?.length ? (
-        <Section reveal title={t("testimonials.title")} lead={t("testimonials.note")}>
+        <Section title={t("testimonials.title")} lead={t("testimonials.note")}>
           <div className="grid gap-8 sm:grid-cols-2">
             {testimonials.slice(0, 4).map((item, index) => (
               <figure key={item.id} className={`animate-rise ${stagger(index + 1)} border-t border-line pt-5`}>
@@ -268,7 +270,7 @@ export default async function HomePage({ params }: Props) {
       ) : null}
 
       {featured.length ? (
-        <Section reveal title={t("faq.title")}>
+        <Section title={t("faq.title")}>
           <div className="border-t border-line">
             {featured.map((item) => (
               <details key={item.id} className="group border-b border-line">

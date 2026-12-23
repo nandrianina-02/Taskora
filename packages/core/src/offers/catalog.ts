@@ -136,6 +136,8 @@ export async function getOffer(ctx: Context, viewer: Viewer, id: string, locale:
     })),
     status: mine?.status ?? null,
     startedAt: mine?.startedAt ?? null,
+    // Sert à ne saluer une validation que lorsqu'elle est récente (voir useCelebrateOnce).
+    completedAt: mine?.completedAt ?? null,
     task: task
       ? {
           id: task.id,

@@ -28,8 +28,12 @@ export function PageIntro({ title, lead, children }: { title: string; lead?: Rea
   );
 }
 
-/** Section éditoriale : titre dans une colonne étroite à gauche, contenu à droite. */
-export function Section({ title, lead, children, className, id, reveal }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string; reveal?: boolean }) {
+/**
+ * Section éditoriale : titre dans une colonne étroite à gauche, contenu à droite.
+ * Elle entre au défilement par défaut ; `reveal={false}` pour une section
+ * toujours visible au chargement.
+ */
+export function Section({ title, lead, children, className, id, reveal = true }: { title: string; lead?: ReactNode; children: ReactNode; className?: string; id?: string; reveal?: boolean }) {
   return (
     <section id={id} data-reveal={reveal ? "" : undefined} className={cn("border-b border-line", className)}>
       <div className="grid site-container gap-8 py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)] lg:gap-16 lg:py-20">

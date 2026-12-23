@@ -10,6 +10,7 @@ import { CountUp } from "@/components/count-up";
 import { Status } from "@/components/app/data";
 import type { Account, Channels, MissionHistory, Overview, Series } from "@/lib/api-types";
 import { usd } from "@/lib/format";
+import { useLevelUp } from "@/lib/celebrate";
 import { useApi } from "@/lib/hooks";
 
 /*
@@ -34,7 +35,6 @@ function withdrawalThreshold(channels: Channels | undefined): number | null {
  */
 export function WalletHero({ overview, account, monthly }: { overview: Overview | undefined; account: Account | undefined; monthly: Series | undefined }) {
   const t = useTranslations("member.dashboard.hero");
-  const tLevels = useTranslations("levels");
   const locale = useLocale();
   const channels = useApi<Channels>("/withdrawals/channels");
   const wallet = overview?.wallet;
@@ -111,32 +111,50 @@ export function WalletHero({ overview, account, monthly }: { overview: Overview 
           </dl>
         </div>
 
-        {progression ? (
-          <div className="flex flex-col justify-center rounded-lg border border-night-2 bg-night-card/70 p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex size-11 items-center justify-center rounded-full bg-highlight/15 text-highlight">
-                <Trophy className="size-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs text-night-muted">{t("level", { level: progression.level })}</p>
-                <p className="font-display text-xl font-bold text-night-ink">{tLevels(String(progression.level) as "1")}</p>
-              </div>
-            </div>
-            {progression.next !== null ? (
-              <>
-                <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-night-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progression.xp - progression.current) / (progression.next - progression.current)) * 100)} aria-label={t("levelProgress")}>
-                  <div className="animate-fill h-full rounded-full bg-highlight" style={{ width: pct((progression.xp - progression.current) / (progression.next - progression.current)) }} />
-                </div>
-                <p className="mt-2 text-xs text-night-muted">{t("xpToGo", { xp: progression.next - progression.xp, level: tLevels(String(progression.level + 1) as "1") })}</p>
-              </>
-            ) : (
-              <p className="mt-4 text-sm text-night-muted">{t("maxLevel")}</p>
-            )}
-            <p className="mt-4 text-xs leading-relaxed text-night-muted">{t("xpHint")}</p>
-          </div>
-        ) : null}
+        {progression ? <LevelCard progression={progression} /> : null}
       </div>
     </section>
+  );
+}
+
+/**
+ * Carte du niveau. Une montée de niveau depuis la dernière visite est saluée
+ * une fois : l'anneau de confirmation et une mention annoncée aux lecteurs
+ * d'écran. Montée à part pour ne lire le niveau mémorisé qu'une fois les
+ * données arrivées.
+ */
+function LevelCard({ progression }: { progression: NonNullable<Account["progression"]> }) {
+  const t = useTranslations("member.dashboard.hero");
+  const tLevels = useTranslations("levels");
+  const up = useLevelUp(progression.level);
+  return (
+    <div className={cn("flex flex-col justify-center rounded-lg border border-night-2 bg-night-card/70 p-5", up && "animate-celebrate")}>
+      <div className="flex items-center gap-3">
+        <span className="flex size-11 items-center justify-center rounded-full bg-highlight/15 text-highlight">
+          <Trophy className="size-5" aria-hidden="true" />
+        </span>
+        <div>
+          <p className="text-xs text-night-muted">{t("level", { level: progression.level })}</p>
+          <p className="font-display text-xl font-bold text-night-ink">{tLevels(String(progression.level) as "1")}</p>
+        </div>
+        {up ? (
+          <p role="status" className="animate-fade ml-auto rounded-full bg-highlight/15 px-2.5 py-1 text-xs font-medium text-highlight">
+            {t("levelUp")}
+          </p>
+        ) : null}
+      </div>
+      {progression.next !== null ? (
+        <>
+          <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-night-2" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((progression.xp - progression.current) / (progression.next - progression.current)) * 100)} aria-label={t("levelProgress")}>
+            <div className="animate-fill h-full rounded-full bg-highlight" style={{ width: pct((progression.xp - progression.current) / (progression.next - progression.current)) }} />
+          </div>
+          <p className="mt-2 text-xs text-night-muted">{t("xpToGo", { xp: progression.next - progression.xp, level: tLevels(String(progression.level + 1) as "1") })}</p>
+        </>
+      ) : (
+        <p className="mt-4 text-sm text-night-muted">{t("maxLevel")}</p>
+      )}
+      <p className="mt-4 text-xs leading-relaxed text-night-muted">{t("xpHint")}</p>
+    </div>
   );
 }
 

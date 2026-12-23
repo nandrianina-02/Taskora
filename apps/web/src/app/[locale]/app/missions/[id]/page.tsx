@@ -348,6 +348,7 @@ export default function MissionPage() {
               steps={[t("steps.started"), t("steps.submitted"), t("steps.review"), t("steps.validated")]}
               current={MISSION_STEP[data.status] ?? (data.status === "REJECTED" ? 2 : 0)}
               failed={STOPPED_MISSION.includes(data.status)}
+              celebrate={{ key: `mission-done:${data.id}:${String(data.startedAt)}`, at: data.completedAt }}
             />
           ) : null}
           {!data.available ? (

@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
+import { RevealOnScroll } from "@/components/site/reveal";
 import { routing, type Locale } from "@/i18n/routing";
 import { pick } from "@/lib/messages";
 import { SITE_URL } from "@/lib/seo";
@@ -51,6 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         {/* Le site public et les écrans de connexion n'ont besoin que de ces textes ; l'espace membre et l'administration ajoutent les leurs. */}
         <NextIntlClientProvider messages={pick(messages, ["meta", "common", "states", "status", "categories", "categoryHints", "levels", "ledger", "ticketCategories", "errors", "validation", "cookies", "site", "auth"])}>
           <Providers>{children}</Providers>
+          <RevealOnScroll />
         </NextIntlClientProvider>
       </body>
     </html>

@@ -46,6 +46,21 @@
   /* Ombres neutres et courtes : elles détachent une carte, elles ne la font pas flotter. */
   --elevation-card: 0 1px 2px rgb(12 20 40 / 0.05), 0 1px 1px rgb(12 20 40 / 0.03);
   --elevation-card-hover: 0 4px 12px -4px rgb(12 20 40 / 0.12), 0 1px 2px rgb(12 20 40 / 0.05);
+  /*
+   * Durées et courbes de toutes les animations du site, au même endroit :
+   * un réglage ici se répercute partout, et rien ne s'invente au cas par cas.
+   * micro : survol, appui, case ; controle : bouton, menu, onglet ;
+   * modale : boîte de dialogue ; page : changement d'écran ; section :
+   * entrée d'un bloc au défilement.
+   */
+  --motion-micro: 140ms;
+  --motion-control: 180ms;
+  --motion-modal: 240ms;
+  --motion-page: 260ms;
+  --motion-section: 460ms;
+  --motion-exit: 140ms;
+  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-soft: cubic-bezier(0.4, 0, 1, 1);
   color-scheme: light;
 }
 
@@ -274,18 +289,42 @@
 }
 
 @utility animate-rise {
-  animation: taskora-rise 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: taskora-rise 320ms var(--ease-out-soft) both;
 }
 @utility animate-fade {
   animation: taskora-fade 220ms ease-out both;
 }
 @utility animate-pop {
-  animation: taskora-pop 180ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: taskora-pop var(--motion-control) var(--ease-out-soft) both;
+}
+/*
+ * Sorties : plus courtes que les entrées, pour que l'interface rende la main
+ * vite. Radix attend la fin de l'animation avant de retirer l'élément.
+ */
+@keyframes taskora-fade-out {
+  to { opacity: 0; }
+}
+@keyframes taskora-pop-out {
+  to { opacity: 0; transform: translateY(-3px) scale(0.985); }
+}
+@utility animate-fade-out {
+  animation: taskora-fade-out var(--motion-exit) var(--ease-in-soft) both;
+}
+@utility animate-pop-out {
+  animation: taskora-pop-out var(--motion-exit) var(--ease-in-soft) both;
+}
+/* Boîte de dialogue : un peu plus ample qu'un menu, elle occupe le centre de l'écran. */
+@keyframes taskora-dialog {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-dialog {
+  animation: taskora-dialog var(--motion-modal) var(--ease-out-soft) both;
 }
 /* Remplissage d'une jauge, une fois, depuis la gauche. */
 @utility animate-fill {
   transform-origin: left center;
-  animation: taskora-fill 400ms cubic-bezier(0.2, 0.7, 0.2, 1) 200ms both;
+  animation: taskora-fill 400ms var(--ease-out-soft) 200ms both;
 }
 /* Changement de page : la nouvelle vue arrive en fondu, quatre pixels plus bas. */
 @keyframes taskora-page {
@@ -293,7 +332,7 @@
   to { opacity: 1; transform: none; }
 }
 @utility animate-page {
-  animation: taskora-page 220ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: taskora-page var(--motion-page) var(--ease-out-soft) both;
 }
 /*
  * Récompense validée : l'élément se pose et un anneau vert s'éteint autour.
@@ -305,7 +344,7 @@
   100% { opacity: 1; transform: none; box-shadow: 0 0 0 10px color-mix(in oklab, var(--gain) 0%, transparent); }
 }
 @utility animate-celebrate {
-  animation: taskora-celebrate 400ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: taskora-celebrate 400ms var(--ease-out-soft) both;
 }
 /*
  * Illustrations de l'accueil : un flottement de quelques pixels, très lent.
@@ -348,9 +387,51 @@
  * immédiatement.
  */
 @media screen and (prefers-reduced-motion: no-preference) {
+  .js [data-reveal]:not([data-revealed]):is(.animate-rise, .animate-fade, .animate-fill),
   .js [data-reveal]:not([data-revealed]) :is(.animate-rise, .animate-fade, .animate-fill) {
     animation-play-state: paused;
   }
+  /* Un bloc qui entre au défilement prend le temps d'une section, pas d'une carte. */
+  [data-reveal].animate-rise,
+  [data-reveal] > .animate-rise,
+  [data-reveal] > * > .animate-rise {
+    animation-duration: var(--motion-section);
+  }
+}
+
+/*
+ * Lignes d'un tableau : une cascade courte sur les six premières, les
+ * suivantes entrent ensemble pour que l'attente reste imperceptible.
+ */
+tbody > tr.animate-fade:nth-child(2) { animation-delay: 30ms; }
+tbody > tr.animate-fade:nth-child(3) { animation-delay: 60ms; }
+tbody > tr.animate-fade:nth-child(4) { animation-delay: 90ms; }
+tbody > tr.animate-fade:nth-child(5) { animation-delay: 120ms; }
+tbody > tr.animate-fade:nth-child(6) { animation-delay: 150ms; }
+
+/*
+ * Changement de page (ViewTransition dans les gabarits) : l'ancienne vue
+ * s'efface en remontant de quelques pixels pendant que la nouvelle arrive.
+ * L'en-tête et la navigation, hors de la vue nommée, ne bougent pas : le
+ * reste de la page est remplacé sans fondu pour ne pas brouiller le menu actif.
+ */
+@keyframes taskora-page-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.page) {
+  animation-duration: 0s;
+}
+::view-transition-old(.page) {
+  animation: taskora-page-out var(--motion-exit) var(--ease-in-soft) both;
+}
+::view-transition-new(.page) {
+  animation: taskora-fade var(--motion-page) var(--ease-out-soft) 80ms both;
 }
 
 /* Chargeur de marque : les trois filets du logo se remplissent l'un après l'autre. */
@@ -362,6 +443,12 @@
 .taskora-loader span:nth-child(3) { animation-delay: 240ms; }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
   *,
   ::before,
   ::after {

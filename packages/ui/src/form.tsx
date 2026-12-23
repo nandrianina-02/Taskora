@@ -7,7 +7,7 @@ import { cn } from "./cn";
  * focus d'un champ. Hauteur de 44 px sur petit écran, 40 px au-delà.
  */
 const control =
-  "w-full rounded-md border border-line-strong bg-field px-3 text-base text-ink sm:text-sm placeholder:text-muted/80 transition-[border-color,box-shadow] duration-150 hover:border-ink-2/40 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-danger";
+  "w-full rounded-md border border-line-strong bg-field px-3 text-base text-ink sm:text-sm placeholder:text-muted/80 transition-[border-color,box-shadow] duration-(--motion-micro) hover:border-ink-2/40 focus-visible:border-accent focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:bg-surface disabled:text-muted aria-[invalid=true]:border-danger";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, "h-11 sm:h-10", className)} {...props} />;

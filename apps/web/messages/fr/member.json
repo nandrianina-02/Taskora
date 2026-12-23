@@ -126,7 +126,8 @@
         "levelProgress": "Progression vers le niveau suivant",
         "xpToGo": "{xp} XP avant le niveau {level}",
         "maxLevel": "Vous avez atteint le niveau le plus élevé.",
-        "xpHint": "Chaque récompense validée vous fait gagner de l'expérience."
+        "xpHint": "Chaque récompense validée vous fait gagner de l'expérience.",
+        "levelUp": "Nouveau niveau"
       },
       "goals": {
         "title": "Objectifs et réussites",

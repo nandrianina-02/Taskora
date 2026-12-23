@@ -1,15 +1,20 @@
+"use client";
+
 import { cn } from "@taskora/ui";
 import { Check, X } from "lucide-react";
+import { useCelebrateOnce } from "@/lib/celebrate";
 
 /**
  * Suivi d'un parcours en étapes (retrait, mission). La ligne se remplit
- * jusqu'à l'étape atteinte ; l'étape finale, une fois atteinte, est saluée
- * d'un anneau vert. Un parcours interrompu s'arrête en rouge à l'étape où il
+ * jusqu'à l'étape atteinte ; l'étape finale, quand elle vient d'être
+ * atteinte (`celebrate` : clé de l'évènement et sa date), est saluée une
+ * seule fois d'un anneau vert. Un parcours interrompu s'arrête en rouge à l'étape où il
  * a échoué, sans laisser croire qu'il continue.
  */
-export function ProgressSteps({ steps, current, failed = false, label, className }: { steps: string[]; current: number; failed?: boolean; label: string; className?: string }) {
+export function ProgressSteps({ steps, current, failed = false, label, className, celebrate }: { steps: string[]; current: number; failed?: boolean; label: string; className?: string; celebrate?: { key: string; at?: string | Date | null } }) {
   const last = steps.length - 1;
   const complete = !failed && current >= last;
+  const fresh = useCelebrateOnce(complete && celebrate ? celebrate.key : null, celebrate?.at);
   const reach = Math.max(0, Math.min(current, last));
   return (
     <div className={cn("animate-rise", className)}>
@@ -33,7 +38,7 @@ export function ProgressSteps({ steps, current, failed = false, label, className
                   done && (complete ? "border-gain bg-gain text-canvas" : "border-accent bg-accent text-canvas"),
                   here && (failed ? "border-danger bg-danger text-canvas" : "border-accent text-accent"),
                   !done && !here && "border-line-strong text-muted",
-                  complete && index === last && "animate-celebrate",
+                  fresh && index === last && "animate-celebrate",
                 )}
               >
                 {done ? <Check className="size-3.5" strokeWidth={3} aria-hidden="true" /> : here && failed ? <X className="size-3.5" strokeWidth={3} aria-hidden="true" /> : index + 1}

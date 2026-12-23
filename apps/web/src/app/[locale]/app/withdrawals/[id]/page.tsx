@@ -95,6 +95,7 @@ export default function WithdrawalPage() {
             steps={[t("steps.requested"), t("steps.review"), t("steps.sending"), t("steps.paid")]}
             current={STOPPED.includes(data.status) ? Math.max(0, ...data.events.map((event) => STEP[event.toStatus] ?? 0)) : (STEP[data.status] ?? 0)}
             failed={STOPPED.includes(data.status)}
+            celebrate={{ key: `withdrawal-paid:${data.id}`, at: data.events.findLast((event) => event.toStatus === "PAID")?.createdAt ?? data.createdAt }}
           />
           <section className="animate-rise">
             <p className="text-[13px] text-muted">{t("payout")}</p>

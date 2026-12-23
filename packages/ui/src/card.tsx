@@ -19,7 +19,7 @@ export function Card({
       className={cn(
         "rounded-lg border border-line bg-card shadow-card",
         interactive &&
-          "select-none transition-[border-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover focus-within:border-line-strong",
+          "select-none transition-[border-color,transform,box-shadow] duration-(--motion-control) hover:-translate-y-px hover:border-line-strong hover:shadow-card-hover focus-within:border-line-strong",
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ export function Segmented<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-8 shrink-0 whitespace-nowrap rounded-[5px] px-3 text-[13px] transition-colors duration-150",
+              "h-8 shrink-0 whitespace-nowrap rounded-[5px] px-3 text-[13px] transition-[background-color,color,box-shadow] duration-(--motion-control)",
               active
                 ? "bg-card font-medium text-ink shadow-card"
                 : "text-muted hover:text-ink",

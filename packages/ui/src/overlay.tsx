@@ -12,10 +12,11 @@ export const DialogClose = D.Close;
 export function DialogContent({ className, children, title, description, closeLabel, wide, onOpenAutoFocus, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
   return (
     <D.Portal>
-      <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45" />
+      {/* Fond assombri et légèrement flou : la page reste devinée, l'attention va à la boîte. */}
+      <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45 backdrop-blur-[2px] data-[state=closed]:animate-fade-out" />
       <D.Content
         className={cn(
-          "animate-pop fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
+          "animate-dialog data-[state=closed]:animate-pop-out fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
           wide ? "max-w-3xl" : "max-w-lg",
           className,
         )}
@@ -34,7 +35,7 @@ export function DialogContent({ className, children, title, description, closeLa
             <D.Title className="font-display text-[17px] font-semibold text-ink">{title}</D.Title>
             {description ? <D.Description className="text-sm text-muted">{description}</D.Description> : <D.Description className="sr-only">{title}</D.Description>}
           </div>
-          <D.Close className="-mr-1 rounded-sm p-1 text-muted hover:bg-surface hover:text-ink" aria-label={closeLabel}>
+          <D.Close className="-mr-1 rounded-sm p-1 text-muted transition-colors duration-(--motion-micro) hover:bg-surface hover:text-ink" aria-label={closeLabel}>
             <X className="size-4" />
           </D.Close>
         </div>
@@ -55,13 +56,13 @@ export const MenuTrigger = M.Trigger;
 export function MenuContent({ className, align = "end", ...props }: ComponentProps<typeof M.Content>) {
   return (
     <M.Portal>
-      <M.Content align={align} sideOffset={6} className={cn("animate-pop z-50 min-w-52 rounded-md border border-line bg-card py-1 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]", className)} {...props} />
+      <M.Content align={align} sideOffset={6} className={cn("animate-pop data-[state=closed]:animate-fade-out z-50 min-w-52 rounded-md border border-line bg-card py-1 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]", className)} {...props} />
     </M.Portal>
   );
 }
 
 export function MenuItem({ className, ...props }: ComponentProps<typeof M.Item>) {
-  return <M.Item className={cn("flex cursor-pointer select-none items-center gap-2.5 px-3 py-2 text-sm text-ink-2 outline-none data-[highlighted]:bg-surface data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted", className)} {...props} />;
+  return <M.Item className={cn("flex cursor-pointer select-none items-center gap-2.5 px-3 py-2 text-sm text-ink-2 outline-none transition-colors duration-(--motion-micro) data-[highlighted]:bg-surface data-[highlighted]:text-ink [&_svg]:size-4 [&_svg]:text-muted", className)} {...props} />;
 }
 
 export function MenuLabel({ className, ...props }: ComponentProps<typeof M.Label>) {
@@ -90,7 +91,7 @@ export function Tip({ content, children, side = "top" }: { content: ReactNode; c
       <T.Root>
         <T.Trigger asChild>{children}</T.Trigger>
         <T.Portal>
-          <T.Content side={side} sideOffset={6} collisionPadding={12} className="animate-fade z-50 max-w-xs rounded-md border border-line bg-card px-3 py-2 text-[13px] leading-relaxed text-ink-2 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]">
+          <T.Content side={side} sideOffset={6} collisionPadding={12} className="animate-fade data-[state=closed]:animate-fade-out z-50 max-w-xs rounded-md border border-line bg-card px-3 py-2 text-[13px] leading-relaxed text-ink-2 shadow-[0_10px_28px_-12px_rgb(11_21_51/0.3)]">
             {content}
           </T.Content>
         </T.Portal>

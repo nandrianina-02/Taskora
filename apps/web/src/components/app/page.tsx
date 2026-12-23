@@ -55,7 +55,8 @@ export function Block({
   className?: string;
 }) {
   return (
-    <section className={cn("animate-rise stagger-1", className)}>
+    // Entre au défilement : un bloc déjà visible s'anime aussitôt, les suivants quand on les atteint.
+    <section data-reveal="" className={cn("animate-rise stagger-1", className)}>
       {title || actions ? (
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
