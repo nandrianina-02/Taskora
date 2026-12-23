@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, cn } from "@taskora/ui";
+import { cn } from "@taskora/ui";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
@@ -200,60 +200,6 @@ export function Metrics({
     >
       {children}
     </dl>
-  );
-}
-
-/**
- * Carte statistique autonome, pour une grille de chiffres indépendants
- * (vue d'ensemble de l'administration). `href` rend la carte entière
- * cliquable.
- */
-export function StatCard({
-  label,
-  value,
-  hint,
-  tone,
-  href,
-  className,
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  hint?: ReactNode;
-  tone?: ValueTone;
-  href?: string;
-  className?: string;
-}) {
-  const locale = useLocale();
-  const body = (
-    <>
-      <p className="line-clamp-2 text-[13px] leading-snug text-muted">
-        {label}
-      </p>
-      <p
-        className={cn(
-          "tabular mt-3 truncate font-display text-[1.625rem] font-bold leading-none tracking-tight",
-          VALUE_TONES[tone ?? "default"],
-        )}
-      >
-        {value}
-      </p>
-      {hint ? (
-        <p className="mt-2 line-clamp-2 text-xs leading-snug text-muted">
-          {hint}
-        </p>
-      ) : null}
-    </>
-  );
-  if (!href) return <Card className={cn("p-5", className)}>{body}</Card>;
-  return (
-    <Card interactive className={cn("relative p-5", className)}>
-      <NextLink
-        href={`/${locale}${href}`}
-        className="absolute inset-0 rounded-lg"
-        aria-label={typeof label === "string" ? label : undefined}
-      />
-      {body}
-    </Card>
   );
 }
 

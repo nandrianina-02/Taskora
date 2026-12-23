@@ -72,8 +72,8 @@ export function PartnersScreen() {
               <span className="flex flex-col">
                 <span className="font-medium text-ink">{row.name}</span>
                 <span className="font-mono text-xs text-muted">
-                  {row.slug} · {row.adapter}
-                  {row.internal ? ` · ${t("internal")}` : ""}
+                  {/* Le connecteur ne s'affiche que s'il diffère de l'identifiant : « adgem · adgem » n'apprend rien. */}
+                  {[row.slug, row.adapter !== row.slug && !row.internal ? row.adapter : null, row.internal ? t("internal") : null].filter(Boolean).join(" · ")}
                 </span>
               </span>
             ),

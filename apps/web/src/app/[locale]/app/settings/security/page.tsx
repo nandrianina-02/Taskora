@@ -2,13 +2,14 @@
 
 import { Badge, Button, Dialog, DialogActions, DialogContent, Field, Input, Notice, cn, toast } from "@taskora/ui";
 import { mfaEnableSchema, passwordSchema, z } from "@taskora/validation";
-import { Ban, Check, ChevronDown, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldOff } from "lucide-react";
+import { Ban, Check, Circle, Copy, Download, KeyRound, LogOut, Mail, Monitor, ShieldOff } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useState, type FormEvent } from "react";
 import { PasswordInput } from "@/components/auth/parts";
 import { ConfirmAction } from "@/components/app/confirm";
 import { ErrorState, Pagination, RowsSkeleton } from "@/components/app/data";
+import { ShowMoreButton } from "@/components/app/show-more";
 import { EditableBlock, FormActions, ResendCode, SettingsSection, useCooldown } from "@/components/member/settings";
 import { useAccount } from "@/components/member/shell";
 import { api, ApiError } from "@/lib/api";
@@ -399,19 +400,8 @@ function MfaSection({ account }: { account: Account }) {
   );
 }
 
+/** Au-delà de cinq sessions ou appareils, la liste se replie ; rien n'est caché. */
 const VISIBLE = 5;
-
-/** Déplie une longue liste de sessions ou d'appareils ; rien n'est caché, seulement replié. */
-function ShowMore({ total, expanded, onToggle }: { total: number; expanded: boolean; onToggle: () => void }) {
-  const t = useTranslations("member.settings.security");
-  if (total <= VISIBLE) return null;
-  return (
-    <button type="button" onClick={onToggle} aria-expanded={expanded} className="mt-3 flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-      <ChevronDown className={cn("size-4 transition-transform", expanded && "rotate-180")} aria-hidden="true" />
-      {expanded ? t("showLess") : t("showMore", { count: total - VISIBLE })}
-    </button>
-  );
-}
 
 function SessionsSection() {
   const t = useTranslations("member.settings.security.sessions");
@@ -449,7 +439,7 @@ function SessionsSection() {
           </li>
         ))}
       </ul>
-      <ShowMore total={ordered.length} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+      <ShowMoreButton hidden={ordered.length - VISIBLE} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
       {others ? (
         <Button variant="secondary" size="sm" className="mt-4" pending={pending} onClick={() => void run(() => api("/auth/sessions/revoke-others", { method: "POST" }), { success: t("othersRevoked"), refresh: "/auth/sessions" })}>
           {t("revokeOthers")}
@@ -505,7 +495,7 @@ function DevicesSection() {
         </li>
       ))}
     </ul>
-    <ShowMore total={ordered.length} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
+    <ShowMoreButton hidden={ordered.length - VISIBLE} expanded={expanded} onToggle={() => setExpanded((value) => !value)} />
     </div>
   );
 }

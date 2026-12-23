@@ -69,7 +69,9 @@
     "collapse": "Réduire le menu",
     "expand": "Déplier le menu",
     "breadcrumb": "Fil d'Ariane",
-    "quickNav": "Accès rapide"
+    "quickNav": "Accès rapide",
+    "showMore": "{count, plural, one {Afficher # de plus} other {Afficher # de plus}}",
+    "showLess": "Afficher moins"
   },
   "states": {
     "errorTitle": "Impossible d'afficher cette page",
@@ -224,6 +226,10 @@
       "CANCELLED": "Annulée",
       "FAILED": "Échouée",
       "EXPIRED": "Expirée"
+    },
+    "wallet": {
+      "ACTIVE": "Opérationnel",
+      "FROZEN": "Gelé"
     }
   },
   "categories": {

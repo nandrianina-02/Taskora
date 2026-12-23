@@ -1570,7 +1570,14 @@
       "addNote": "Add note",
       "noteAdded": "Note added.",
       "noNotes": "No notes.",
-      "saveNote": "Save note"
+      "saveNote": "Save note",
+      "severities": {
+        "INFO": "Information",
+        "WARNING": "Warning",
+        "ALERT": "Alert",
+        "CRITICAL": "Critical",
+        "HIGH": "High"
+      }
     },
     "webhooks": {
       "title": "Incoming webhooks",

@@ -883,9 +883,7 @@
             "SESSION_REVOKED": "Session fermée",
             "PASSWORD_CHANGED": "Mot de passe modifié"
           }
-        },
-        "showMore": "{count, plural, one {Afficher # de plus} other {Afficher # de plus}}",
-        "showLess": "Afficher moins"
+        }
       },
       "notifications": {
         "title": "Notifications",

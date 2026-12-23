@@ -69,7 +69,9 @@
     "collapse": "Collapse the menu",
     "expand": "Expand the menu",
     "breadcrumb": "Breadcrumb",
-    "quickNav": "Quick access"
+    "quickNav": "Quick access",
+    "showMore": "{count, plural, one {Show # more} other {Show # more}}",
+    "showLess": "Show less"
   },
   "states": {
     "errorTitle": "This page could not be displayed",
@@ -224,6 +226,10 @@
       "CANCELLED": "Cancelled",
       "FAILED": "Failed",
       "EXPIRED": "Expired"
+    },
+    "wallet": {
+      "ACTIVE": "Active",
+      "FROZEN": "Frozen"
     }
   },
   "categories": {

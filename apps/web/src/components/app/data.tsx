@@ -80,6 +80,7 @@ const OVERRIDES: Record<string, Record<string, Tone>> = {
   risk: { LOW: "success" },
   dispute: { OPEN: "warning" },
   ticket: { OPEN: "warning" },
+  wallet: { FROZEN: "danger" },
 };
 
 export type StatusKind =
@@ -103,6 +104,7 @@ export type StatusKind =
   | "verificationType"
   | "risk"
   | "dataRequest"
+  | "wallet"
   | "dataRequestStatus";
 
 /** Statut lisible et coloré avec retenue : la couleur confirme le mot, elle ne le remplace pas. */

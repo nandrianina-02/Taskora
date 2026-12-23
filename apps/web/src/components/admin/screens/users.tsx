@@ -1,7 +1,7 @@
 "use client";
 
 import { SENSITIVE_PERMISSIONS } from "@taskora/shared";
-import { Badge, Button, Checkbox, Notice, Textarea, cn } from "@taskora/ui";
+import { Badge, Button, Checkbox, Notice, Textarea } from "@taskora/ui";
 import { changeCountrySchema, noteSchema, roleDefinitionSchema, userStatusSchema, verificationDecisionSchema } from "@taskora/validation";
 import { ClipboardCheck, KeyRound, LogOut, MapPin, NotebookPen, Plus, UserCog, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
 import { ConfirmAction } from "@/components/app/confirm";
 import { DataTable, Empty, ErrorState, Money, RowsSkeleton, Status } from "@/components/app/data";
+import { useShowMore } from "@/components/app/show-more";
 import { Block, Details, Metric, Metrics, PageHeader } from "@/components/app/page";
 import { api } from "@/lib/api";
 import type { PublicCountries } from "@/lib/api-types";
@@ -79,12 +80,70 @@ export function UsersScreen() {
 
 /* --- Fiche d'un membre ---------------------------------------------------- */
 
+/** Les appareils bloqués d'abord : ce sont ceux sur lesquels l'équipe revient. */
+function DevicesList({ devices }: { devices: UserFile["devices"] }) {
+  const t = useTranslations("admin.users");
+  const locale = useLocale();
+  const ordered = [...devices].sort((a, b) => Number(Boolean(b.blockedAt)) - Number(Boolean(a.blockedAt)));
+  const { shown, toggle } = useShowMore(ordered);
+  if (!devices.length) return <p className="border-y border-line py-5 text-sm text-muted">{t("noDevices")}</p>;
+  return (
+    <div>
+      <Rows>
+        {shown.map((device) => (
+          <Row key={device.id} title={device.label} meta={<>{device.lastCountry ? countryLabel(device.lastCountry, locale) : "—"} · {t("seen", { first: date(device.firstSeenAt, locale, "day"), last: date(device.lastSeenAt, locale, "day") })}</>}>
+            {device.blockedAt ? <Badge tone="danger">{t("blocked")}</Badge> : null}
+          </Row>
+        ))}
+      </Rows>
+      {toggle}
+    </div>
+  );
+}
+
+/**
+ * Journal de sécurité du membre, avec les libellés que le membre voit
+ * lui-même dans ses réglages : un code brut comme LOGIN_SUCCESS oblige à
+ * deviner, et l'équipe doit parler du même évènement que le membre.
+ */
+function SecurityLog({ events }: { events: UserFile["security"] }) {
+  const t = useTranslations("admin.users");
+  const tCommon = useTranslations("common");
+  const tType = useTranslations("member.settings.security.log.types");
+  const locale = useLocale();
+  const { shown, toggle } = useShowMore(events, 8);
+  const label = (type: string) => (tType.has(type as Parameters<typeof tType>[0]) ? tType(type as Parameters<typeof tType>[0]) : type);
+  const severity = (value: string) => (t.has(`severities.${value}` as Parameters<typeof t>[0]) ? t(`severities.${value}` as Parameters<typeof t>[0]) : value);
+  return (
+    <div>
+      <DataTable
+        rows={[...shown]}
+        rowKey={(row) => row.id}
+        empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noSecurity")}</p>}
+        columns={[
+          { key: "type", header: t("event"), cell: (row) => <span className="text-sm text-ink">{label(row.type)}</span> },
+          { key: "severity", header: t("severity"), cell: (row) => (row.severity === "INFO" ? <span className="text-[13px] text-muted">{severity(row.severity)}</span> : <Badge tone={row.severity === "WARNING" ? "warning" : "danger"}>{severity(row.severity)}</Badge>) },
+          { key: "where", header: t("where"), cell: (row) => <span className="text-[13px] text-muted">{[row.country ? countryLabel(row.country, locale) : null, row.ip].filter(Boolean).join(" · ") || "—"}</span> },
+          { key: "date", header: tCommon("date"), cell: (row) => <When value={row.createdAt} /> },
+        ]}
+      />
+      {toggle}
+    </div>
+  );
+}
+
 export function UserScreen({ id }: { id: string }) {
   const t = useTranslations("admin.users");
   const tCommon = useTranslations("common");
   const locale = useLocale();
   const session = useSession();
   const { data, error, reload } = useApi<UserFile>(`/admin/users/${id}`);
+  // Les rôles s'affichent par leur nom : « USER » est un code interne, pas un libellé.
+  const roleList = useApi<Roles>("/admin/users/roles");
+  const roleName = (code: string) => {
+    const role = roleList.data?.find((item) => item.code === code);
+    return role ? (locale === "fr" ? role.nameFr : role.nameEn) : code;
+  };
   if (error && !data) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return <RowsSkeleton rows={8} />;
   const name = personName({ id: data.id, email: data.email, profile: data.profile });
@@ -140,11 +199,11 @@ export function UserScreen({ id }: { id: string }) {
               rows={[
                 { label: t("risk"), value: <span className="flex items-center gap-2"><Status kind="risk" value={data.riskLevel} /><span className="tabular text-muted">{data.riskScore}</span></span> },
                 { label: t("level"), value: t("levelValue", { level: data.level, xp: number(data.xp, locale) }) },
-                { label: t("roles"), value: data.roles.join(", ") },
+                { label: t("roles"), value: data.roles.map((code) => roleName(code)).join(", ") },
                 { label: t("mfa"), value: data.mfaEnabledAt ? t("mfaOn", { date: date(data.mfaEnabledAt, locale, "day") }) : t("mfaOff") },
                 { label: t("approvedAt"), value: <When value={data.approvedAt} style="long" /> },
                 { label: t("withdrawalsLocked"), value: data.withdrawalsLockedUntil ? <When value={data.withdrawalsLockedUntil} style="long" /> : "—" },
-                { label: t("walletStatus"), value: wallet ? <>{wallet.status}{wallet.frozenReason ? <span className="text-muted"> · {wallet.frozenReason}</span> : null}</> : "—" },
+                { label: t("walletStatus"), value: wallet ? <><Status kind="wallet" value={wallet.status} />{wallet.frozenReason ? <span className="text-muted"> · {wallet.frozenReason}</span> : null}</> : "—" },
               ]}
             />
           </Block>
@@ -167,35 +226,38 @@ export function UserScreen({ id }: { id: string }) {
 
         <Notes userId={data.id} notes={data.notes} canWrite={session.can("users.manage")} />
 
-        <Block title={t("withdrawals")}>
-          <DataTable
-            rows={data.withdrawals}
-            rowKey={(row) => row.id}
-            empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noWithdrawals")}</p>}
-            columns={[
-              { key: "ref", header: tCommon("reference"), cell: (row) => <AdminLink href={`/withdrawals/${row.id}`} className="font-mono text-[13px]">{row.reference}</AdminLink> },
-              { key: "channel", header: t("channel"), cell: (row) => <span className="text-[13px]">{row.channelCode} · <Mono>{row.destinationMask}</Mono></span> },
-              { key: "status", header: tCommon("status"), cell: (row) => <Status kind="withdrawal" value={row.status} /> },
-              { key: "amount", header: tCommon("amount"), align: "right", cell: (row) => <Money micros={row.amountMicros} /> },
-              { key: "date", header: tCommon("date"), cell: (row) => <When value={row.createdAt} /> },
-            ]}
-          />
-        </Block>
+        {/* Côte à côte sur grand écran : deux listes souvent courtes n'ont pas à occuper chacune une bande pleine largeur. */}
+        <div className="grid gap-12 2xl:grid-cols-2">
+          <Block title={t("withdrawals")}>
+            <DataTable
+              rows={data.withdrawals}
+              rowKey={(row) => row.id}
+              empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noWithdrawals")}</p>}
+              columns={[
+                { key: "ref", header: tCommon("reference"), cell: (row) => <AdminLink href={`/withdrawals/${row.id}`} className="font-mono text-[13px]">{row.reference}</AdminLink> },
+                { key: "channel", header: t("channel"), cell: (row) => <span className="text-[13px]">{row.channelCode} · <Mono>{row.destinationMask}</Mono></span> },
+                { key: "status", header: tCommon("status"), cell: (row) => <Status kind="withdrawal" value={row.status} /> },
+                { key: "amount", header: tCommon("amount"), align: "right", cell: (row) => <Money micros={row.amountMicros} /> },
+                { key: "date", header: tCommon("date"), cell: (row) => <When value={row.createdAt} /> },
+              ]}
+            />
+          </Block>
 
-        <Block title={t("conversions")}>
-          <DataTable
-            rows={data.conversions}
-            rowKey={(row) => row.id}
-            empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noConversions")}</p>}
-            columns={[
-              { key: "ref", header: tCommon("reference"), cell: (row) => <AdminLink href={`/conversions/${row.id}`} className="font-mono text-[13px]">{row.reference}</AdminLink> },
-              { key: "offer", header: t("mission"), cell: (row) => <span className="flex flex-col"><span className="truncate">{row.offerTitle}</span><span className="text-xs text-muted">{row.partner.name}</span></span> },
-              { key: "status", header: tCommon("status"), cell: (row) => <Status kind="conversion" value={row.status} /> },
-              { key: "reward", header: t("reward"), align: "right", cell: (row) => (row.reward ? <Money micros={row.reward.userMicros} /> : "—") },
-              { key: "date", header: tCommon("date"), cell: (row) => <When value={row.occurredAt} /> },
-            ]}
-          />
-        </Block>
+          <Block title={t("conversions")}>
+            <DataTable
+              rows={data.conversions}
+              rowKey={(row) => row.id}
+              empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noConversions")}</p>}
+              columns={[
+                { key: "ref", header: tCommon("reference"), cell: (row) => <AdminLink href={`/conversions/${row.id}`} className="font-mono text-[13px]">{row.reference}</AdminLink> },
+                { key: "offer", header: t("mission"), cell: (row) => <span className="flex flex-col"><span className="truncate">{row.offerTitle}</span><span className="text-xs text-muted">{row.partner.name}</span></span> },
+                { key: "status", header: tCommon("status"), cell: (row) => <Status kind="conversion" value={row.status} /> },
+                { key: "reward", header: t("reward"), align: "right", cell: (row) => (row.reward ? <Money micros={row.reward.userMicros} /> : "—") },
+                { key: "date", header: tCommon("date"), cell: (row) => <When value={row.occurredAt} /> },
+              ]}
+            />
+          </Block>
+        </div>
 
         <div className="grid gap-12 lg:grid-cols-2">
           <Block title={t("methods")}>
@@ -213,17 +275,7 @@ export function UserScreen({ id }: { id: string }) {
             )}
           </Block>
           <Block title={t("devices")}>
-            {data.devices.length ? (
-              <Rows>
-                {data.devices.map((device) => (
-                  <Row key={device.id} title={device.label} meta={<>{device.lastCountry ? countryLabel(device.lastCountry, locale) : "—"} · {t("seen", { first: date(device.firstSeenAt, locale, "day"), last: date(device.lastSeenAt, locale, "day") })}</>}>
-                    {device.blockedAt ? <Badge tone="danger">{t("blocked")}</Badge> : null}
-                  </Row>
-                ))}
-              </Rows>
-            ) : (
-              <p className="border-y border-line py-5 text-sm text-muted">{t("noDevices")}</p>
-            )}
+            <DevicesList devices={data.devices} />
           </Block>
         </div>
 
@@ -247,17 +299,7 @@ export function UserScreen({ id }: { id: string }) {
         ) : null}
 
         <Block title={t("security")}>
-          <DataTable
-            rows={data.security}
-            rowKey={(row) => row.id}
-            empty={<p className="border-y border-line py-5 text-sm text-muted">{t("noSecurity")}</p>}
-            columns={[
-              { key: "type", header: t("event"), cell: (row) => <Mono>{row.type}</Mono> },
-              { key: "severity", header: t("severity"), cell: (row) => <span className={cn("text-[13px]", row.severity === "HIGH" || row.severity === "CRITICAL" ? "text-danger" : "text-ink-2")}>{row.severity}</span> },
-              { key: "where", header: t("where"), cell: (row) => <span className="text-[13px] text-muted">{[row.ip, row.country].filter(Boolean).join(" · ") || "—"}</span> },
-              { key: "date", header: tCommon("date"), cell: (row) => <When value={row.createdAt} /> },
-            ]}
-          />
+          <SecurityLog events={data.security} />
         </Block>
 
         <div className="grid gap-12 lg:grid-cols-3">
