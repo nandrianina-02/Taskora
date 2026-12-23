@@ -17,7 +17,6 @@ import {
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { Metric, Metrics } from "@/components/app/page";
 import {
   Empty,
   ErrorState,
@@ -30,6 +29,7 @@ import {
   EarningsChart,
   EarningsTable,
 } from "@/components/member/chart";
+import { Goals, InProgress, WalletHero } from "@/components/member/dashboard";
 import { OfferGrid, OfferGridSkeleton } from "@/components/member/offers";
 import { useAccount } from "@/components/member/shell";
 import { channelName } from "@/components/member/withdrawals";
@@ -323,6 +323,11 @@ function Activity({
   );
 }
 
+/**
+ * Tableau de bord : le solde et la progression d'abord, puis ce qu'on peut
+ * faire tout de suite (missions en cours, objectifs, recommandations), et
+ * enfin l'historique chiffré.
+ */
 export default function DashboardPage() {
   const t = useTranslations("member.dashboard");
   const locale = useLocale();
@@ -333,22 +338,9 @@ export default function DashboardPage() {
     `/users/me/stats?range=custom&from=${month.from}&to=${month.to}`,
   );
   const data = overview.data;
-  const name = account.data?.firstName;
 
   return (
     <>
-      <section className="animate-rise mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold leading-tight tracking-tight text-ink sm:text-[1.75rem]">
-          {name ? t("greeting", { name }) : t("title")}
-        </h1>
-        <Button asChild>
-          <NextLink href={`/${locale}/app/missions`}>
-            {t("discover")}
-            <ArrowRight />
-          </NextLink>
-        </Button>
-      </section>
-
       {overview.error && !data ? (
         <ErrorState
           error={overview.error}
@@ -357,86 +349,20 @@ export default function DashboardPage() {
         />
       ) : null}
 
-      {/*
-        Une seule bande de chiffres plutôt que cinq cartes identiques : le solde
-        domine, les autres chiffres le précisent. Les cases qui mènent quelque
-        part sont des liens entiers.
-      */}
-      <Metrics className="lg:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
-        {data ? (
-          <>
-            <Metric
-              className="col-span-2 lg:col-span-1"
-              label={t("stats.available")}
-              value={usd(data.wallet.availableMicros, locale)}
-              tone="gain"
-              large
-              hint={t("stats.availableHint", {
-                amount: usd(data.wallet.pendingMicros, locale),
-              })}
-              href="/app/wallet"
-            />
-            <Metric
-              label={t("stats.month")}
-              value={
-                monthly.data
-                  ? usd(monthly.data.totals.earnedMicros, locale)
-                  : "—"
-              }
-              hint={
-                monthly.data
-                  ? t("stats.monthHint", {
-                      count: monthly.data.totals.missions,
-                    })
-                  : undefined
-              }
-            />
-            <Metric
-              label={t("stats.total")}
-              value={usd(data.wallet.earnedMicros, locale)}
-              hint={t("stats.totalHint", {
-                amount: usd(data.wallet.withdrawnMicros, locale),
-              })}
-            />
-            <Metric
-              label={t("stats.completed")}
-              value={data.missions.completed}
-              hint={t("stats.completedHint", {
-                count: data.missions.inProgress,
-              })}
-              href="/app/history"
-            />
-            <Metric
-              label={t("stats.withdrawals")}
-              value={usd(data.wallet.lockedMicros, locale)}
-              tone={data.wallet.withdrawalsOpen ? "highlight" : undefined}
-              hint={t("stats.withdrawalsHint", {
-                count: data.wallet.withdrawalsOpen,
-              })}
-              href="/app/withdrawals"
-            />
-          </>
-        ) : !overview.error ? (
-          Array.from({ length: 5 }, (_, index) => (
-            <div
-              key={index}
-              className={cn(
-                "h-[104px] animate-pulse bg-card",
-                index === 0 && "col-span-2 lg:col-span-1",
-              )}
-            />
-          ))
-        ) : null}
-      </Metrics>
+      <WalletHero overview={data} account={account.data} monthly={monthly.data} />
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <Earnings />
-        <Activity overview={overview} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <InProgress />
+        {data && account.data ? (
+          <Goals overview={data} account={account.data} />
+        ) : (
+          <div className="h-[232px] animate-pulse rounded-lg border border-line bg-card" />
+        )}
       </div>
 
-      <section className="animate-rise stagger-4 mt-10">
+      <section className="animate-rise stagger-3 mt-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-sans text-[17px] font-semibold tracking-normal text-ink">
+          <h2 className="text-xl font-bold tracking-[-0.01em] text-ink">
             {t("recommended.title")}
           </h2>
           <NextLink
@@ -449,7 +375,7 @@ export default function DashboardPage() {
         </div>
         {data ? (
           data.recommended.length ? (
-            <OfferGrid offers={data.recommended} />
+            <OfferGrid offers={data.recommended.slice(0, 3)} />
           ) : (
             <Empty icon={<Compass />} title={t("recommended.empty")} />
           )
@@ -457,6 +383,11 @@ export default function DashboardPage() {
           <OfferGridSkeleton count={3} />
         )}
       </section>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+        <Earnings />
+        <Activity overview={overview} />
+      </div>
     </>
   );
 }

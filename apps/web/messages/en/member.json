@@ -40,7 +40,6 @@
     },
     "dashboard": {
       "title": "Dashboard",
-      "greeting": "Hello {name}",
       "description": "Your balances, your missions and your recent activity.",
       "available": "Available",
       "pending": "Pending",
@@ -50,7 +49,12 @@
       "pendingHint": "Awaiting partner confirmation",
       "lockedHint": "Withdrawals in progress",
       "completed": "Completed missions",
-      "inProgress": "In progress",
+      "inProgress": {
+        "title": "Missions in progress",
+        "all": "{count, plural, one {View the mission} other {View all #}}",
+        "empty": "No mission in progress. Pick one to get started.",
+        "browse": "Browse missions"
+      },
       "rejected": "Rejected",
       "disputed": "Disputed",
       "chart": {
@@ -92,16 +96,8 @@
         "empty": "No recommended missions right now."
       },
       "start": "See the missions",
-      "discover": "Discover missions",
       "stats": {
         "available": "Available balance",
-        "availableHint": "{amount} awaiting validation",
-        "month": "Earnings this month",
-        "monthHint": "{count, plural, =0 {No mission this month} one {# mission this month} other {# missions this month}}",
-        "total": "Total earnings",
-        "totalHint": "{amount} already withdrawn",
-        "completed": "Completed missions",
-        "completedHint": "{count, plural, =0 {None in progress} one {# in progress} other {# in progress}}",
         "withdrawals": "Pending withdrawals",
         "withdrawalsHint": "{count, plural, =0 {No open request} one {# open request} other {# open requests}}"
       },
@@ -110,6 +106,56 @@
         "month": "Month",
         "year": "Year",
         "custom": "Period"
+      },
+      "hero": {
+        "title": "Dashboard",
+        "greeting": "Hello {name}",
+        "available": "Available balance",
+        "noChannel": "No payout method is open in your country yet. Your balance stays safe in your wallet.",
+        "ready": "You can request a withdrawal",
+        "toGo": "{amount} to go before your next withdrawal",
+        "threshold": "Threshold: {amount}",
+        "progressLabel": "Progress towards the payout threshold",
+        "withdraw": "Withdraw my earnings",
+        "find": "Find a mission",
+        "pending": "Pending",
+        "month": "This month",
+        "earned": "Earned in total",
+        "completed": "Validated missions",
+        "level": "Level {level}",
+        "levelProgress": "Progress towards the next level",
+        "xpToGo": "{xp} XP to level {level}",
+        "maxLevel": "You have reached the highest level.",
+        "xpHint": "Every validated reward earns you experience."
+      },
+      "goals": {
+        "title": "Goals and achievements",
+        "next": "{count, plural, one {Next goal: # validated mission} other {Next goal: # validated missions}}",
+        "progress": "{done} of {total}",
+        "unlocked": "Unlocked",
+        "all": "All achievements unlocked.",
+        "badges": {
+          "first": {
+            "title": "First mission",
+            "hint": "Get a first mission validated"
+          },
+          "ten": {
+            "title": "10 missions",
+            "hint": "Get 10 missions validated"
+          },
+          "fifty": {
+            "title": "50 missions",
+            "hint": "Get 50 missions validated"
+          },
+          "withdrawal": {
+            "title": "First payout",
+            "hint": "Receive a first payout"
+          },
+          "verified": {
+            "title": "Phone verified",
+            "hint": "Confirm your phone number"
+          }
+        }
       }
     },
     "missions": {

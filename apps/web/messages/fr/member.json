@@ -40,7 +40,6 @@
     },
     "dashboard": {
       "title": "Tableau de bord",
-      "greeting": "Bonjour {name}",
       "description": "Vos soldes, vos missions et votre activité récente.",
       "available": "Disponible",
       "pending": "En attente",
@@ -50,7 +49,12 @@
       "pendingHint": "En attente de confirmation du partenaire",
       "lockedHint": "Retraits en cours",
       "completed": "Missions terminées",
-      "inProgress": "En cours",
+      "inProgress": {
+        "title": "Missions en cours",
+        "all": "{count, plural, one {Voir la mission} other {Voir les #}}",
+        "empty": "Aucune mission en cours. Choisissez-en une pour commencer.",
+        "browse": "Voir les missions"
+      },
       "rejected": "Refusées",
       "disputed": "Contestées",
       "chart": {
@@ -92,16 +96,8 @@
         "empty": "Aucune mission recommandée pour le moment."
       },
       "start": "Voir les missions",
-      "discover": "Découvrir les missions",
       "stats": {
         "available": "Solde disponible",
-        "availableHint": "{amount} en attente de validation",
-        "month": "Gains du mois",
-        "monthHint": "{count, plural, =0 {Aucune mission ce mois-ci} one {# mission ce mois-ci} other {# missions ce mois-ci}}",
-        "total": "Gains totaux",
-        "totalHint": "{amount} déjà retirés",
-        "completed": "Missions terminées",
-        "completedHint": "{count, plural, =0 {Aucune en cours} one {# en cours} other {# en cours}}",
         "withdrawals": "Retraits en attente",
         "withdrawalsHint": "{count, plural, =0 {Aucune demande en cours} one {# demande en cours} other {# demandes en cours}}"
       },
@@ -110,6 +106,56 @@
         "month": "Mois",
         "year": "Année",
         "custom": "Période"
+      },
+      "hero": {
+        "title": "Tableau de bord",
+        "greeting": "Bonjour {name}",
+        "available": "Solde disponible",
+        "noChannel": "Aucun moyen de retrait n'est encore ouvert dans votre pays. Votre solde reste en sécurité dans votre portefeuille.",
+        "ready": "Vous pouvez demander un retrait",
+        "toGo": "Encore {amount} avant votre prochain retrait",
+        "threshold": "Seuil : {amount}",
+        "progressLabel": "Progression vers le seuil de retrait",
+        "withdraw": "Retirer mes gains",
+        "find": "Trouver une mission",
+        "pending": "En attente",
+        "month": "Ce mois-ci",
+        "earned": "Gagné au total",
+        "completed": "Missions validées",
+        "level": "Niveau {level}",
+        "levelProgress": "Progression vers le niveau suivant",
+        "xpToGo": "{xp} XP avant le niveau {level}",
+        "maxLevel": "Vous avez atteint le niveau le plus élevé.",
+        "xpHint": "Chaque récompense validée vous fait gagner de l'expérience."
+      },
+      "goals": {
+        "title": "Objectifs et réussites",
+        "next": "{count, plural, one {Prochain objectif : # mission validée} other {Prochain objectif : # missions validées}}",
+        "progress": "{done} sur {total}",
+        "unlocked": "Obtenu",
+        "all": "Toutes les réussites sont obtenues.",
+        "badges": {
+          "first": {
+            "title": "Première mission",
+            "hint": "Faire valider une première mission"
+          },
+          "ten": {
+            "title": "10 missions",
+            "hint": "Faire valider 10 missions"
+          },
+          "fifty": {
+            "title": "50 missions",
+            "hint": "Faire valider 50 missions"
+          },
+          "withdrawal": {
+            "title": "Premier retrait",
+            "hint": "Recevoir un premier retrait"
+          },
+          "verified": {
+            "title": "Téléphone vérifié",
+            "hint": "Confirmer votre numéro de téléphone"
+          }
+        }
       }
     },
     "missions": {
