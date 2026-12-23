@@ -69,3 +69,36 @@ export function useLevelUp(level: number | null): boolean {
   }, [level]);
   return up;
 }
+
+const BALANCE_KEY = "taskora-balance";
+
+/**
+ * Solde vu à la visite précédente, sur ce navigateur et pour ce compte. Le
+ * compteur du solde part de cette valeur : il ne défile que si le solde a
+ * réellement changé entre-temps, au lieu de repartir de zéro à chaque
+ * visite, ce qui mimait un gain qui n'avait pas eu lieu. `gained` est la
+ * hausse constatée, zéro à la première visite ou si le solde a baissé.
+ */
+export function useBalanceSince(account: string | null | undefined, micros: number): { from: number | undefined; gained: number } {
+  const key = account ? `${BALANCE_KEY}:${account}` : null;
+  const [since] = useState(() => {
+    if (!key) return { from: undefined, gained: 0 };
+    try {
+      const stored = localStorage.getItem(key);
+      if (stored === null) return { from: undefined, gained: 0 };
+      const previous = Number(stored);
+      return { from: previous, gained: Math.max(0, micros - previous) };
+    } catch {
+      return { from: undefined, gained: 0 };
+    }
+  });
+  useEffect(() => {
+    if (!key) return;
+    try {
+      localStorage.setItem(key, String(micros));
+    } catch {
+      // Sans stockage, le solde s'affiche simplement sans défiler.
+    }
+  }, [key, micros]);
+  return since;
+}

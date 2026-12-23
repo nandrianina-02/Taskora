@@ -329,6 +329,23 @@
 @utility animate-dialog {
   animation: taskora-dialog var(--motion-modal) var(--ease-out-soft) both;
 }
+/*
+ * Sur téléphone, la boîte de dialogue est un panneau ancré en bas : elle
+ * monte de quelques dizaines de pixels et redescend en sortant. Règle hors
+ * couche, donc prioritaire sur les utilitaires animate-dialog et
+ * animate-pop-out, dont seul le nom d'animation change.
+ */
+@keyframes taskora-sheet {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes taskora-sheet-out {
+  to { opacity: 0; transform: translateY(24px); }
+}
+@media (width < 40rem) {
+  .taskora-dialog { animation-name: taskora-sheet; }
+  .taskora-dialog[data-state="closed"] { animation-name: taskora-sheet-out; }
+}
 /* Remplissage d'une jauge, une fois, depuis la gauche. */
 @utility animate-fill {
   transform-origin: left center;

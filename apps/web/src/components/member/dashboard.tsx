@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, Skeleton, cn, stagger } from "@taskora/ui";
-import { ArrowRight, BadgeCheck, Banknote, Check, Flag, Lock, Medal, Rocket, Trophy } from "lucide-react";
+import { ArrowRight, BadgeCheck, Banknote, Check, Flag, Lock, Medal, Rocket, TrendingUp, Trophy } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -10,7 +10,7 @@ import { CountUp } from "@/components/count-up";
 import { Status } from "@/components/app/data";
 import type { Account, Channels, MissionHistory, Overview, Series } from "@/lib/api-types";
 import { usd } from "@/lib/format";
-import { useLevelUp } from "@/lib/celebrate";
+import { useBalanceSince, useLevelUp } from "@/lib/celebrate";
 import { useApi } from "@/lib/hooks";
 
 /*
@@ -53,8 +53,8 @@ export function WalletHero({ overview, account, monthly }: { overview: Overview 
         <div className="min-w-0">
           <h1 className="font-sans text-lg font-semibold tracking-normal text-night-ink">{name ? t("greeting", { name }) : t("title")}</h1>
           <p className="mt-4 text-sm font-medium text-night-muted">{t("available")}</p>
-          {wallet ? (
-            <CountUp micros={wallet.availableMicros} locale={locale} from={0} className="tabular mt-1 block font-display text-5xl font-bold tracking-tight text-night-ink sm:text-6xl" />
+          {wallet && account ? (
+            <Balance account={account.id} micros={wallet.availableMicros} className="tabular mt-1 block font-display text-5xl font-bold tracking-tight text-night-ink sm:text-6xl" />
           ) : (
             <Skeleton className="mt-2 h-14 w-56 bg-night-2" />
           )}
@@ -99,6 +99,28 @@ export function WalletHero({ overview, account, monthly }: { overview: Overview 
         {progression ? <LevelCard progression={progression} /> : null}
       </div>
     </section>
+  );
+}
+
+/**
+ * Solde disponible et, s'il a monté depuis la dernière visite, la hausse :
+ * le seul cas où le compteur défile. Monté une fois le compte et le
+ * portefeuille chargés, pour lire le solde mémorisé dans le navigateur.
+ */
+export function Balance({ account, micros, className }: { account: string; micros: string | number; className?: string }) {
+  const t = useTranslations("member.dashboard.hero");
+  const locale = useLocale();
+  const { from, gained } = useBalanceSince(account, Number(micros));
+  return (
+    <>
+      <CountUp micros={micros} locale={locale} from={from} className={className} />
+      {gained > 0 ? (
+        <p role="status" className="animate-fade stagger-3 mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-gain">
+          <TrendingUp className="size-4" aria-hidden="true" />
+          {t("gained", { amount: usd(gained, locale, { sign: true }) })}
+        </p>
+      ) : null}
+    </>
   );
 }
 

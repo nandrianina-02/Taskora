@@ -16,7 +16,9 @@ export function DialogContent({ className, children, title, description, closeLa
       <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45 backdrop-blur-[2px] data-[state=closed]:animate-fade-out" />
       <D.Content
         className={cn(
-          "animate-dialog data-[state=closed]:animate-pop-out fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)]",
+          // Sous sm, la boîte devient un panneau ancré en bas : à portée du pouce,
+          // et le clavier la pousse au lieu de la masquer (voir taskora-dialog).
+          "taskora-dialog animate-dialog data-[state=closed]:animate-pop-out fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)] max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]",
           wide ? "max-w-3xl" : "max-w-lg",
           className,
         )}

@@ -28,7 +28,8 @@ import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Details, PageHeader } from "@/components/app/page";
-import { CountUp } from "@/components/count-up";
+import { Balance } from "@/components/member/dashboard";
+import { useAccount } from "@/components/member/shell";
 import {
   DataTable,
   Empty,
@@ -405,6 +406,7 @@ function Filters() {
  * d'œil ce qui est retirable, ce qui attend le partenaire et ce qui part.
  */
 function WalletBanner({ wallet }: { wallet: WalletSummary | undefined }) {
+  const account = useAccount();
   const t = useTranslations("member.wallet");
   const tDash = useTranslations("member.dashboard");
   const locale = useLocale();
@@ -422,8 +424,8 @@ function WalletBanner({ wallet }: { wallet: WalletSummary | undefined }) {
       <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
         <div>
           <p className="text-sm font-medium text-night-muted">{t("availableNow")}</p>
-          {wallet ? (
-            <CountUp micros={wallet.availableMicros} locale={locale} from={0} className="tabular mt-2 block font-display text-5xl font-bold tracking-tight text-night-ink" />
+          {wallet && account.data ? (
+            <Balance account={account.data.id} micros={wallet.availableMicros} className="tabular mt-2 block font-display text-5xl font-bold tracking-tight text-night-ink" />
           ) : (
             <Skeleton className="mt-2 h-12 w-48 bg-night-2" />
           )}

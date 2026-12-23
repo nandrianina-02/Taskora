@@ -148,6 +148,14 @@ six premières.
   fait partir de l'ancien onglet même quand l'écran est remonté ; sur
   mobile, l'onglet actif est ramené dans la partie visible de la barre.
   Tant que la mesure n'est pas faite, l'onglet garde son propre soulignement.
+- **Solde** : `Balance` (tableau de bord, portefeuille) fait défiler le
+  montant depuis le solde vu à la visite précédente (`useBalanceSince`,
+  mémorisé par compte dans le navigateur), jamais depuis zéro ; une hausse
+  s'annonce « +X depuis votre dernière visite ». Première visite : le
+  montant s'affiche sans défiler.
+- **Boîtes de dialogue sur téléphone** : sous 640 px, `DialogContent`
+  devient un panneau ancré en bas, qui monte en entrant et redescend en
+  sortant (classe `taskora-dialog`).
 - **Compteurs** : `CountBadge` pose le chiffre quand il augmente pendant la
   visite et s'efface quand il retombe à zéro ; rien ne bouge au chargement.
 
