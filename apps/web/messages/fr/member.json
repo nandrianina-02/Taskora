@@ -599,7 +599,8 @@
         "today": "Aujourd'hui",
         "yesterday": "Hier",
         "earlier": "Plus ancien"
-      }
+      },
+      "unread": "(non lu)"
     },
     "support": {
       "title": "Assistance",

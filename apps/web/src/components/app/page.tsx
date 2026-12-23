@@ -1,10 +1,10 @@
 "use client";
 
-import { cn } from "@taskora/ui";
+import { cn, useActiveIndicator } from "@taskora/ui";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "next-intl";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 /** En-tête d'écran : titre, phrase d'explication, actions à droite. */
 export function PageHeader({
@@ -225,6 +225,11 @@ export function TabNav({
 }) {
   const locale = useLocale();
   const pathname = usePathname();
+  const list = useRef<HTMLUListElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  const current = tabs.find((tab) => tab.active ?? pathname === `/${locale}${tab.href}`)?.href;
+  // Le filet glisse d'un onglet à l'autre, même quand l'écran est remonté par la navigation.
+  useActiveIndicator({ container: list, indicator, active: current, memoryKey: `tabs:${label}` });
   return (
     <nav
       aria-label={label}
@@ -233,7 +238,8 @@ export function TabNav({
         className,
       )}
     >
-      <ul className="flex gap-6">
+      <ul ref={list} className="group/tabs relative flex gap-6">
+        <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-accent opacity-0 transition-transform duration-(--motion-control) ease-(--ease-out-soft)" />
         {tabs.map((tab) => {
           const href = `/${locale}${tab.href}`;
           const active = tab.active ?? pathname === href;
@@ -244,10 +250,10 @@ export function TabNav({
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-colors",
+                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-[color,border-color] duration-(--motion-micro)",
                   active
-                    ? "border-accent font-medium text-ink"
-                    : "border-transparent text-muted hover:text-ink",
+                    ? "border-accent font-medium text-ink group-data-[indicator=ready]/tabs:border-transparent"
+                    : "border-transparent text-muted hover:border-line-strong hover:text-ink",
                 )}
               >
                 {tab.label}

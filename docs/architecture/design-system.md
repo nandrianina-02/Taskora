@@ -142,6 +142,14 @@ six premières.
   célébration sur un chiffre fictif.
 - **Parallaxe** : `Parallax`, quelques pixels, réservée aux illustrations de
   l'accueil.
+- **Onglets** : `useActiveIndicator` fait glisser le filet (`TabNav`,
+  `SubNav`) ou la pastille (`Segmented`, menu des réglages) vers l'élément
+  actif, repéré par `aria-current` ou `aria-pressed`. Une clé de mémoire le
+  fait partir de l'ancien onglet même quand l'écran est remonté ; sur
+  mobile, l'onglet actif est ramené dans la partie visible de la barre.
+  Tant que la mesure n'est pas faite, l'onglet garde son propre soulignement.
+- **Compteurs** : `CountBadge` pose le chiffre quand il augmente pendant la
+  visite et s'efface quand il retombe à zéro ; rien ne bouge au chargement.
 
 La réduction d'animation demandée par le système est respectée globalement,
 transitions de vue comprises. Le passage clair/sombre est fondu en 220 ms par

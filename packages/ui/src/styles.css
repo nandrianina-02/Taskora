@@ -313,6 +313,14 @@
 @utility animate-pop-out {
   animation: taskora-pop-out var(--motion-exit) var(--ease-in-soft) both;
 }
+/* Compteur qui augmente : le chiffre se pose en grossissant à peine, sans dépasser sa taille. */
+@keyframes taskora-bump {
+  from { opacity: 0.4; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+@utility animate-bump {
+  animation: taskora-bump var(--motion-control) var(--ease-out-soft) both;
+}
 /* Boîte de dialogue : un peu plus ample qu'un menu, elle occupe le centre de l'écran. */
 @keyframes taskora-dialog {
   from { opacity: 0; transform: translateY(8px) scale(0.98); }

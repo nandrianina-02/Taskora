@@ -1,11 +1,11 @@
 "use client";
 
-import { Checkbox, Field, Input, Select, Textarea, cn } from "@taskora/ui";
+import { Checkbox, Field, Input, Select, Textarea, cn, useActiveIndicator } from "@taskora/ui";
 import { ArrowLeft, Search } from "lucide-react";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { get, useController, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
 import type { Page } from "@/lib/api-types";
 import { date, relative } from "@/lib/format";
@@ -48,8 +48,13 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
 export function SubNav({ items }: { items: { href: string; label: string; exact?: boolean; hidden?: boolean }[] }) {
   const to = useAdminHref();
   const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  // Chaque écran de la rubrique porte sa sous-navigation : la mémoire, clé sur la rubrique, fait glisser le filet d'un écran à l'autre.
+  useActiveIndicator({ container: nav, indicator, active: pathname, memoryKey: `subnav:${items[0]?.href ?? ""}` });
   return (
-    <nav className="animate-fade -mt-4 mb-8 flex gap-6 overflow-x-auto border-b border-line" aria-label="Rubrique">
+    <nav ref={nav} className="group/tabs animate-fade relative -mt-4 mb-8 flex gap-6 overflow-x-auto border-b border-line" aria-label="Rubrique">
+      <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-accent opacity-0 transition-transform duration-(--motion-control) ease-(--ease-out-soft)" />
       {items
         .filter((item) => !item.hidden)
         .map((item) => {
@@ -60,7 +65,7 @@ export function SubNav({ items }: { items: { href: string; label: string; exact?
               key={item.href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={cn("-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors", active ? "border-accent font-medium text-ink" : "border-transparent text-muted hover:text-ink")}
+              className={cn("-mb-px whitespace-nowrap border-b-2 py-2.5 text-sm transition-[color,border-color] duration-(--motion-micro)", active ? "border-accent font-medium text-ink group-data-[indicator=ready]/tabs:border-transparent" : "border-transparent text-muted hover:border-line-strong hover:text-ink")}
             >
               {item.label}
             </NextLink>

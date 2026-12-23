@@ -599,7 +599,8 @@
         "today": "Today",
         "yesterday": "Yesterday",
         "earlier": "Earlier"
-      }
+      },
+      "unread": "(unread)"
     },
     "support": {
       "title": "Support",

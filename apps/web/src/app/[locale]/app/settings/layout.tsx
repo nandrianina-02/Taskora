@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@taskora/ui";
+import { cn, useActiveIndicator } from "@taskora/ui";
 import {
   BadgeCheck,
   Bell,
@@ -12,7 +12,7 @@ import {
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { AccountBanner } from "@/components/member/account-banner";
 import { useAccount } from "@/components/member/shell";
 
@@ -35,6 +35,10 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const pathname = usePathname();
   const account = useAccount();
+  const list = useRef<HTMLUListElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  // Le layout reste monté d'une rubrique à l'autre : la pastille glisse vers la rubrique ouverte.
+  useActiveIndicator({ container: list, indicator, active: pathname, mode: "pill" });
   return (
     <>
       <h1 className="animate-rise text-2xl font-bold tracking-tight text-ink sm:text-[1.75rem]">
@@ -46,7 +50,9 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
           aria-label={t("title")}
           className="animate-rise -mx-4 mb-8 overflow-x-auto border-b border-line px-4 sm:mx-0 sm:px-0 lg:sticky lg:top-24 lg:mb-0 lg:self-start lg:overflow-visible lg:border-b-0"
         >
-          <ul className="flex gap-6 lg:flex-col lg:gap-1">
+          <ul ref={list} className="group/settings relative flex gap-6 lg:flex-col lg:gap-1">
+            {/* Pastille glissante sur grand écran ; en onglets horizontaux, chaque lien garde son filet. */}
+            <span ref={indicator} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 hidden rounded-md bg-accent-soft opacity-0 transition-transform duration-(--motion-control) ease-(--ease-out-soft) lg:block" />
             {TABS.map((tab) => {
               const href = `/${locale}${tab.href}`;
               const active = pathname === href;
@@ -56,9 +62,9 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-colors lg:mb-0 lg:gap-3 lg:whitespace-normal lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2",
+                      "relative -mb-px flex items-center gap-2 whitespace-nowrap border-b-2 pb-3 text-sm transition-[color,background-color,border-color] duration-(--motion-micro) lg:mb-0 lg:gap-3 lg:whitespace-normal lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2",
                       active
-                        ? "border-accent font-medium text-ink lg:bg-accent-soft"
+                        ? "border-accent font-medium text-ink lg:bg-accent-soft lg:group-data-[indicator=ready]/settings:bg-transparent"
                         : "border-transparent text-muted hover:text-ink lg:hover:bg-sunken",
                     )}
                   >

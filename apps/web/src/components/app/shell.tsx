@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CountBadge,
   Dialog,
   DialogContent,
   DialogTrigger,
@@ -146,18 +147,19 @@ function NavLinks({
                     {collapsed ? null : (
                       <span className="flex-1 truncate">{item.label}</span>
                     )}
-                    {item.badge ? (
-                      collapsed ? (
-                        <span
-                          className="absolute right-2 top-1.5 size-2 rounded-full bg-accent-solid"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <span className="tabular rounded-sm bg-accent-solid px-1.5 text-[11px] font-semibold leading-5 text-accent-ink">
-                          {item.badge > 99 ? "99+" : item.badge}
-                        </span>
-                      )
-                    ) : null}
+                    {/* Le compteur s'efface quand il retombe à zéro et se pose quand il augmente pendant la visite. */}
+                    {collapsed ? (
+                      <CountBadge
+                        dot
+                        count={item.badge ?? null}
+                        className="absolute right-2 top-1.5 size-2 rounded-full bg-accent-solid"
+                      />
+                    ) : (
+                      <CountBadge
+                        count={item.badge ?? null}
+                        className="tabular rounded-sm bg-accent-solid px-1.5 text-[11px] font-semibold leading-5 text-accent-ink"
+                      />
+                    )}
                   </NextLink>
                 </li>
               );

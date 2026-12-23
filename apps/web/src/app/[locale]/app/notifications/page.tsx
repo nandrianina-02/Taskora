@@ -143,8 +143,30 @@ export default function NotificationsPage() {
   const { page, get, set } = useSearch();
   const unreadOnly = get("unread") === "true";
   const list = useApi<Notifications>(`/notifications?page=${page}&perPage=20${unreadOnly ? "&unread=true" : ""}`, { keep: true });
-  const { run, pending } = useAction();
+  const { attempt, pending } = useAction();
   const data = list.data;
+  const reload = list.reload;
+  /*
+   * « Tout marquer comme lu » agit tout de suite à l'écran : les points
+   * s'éteignent avant la réponse du serveur, et se rallument si elle échoue.
+   * On retient l'instant du clic plutôt qu'un simple drapeau, pour qu'un avis
+   * arrivé ensuite reste bien signalé comme non lu.
+   */
+  const [readBefore, setReadBefore] = useState<number | null>(null);
+  const isRead = (item: NotificationItem) => Boolean(item.readAt) || (readBefore !== null && new Date(item.createdAt).getTime() <= readBefore);
+  const markAll = async () => {
+    setReadBefore(Date.now());
+    if (!(await attempt(() => api("/notifications/read-all", { method: "POST" }), { refresh: "/notifications" }))) setReadBefore(null);
+  };
+
+  // Sur la première page, les avis qui arrivent pendant la visite s'ajoutent en tête, au rythme du compteur de la cloche.
+  useEffect(() => {
+    if (page !== 1) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") reload();
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [page, reload]);
 
   const open = async (item: NotificationItem) => {
     if (!item.readAt) {
@@ -167,8 +189,8 @@ export default function NotificationsPage() {
               <Checkbox checked={unreadOnly} onChange={(event) => set({ unread: event.target.checked ? "true" : null })} />
               {t("unreadOnly")}
             </label>
-            {data?.unread ? (
-              <Button variant="secondary" size="sm" pending={pending} onClick={() => void run(() => api("/notifications/read-all", { method: "POST" }), { refresh: "/notifications" })}>
+            {data?.unread && readBefore === null ? (
+              <Button variant="secondary" size="sm" pending={pending} onClick={() => void markAll()}>
                 <CheckCheck />
                 {t("markAll")}
               </Button>
@@ -197,15 +219,18 @@ export default function NotificationsPage() {
                     const href = notificationHref(item.link, locale);
                     const mark = GROUP_MARK[NOTIFICATION_TYPES[item.type as keyof typeof NOTIFICATION_TYPES] ?? ""] ?? { icon: Bell, tone: "bg-sunken text-ink-2" };
                     const Icon = mark.icon;
+                    const read = isRead(item);
                     return (
                       <li key={item.id} className={cn("animate-fade border-b border-line", stagger(Math.min(index, 6)))}>
-                        <button type="button" onClick={() => void open(item)} className="group flex w-full items-start gap-4 py-4 text-left transition-colors hover:bg-surface sm:px-2">
+                        <button type="button" onClick={() => void open(item)} className="group flex w-full items-start gap-4 py-4 text-left transition-colors duration-(--motion-micro) hover:bg-surface sm:px-2">
                           <span className={cn("relative mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full", mark.tone)}>
                             <Icon className="size-4" aria-hidden="true" />
-                            {item.readAt ? null : <span className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-canvas bg-accent" aria-hidden="true" />}
+                            {/* Toujours présent : à la lecture, le point s'éteint au lieu de disparaître d'un coup. */}
+                            <span className={cn("absolute -right-0.5 -top-0.5 size-2.5 rounded-full border-2 border-canvas bg-accent transition-[transform,opacity] duration-(--motion-control) ease-(--ease-out-soft)", read ? "scale-0 opacity-0" : "scale-100 opacity-100")} aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className={cn("block text-[15px]", item.readAt ? "text-ink-2" : "font-medium text-ink")}>{text(item)}</span>
+                            <span className={cn("block text-[15px] transition-colors duration-(--motion-control)", read ? "text-ink-2" : "font-medium text-ink")}>{text(item)}</span>
+                            {read ? null : <span className="sr-only">{t("unread")}</span>}
                             <span className="mt-0.5 block text-[13px] text-muted">{relative(item.createdAt, locale)}</span>
                           </span>
                           {href ? <ChevronRight className="mt-2 size-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-label={t("open")} /> : null}

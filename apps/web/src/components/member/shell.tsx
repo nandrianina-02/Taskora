@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Loader, Notice } from "@taskora/ui";
+import { Button, CountBadge, Loader, Notice } from "@taskora/ui";
 import {
   Banknote,
   Bell,
@@ -174,7 +174,8 @@ function Shell({ children }: { children: ReactNode }) {
           href: "/app/notifications",
           label: t("nav.notifications"),
           icon: Bell,
-          badge: count,
+          // Inconnu tant que la première lecture n'est pas arrivée : le compteur ne s'anime pas au chargement.
+          badge: unread.data ? count : undefined,
         },
         { href: "/app/support", label: t("nav.support"), icon: LifeBuoy },
         { href: "/app/disputes", label: t("nav.disputes"), icon: Scale },
@@ -235,11 +236,10 @@ function Shell({ children }: { children: ReactNode }) {
         }
       >
         <Bell className="size-[18px]" aria-hidden="true" />
-        {count ? (
-          <span className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent-solid px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink">
-            {count > 99 ? "99+" : count}
-          </span>
-        ) : null}
+        <CountBadge
+          count={unread.data ? count : null}
+          className="tabular absolute right-1 top-1 min-w-4 rounded-sm bg-accent-solid px-1 text-center text-[10px] font-semibold leading-4 text-accent-ink"
+        />
       </NextLink>
       <AccountMenu
         name={name || account.data?.email || ""}
