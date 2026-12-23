@@ -9,17 +9,29 @@ export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
 
-export function DialogContent({ className, children, title, description, closeLabel, wide, onOpenAutoFocus, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean }) {
+/*
+ * Trois présentations. « dialog » : boîte centrée, qui devient sous sm un
+ * panneau ancré en bas, à portée du pouce. « drawer-left » et « drawer-right » :
+ * tiroirs de navigation pleine hauteur, qui glissent depuis leur bord.
+ * Chaque classe taskora-* porte l'animation d'entrée et de sortie (styles.css).
+ */
+const PLACEMENT = {
+  dialog:
+    "taskora-dialog fixed left-1/2 top-[8vh] max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 rounded-lg border border-line max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]",
+  "drawer-left": "taskora-drawer-left fixed inset-y-0 left-0 h-full w-[86vw] max-w-xs border-r border-line",
+  "drawer-right": "taskora-drawer-right fixed inset-y-0 right-0 h-full w-full sm:max-w-sm sm:border-l sm:border-line",
+} as const;
+
+export function DialogContent({ className, children, title, description, closeLabel, wide, placement = "dialog", onOpenAutoFocus, ...props }: Omit<ComponentProps<typeof D.Content>, "title"> & { title: ReactNode; description?: ReactNode; closeLabel: string; wide?: boolean; placement?: keyof typeof PLACEMENT }) {
   return (
     <D.Portal>
       {/* Fond assombri et légèrement flou : la page reste devinée, l'attention va à la boîte. */}
       <D.Overlay className="animate-fade fixed inset-0 z-50 bg-night/45 backdrop-blur-[2px] data-[state=closed]:animate-fade-out" />
       <D.Content
         className={cn(
-          // Sous sm, la boîte devient un panneau ancré en bas : à portée du pouce,
-          // et le clavier la pousse au lieu de la masquer (voir taskora-dialog).
-          "taskora-dialog animate-dialog data-[state=closed]:animate-pop-out fixed left-1/2 top-[8vh] z-50 flex outline-none max-h-[84vh] w-[calc(100vw-2rem)] -translate-x-1/2 flex-col rounded-lg border border-line bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)] max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:translate-x-0 max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)]",
-          wide ? "max-w-3xl" : "max-w-lg",
+          "z-50 flex flex-col bg-card shadow-[0_12px_32px_-12px_rgb(11_21_51/0.35)] outline-none",
+          PLACEMENT[placement],
+          placement === "dialog" && (wide ? "max-w-3xl" : "max-w-lg"),
           className,
         )}
         // Le focus entre dans la boîte (et y reste) sans se poser sur le premier

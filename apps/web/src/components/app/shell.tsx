@@ -498,7 +498,7 @@ export function AppShell({
             <DialogContent
               title={t("menu")}
               closeLabel={t("close")}
-              className="left-0 top-0 h-full max-h-none w-[86vw] max-w-xs translate-x-0 rounded-none border-0 border-r"
+              placement="drawer-left"
             >
               <WithSearch>
                 {(search) => (

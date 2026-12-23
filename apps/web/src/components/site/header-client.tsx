@@ -71,7 +71,7 @@ export function MobileNav({ items }: { items: { href: PublicPath; label: string 
       <DialogTrigger className="inline-flex size-9 items-center justify-center rounded-md text-ink-2 hover:bg-surface lg:hidden" aria-label={t("common.openMenu")}>
         <MenuIcon className="size-5" />
       </DialogTrigger>
-      <DialogContent title={t("common.menu")} closeLabel={t("common.close")} className="top-0 h-full max-h-none max-w-none translate-x-0 left-0 w-full border-0 sm:left-auto sm:right-0 sm:max-w-sm sm:border-l">
+      <DialogContent title={t("common.menu")} closeLabel={t("common.close")} placement="drawer-right">
         <nav className="-mx-1 flex flex-col">
           {items.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="border-b border-line px-1 py-3.5 text-[15px] text-ink">

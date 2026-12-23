@@ -100,6 +100,7 @@ Jetons de `:root`, à utiliser tels quels (`duration-(--motion-control)`) :
 | `--motion-micro` | 140 ms | Survol, champ, élément de menu |
 | `--motion-control` | 180 ms | Bouton, menu, onglet, carte |
 | `--motion-modal` | 240 ms | Boîte de dialogue |
+| `--motion-disclosure` | 260 ms | Contenu repliable qui se déplie ou se replie |
 | `--motion-page` | 260 ms | Changement d'écran |
 | `--motion-section` | 460 ms | Bloc qui entre au défilement |
 | `--motion-exit` | 140 ms | Toute sortie, plus courte qu'une entrée |
@@ -153,9 +154,18 @@ six premières.
   mémorisé par compte dans le navigateur), jamais depuis zéro ; une hausse
   s'annonce « +X depuis votre dernière visite ». Première visite : le
   montant s'affiche sans défiler.
-- **Boîtes de dialogue sur téléphone** : sous 640 px, `DialogContent`
-  devient un panneau ancré en bas, qui monte en entrant et redescend en
-  sortant (classe `taskora-dialog`).
+- **Boîtes de dialogue et tiroirs** : `DialogContent` prend un
+  `placement`. `dialog` (par défaut) est une boîte centrée qui devient,
+  sous 640 px, un panneau ancré en bas ; `drawer-left` et `drawer-right`
+  sont les menus de navigation pleine hauteur, qui glissent depuis leur
+  bord. Les animations d'entrée et de sortie sont portées par les classes
+  `taskora-dialog`, `taskora-drawer-left` et `taskora-drawer-right`.
+- **Contenus repliables** : tout `<details>` (FAQ, tableaux de données des
+  graphiques) se déplie en hauteur et pose son contenu en fondu, à
+  l'ouverture comme à la fermeture (`--motion-disclosure`, 260 ms), sans
+  classe à ajouter. Un navigateur sans `::details-content` ouvre d'un coup.
+  Les lignes qu'un « Voir plus » révèle entrent en cascade
+  (`revealedClass`, `components/app/show-more.tsx`).
 - **Compteurs** : `CountBadge` pose le chiffre quand il augmente pendant la
   visite et s'efface quand il retombe à zéro ; rien ne bouge au chargement.
 

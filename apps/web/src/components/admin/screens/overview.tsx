@@ -615,7 +615,7 @@ function QueuesBlock({ queues }: { queues: Queues }) {
       {idle.length ? (
         <details className="group px-5 pb-4 pt-2">
           <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[13px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" aria-hidden="true" />
+            <ChevronRight className="size-3.5 transition-transform duration-(--motion-disclosure) ease-(--ease-out-soft) group-open:rotate-90" aria-hidden="true" />
             {t("idle", { count: idle.length })}
           </summary>
           <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5">

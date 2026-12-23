@@ -1,6 +1,6 @@
 "use client";
 
-import { cn } from "@taskora/ui";
+import { cn, stagger } from "@taskora/ui";
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
@@ -20,10 +20,19 @@ export function ShowMoreButton({ hidden, expanded, onToggle }: { hidden: number;
       aria-expanded={expanded}
       className="mt-3 flex items-center gap-1 text-sm font-medium text-accent hover:underline"
     >
-      <ChevronDown className={cn("size-4 transition-transform duration-200", expanded && "rotate-180")} aria-hidden="true" />
+      <ChevronDown className={cn("size-4 transition-transform duration-(--motion-disclosure) ease-(--ease-out-soft)", expanded && "rotate-180")} aria-hidden="true" />
       {expanded ? t("showLess") : t("showMore", { count: hidden })}
     </button>
   );
+}
+
+/**
+ * Classe d'entrée des lignes qu'un « Voir plus » vient de révéler : elles se
+ * posent en courte cascade sous les premières, qui ne bougent pas. Les
+ * lignes visibles d'emblée n'en reçoivent pas.
+ */
+export function revealedClass(index: number, visible: number): string | undefined {
+  return index >= visible ? cn("animate-fade", stagger(index - visible)) : undefined;
 }
 
 /** Variante avec son propre état, pour un composant qui reçoit déjà la liste complète. */

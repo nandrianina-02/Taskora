@@ -65,11 +65,11 @@ export default async function FaqPage({ params }: Props) {
                     <details key={item.id} className="group border-b border-line">
                       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[15px] font-medium text-ink [&::-webkit-details-marker]:hidden">
                         {item.question}
-                        <span className="text-muted transition-transform group-open:rotate-45" aria-hidden="true">
+                        <span className="text-lg leading-none text-muted transition-transform duration-(--motion-disclosure) ease-(--ease-out-soft) group-open:rotate-45" aria-hidden="true">
                           +
                         </span>
                       </summary>
-                      <p className="animate-fade whitespace-pre-line pb-5 pr-8 text-[15px] leading-relaxed text-ink-2">{item.answer}</p>
+                      <p className="whitespace-pre-line pb-5 pr-8 text-[15px] leading-relaxed text-ink-2">{item.answer}</p>
                     </details>
                   ))}
               </div>

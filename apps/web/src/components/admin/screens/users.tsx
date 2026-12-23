@@ -11,7 +11,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
 import { ConfirmAction } from "@/components/app/confirm";
 import { DataTable, Empty, ErrorState, Money, RowsSkeleton, Status } from "@/components/app/data";
-import { useShowMore } from "@/components/app/show-more";
+import { revealedClass, useShowMore } from "@/components/app/show-more";
 import { Block, Details, Metric, Metrics, PageHeader } from "@/components/app/page";
 import { api } from "@/lib/api";
 import type { PublicCountries } from "@/lib/api-types";
@@ -81,17 +81,20 @@ export function UsersScreen() {
 /* --- Fiche d'un membre ---------------------------------------------------- */
 
 /** Les appareils bloqués d'abord : ce sont ceux sur lesquels l'équipe revient. */
+/** Appareils montrés avant le « Voir plus » : les bloqués d'abord, puis les plus récents. */
+const DEVICES_VISIBLE = 5;
+
 function DevicesList({ devices }: { devices: UserFile["devices"] }) {
   const t = useTranslations("admin.users");
   const locale = useLocale();
   const ordered = [...devices].sort((a, b) => Number(Boolean(b.blockedAt)) - Number(Boolean(a.blockedAt)));
-  const { shown, toggle } = useShowMore(ordered);
+  const { shown, toggle } = useShowMore(ordered, DEVICES_VISIBLE);
   if (!devices.length) return <p className="border-y border-line py-5 text-sm text-muted">{t("noDevices")}</p>;
   return (
     <div>
       <Rows>
-        {shown.map((device) => (
-          <Row key={device.id} title={device.label} meta={<>{device.lastCountry ? countryLabel(device.lastCountry, locale) : "—"} · {t("seen", { first: date(device.firstSeenAt, locale, "day"), last: date(device.lastSeenAt, locale, "day") })}</>}>
+        {shown.map((device, index) => (
+          <Row key={device.id} className={revealedClass(index, DEVICES_VISIBLE)} title={device.label} meta={<>{device.lastCountry ? countryLabel(device.lastCountry, locale) : "—"} · {t("seen", { first: date(device.firstSeenAt, locale, "day"), last: date(device.lastSeenAt, locale, "day") })}</>}>
             {device.blockedAt ? <Badge tone="danger">{t("blocked")}</Badge> : null}
           </Row>
         ))}

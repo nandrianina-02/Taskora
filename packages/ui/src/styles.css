@@ -56,6 +56,8 @@
   --motion-micro: 140ms;
   --motion-control: 180ms;
   --motion-modal: 240ms;
+  /* Dépliage d'un contenu repliable : la hauteur change, un peu plus qu'un menu. */
+  --motion-disclosure: 260ms;
   --motion-page: 260ms;
   --motion-section: 460ms;
   --motion-exit: 140ms;
@@ -330,10 +332,9 @@
   animation: taskora-dialog var(--motion-modal) var(--ease-out-soft) both;
 }
 /*
- * Sur téléphone, la boîte de dialogue est un panneau ancré en bas : elle
- * monte de quelques dizaines de pixels et redescend en sortant. Règle hors
- * couche, donc prioritaire sur les utilitaires animate-dialog et
- * animate-pop-out, dont seul le nom d'animation change.
+ * Boîte de dialogue : entrée ample au centre, sortie brève. Sur téléphone,
+ * c'est un panneau ancré en bas : il monte de quelques dizaines de pixels
+ * et redescend en sortant.
  */
 @keyframes taskora-sheet {
   from { opacity: 0; transform: translateY(32px); }
@@ -342,9 +343,59 @@
 @keyframes taskora-sheet-out {
   to { opacity: 0; transform: translateY(24px); }
 }
+.taskora-dialog {
+  animation: taskora-dialog var(--motion-modal) var(--ease-out-soft) both;
+}
+.taskora-dialog[data-state="closed"] {
+  animation: taskora-pop-out var(--motion-exit) var(--ease-in-soft) both;
+}
 @media (width < 40rem) {
   .taskora-dialog { animation-name: taskora-sheet; }
   .taskora-dialog[data-state="closed"] { animation-name: taskora-sheet-out; }
+}
+/* Tiroirs de navigation : ils glissent depuis leur bord, et y retournent un peu plus vite. */
+@keyframes taskora-drawer-left {
+  from { transform: translateX(-100%); }
+}
+@keyframes taskora-drawer-right {
+  from { transform: translateX(100%); }
+}
+.taskora-drawer-left {
+  animation: taskora-drawer-left var(--motion-modal) var(--ease-out-soft) both;
+}
+.taskora-drawer-left[data-state="closed"] {
+  animation: taskora-drawer-left var(--motion-control) var(--ease-in-soft) reverse both;
+}
+.taskora-drawer-right {
+  animation: taskora-drawer-right var(--motion-modal) var(--ease-out-soft) both;
+}
+.taskora-drawer-right[data-state="closed"] {
+  animation: taskora-drawer-right var(--motion-control) var(--ease-in-soft) reverse both;
+}
+/*
+ * Contenus repliables (<details> : FAQ, tableaux de données des graphiques,
+ * listes secondaires). Le contenu se déplie en hauteur puis se pose en
+ * fondu ; il se replie de même. Une animation posée sur la réponse
+ * elle-même ne se voyait jamais : le navigateur la jouait au chargement,
+ * pendant que la réponse était encore cachée. Ici, elle démarre à
+ * l'ouverture. Un navigateur sans ::details-content ouvre d'un coup,
+ * avec le fondu seulement.
+ */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size var(--motion-disclosure) var(--ease-out-soft),
+    content-visibility var(--motion-disclosure) allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+}
+details[open] > :not(summary) {
+  animation: taskora-rise var(--motion-disclosure) var(--ease-out-soft) both;
 }
 /* Remplissage d'une jauge, une fois, depuis la gauche. */
 @utility animate-fill {
@@ -473,6 +524,10 @@ tbody > tr.animate-fade:nth-child(6) { animation-delay: 150ms; }
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+  /* Le pseudo-élément des <details> n'est pas couvert par « * » : il s'ouvre d'un coup. */
+  details::details-content {
+    transition: none !important;
   }
   *,
   ::before,

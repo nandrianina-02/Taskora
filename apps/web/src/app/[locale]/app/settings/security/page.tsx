@@ -9,7 +9,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { PasswordInput } from "@/components/auth/parts";
 import { ConfirmAction } from "@/components/app/confirm";
 import { ErrorState, Pagination, RowsSkeleton } from "@/components/app/data";
-import { ShowMoreButton } from "@/components/app/show-more";
+import { revealedClass, ShowMoreButton } from "@/components/app/show-more";
 import { EditableBlock, FormActions, ResendCode, SettingsSection, useCooldown } from "@/components/member/settings";
 import { useAccount } from "@/components/member/shell";
 import { api, ApiError } from "@/lib/api";
@@ -418,8 +418,8 @@ function SessionsSection() {
   return (
     <div>
       <ul className="border-t border-line">
-        {shown.map((session) => (
-          <li key={session.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3">
+        {shown.map((session, index) => (
+          <li key={session.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3", revealedClass(index, VISIBLE))}>
             <Monitor className="size-4 shrink-0 text-muted" aria-hidden="true" />
             <div className="min-w-0 flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
@@ -463,8 +463,8 @@ function DevicesSection() {
   return (
     <div>
     <ul className="border-t border-line">
-      {shown.map((device) => (
-        <li key={device.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3">
+      {shown.map((device, index) => (
+        <li key={device.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-3", revealedClass(index, VISIBLE))}>
           <Monitor className={cn("size-4 shrink-0", device.blockedAt ? "text-danger" : "text-muted")} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <p className="flex flex-wrap items-center gap-2 text-sm text-ink">
