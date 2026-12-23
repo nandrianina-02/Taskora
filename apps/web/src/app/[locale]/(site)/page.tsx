@@ -2,7 +2,6 @@ import { Button, stagger } from "@taskora/ui";
 import { ArrowRight, Quote } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChannelTable } from "@/components/site/channels";
 import { CategoryArt } from "@/components/art";
 import { CATEGORY_ICONS, MoreLink, Section } from "@/components/site/blocks";
 import { Advantages, CategoryGrid, offerCards, StepIllustration } from "@/components/site/home";
@@ -56,7 +55,7 @@ const JOURNEY_STEP = 320;
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("site.home");
+  const [t, tShared] = await Promise.all([getTranslations("site.home"), getTranslations("site.payoutsShared")]);
   const [settings, categories, offers, channels, stats, testimonials, faq] = await Promise.all([
     publicApi<PublicSettings>("/settings", locale),
     publicApi<PublicCategories>("/categories", locale),
@@ -101,7 +100,7 @@ export default async function HomePage({ params }: Props) {
         // Halo de marque derrière la démonstration : bleu puis ambre, très diffus, sur toute la largeur du bandeau.
         style={{ backgroundImage: "radial-gradient(38% 65% at 76% 40%, color-mix(in oklab, var(--accent) 24%, transparent), transparent 72%), radial-gradient(28% 45% at 58% 95%, color-mix(in oklab, var(--highlight) 12%, transparent), transparent 72%)" }}
       >
-        <div className="relative grid site-container grid-cols-[minmax(0,1fr)] gap-12 pb-16 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:pb-24 lg:pt-20">
+        <div className="relative grid site-container grid-cols-[minmax(0,1fr)] gap-12 pb-14 pt-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-center lg:gap-20 lg:pb-20 lg:pt-20">
           <div>
             <h1 className="animate-rise text-[2.2rem] font-extrabold leading-[1.04] tracking-[-0.03em] min-[400px]:text-[2.6rem] sm:text-6xl">
               {t.rich("title", { mark: (chunks) => <span className="text-highlight">{chunks}</span> })}
@@ -133,9 +132,8 @@ export default async function HomePage({ params }: Props) {
             <HeroDemo />
           </div>
         </div>
+        <Advantages />
       </section>
-
-      <Advantages />
 
       {/* Types de missions et vitrine en une seule section : sans mission active, un seul état vide illustré. */}
       <section data-reveal="" suppressHydrationWarning className="border-b border-line">
@@ -242,24 +240,28 @@ export default async function HomePage({ params }: Props) {
       {/* Seuls les moyens réellement ouverts sont montrés : sans eux, la section n'existe pas encore. */}
       {channels?.length ? (
         <Section title={t("payouts.title")} lead={t("payouts.lead")}>
-          <ChannelTable channels={channels} locale={locale} />
           <PayoutEstimator
             locale={locale}
             channels={channels.map((channel) => ({
               code: channel.code,
               name: locale === "fr" ? channel.nameFr : channel.nameEn,
+              detail: channel.network ? tShared("network", { network: channel.network }) : null,
               minMicros: String(channel.minMicros),
               maxMicros: channel.maxMicros ? String(channel.maxMicros) : null,
               feeFixedMicros: String(channel.feeFixedMicros),
               feeBps: channel.feeBps,
+              minLabel: tShared("minimum", { amount: usd(channel.minMicros, locale) }),
+              etaLabel: tShared("etaValue", { hours: channel.etaHours }),
             }))}
             labels={{
               title: t("payouts.estimator.title"),
+              choose: t("payouts.estimator.choose"),
               amount: t("payouts.estimator.amount"),
+              requested: t("payouts.estimator.requested"),
               fee: t("payouts.estimator.fee"),
               net: t("payouts.estimator.net"),
-              // Gabarits complétés par le calculateur, moyen par moyen.
-              below: t("payouts.estimator.below", { amount: "{amount}" }),
+              eta: tShared("eta"),
+              // Gabarit complété par le calculateur avec le maximum du moyen choisi.
               above: t("payouts.estimator.above", { amount: "{amount}" }),
               note: t("payouts.estimator.note"),
             }}

@@ -90,12 +90,13 @@
         "all": "Tous les moyens de paiement",
         "estimator": {
           "title": "Estimer un retrait",
-          "amount": "Faites glisser pour choisir le montant retiré.",
+          "amount": "Faites glisser pour choisir le montant.",
           "fee": "Frais",
           "net": "Vous recevez",
-          "below": "Minimum {amount}",
-          "above": "Maximum {amount}",
-          "note": "Calcul fait avec les frais publiés ci-dessus, en dollars, avant la conversion dans la devise du moyen."
+          "above": "Ce moyen accepte au plus {amount} par retrait.",
+          "note": "Calcul fait avec les frais publiés du moyen, en dollars, avant la conversion dans sa devise. Le détail de chaque moyen est sur la page Paiements.",
+          "choose": "Choisissez un moyen de retrait",
+          "requested": "Montant retiré"
         }
       },
       "stats": {

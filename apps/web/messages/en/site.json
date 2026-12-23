@@ -90,12 +90,13 @@
         "all": "All payout methods",
         "estimator": {
           "title": "Estimate a withdrawal",
-          "amount": "Drag to choose the amount withdrawn.",
+          "amount": "Drag to choose the amount.",
           "fee": "Fee",
           "net": "You receive",
-          "below": "Minimum {amount}",
-          "above": "Maximum {amount}",
-          "note": "Calculated with the fees published above, in dollars, before conversion into the method's currency."
+          "above": "This method accepts at most {amount} per withdrawal.",
+          "note": "Calculated with the method's published fees, in dollars, before conversion to its currency. Each method's details are on the Payouts page.",
+          "choose": "Choose a payout method",
+          "requested": "Amount withdrawn"
         }
       },
       "stats": {

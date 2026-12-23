@@ -412,7 +412,8 @@
   "cookies": {
     "text": "Taskora only uses necessary cookies: session, language, device and security. No advertising cookies and no third-party audience measurement.",
     "more": "Learn more",
-    "ok": "Got it"
+    "ok": "Got it",
+    "short": "Necessary cookies only, no advertising cookies."
   },
   "validation": {
     "required": "This field is required.",

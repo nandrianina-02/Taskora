@@ -268,7 +268,8 @@
   "cookies": {
     "text": "Taskora n'utilise que les cookies nécessaires : session, langue, appareil et sécurité. Aucun cookie publicitaire ni de mesure d'audience tierce.",
     "more": "En savoir plus",
-    "ok": "J'ai compris"
+    "ok": "J'ai compris",
+    "short": "Cookies nécessaires uniquement, aucun cookie publicitaire."
   },
   "ledger": {
     "REWARD_HOLD": "Récompense en attente",

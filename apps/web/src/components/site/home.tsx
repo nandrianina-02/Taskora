@@ -7,6 +7,12 @@ import type { PublicCategories, PublicOffers } from "@/lib/api-types";
 import { countryLabel, usd } from "@/lib/format";
 
 /** Quatre faits, posés juste sous le bandeau : ce qu'on obtient en s'inscrivant. */
+/**
+ * Les quatre engagements de base, en pied du bandeau d'accueil. Ils étaient
+ * une bande blanche à part sous le bandeau : un étage de plus dans une pile
+ * de sections, qui faisait lire la page comme un site vitrine. Rangés dans le
+ * bandeau, ils se lisent avec la promesse qu'ils précisent.
+ */
 export async function Advantages() {
   const t = await getTranslations("site.home.advantages");
   const items = [
@@ -16,23 +22,20 @@ export async function Advantages() {
     { key: "international", icon: Globe },
   ] as const;
   return (
-    <section className="border-b border-line">
+    <div className="relative border-t border-night-2">
       <h2 className="sr-only">{t("title")}</h2>
-      {/* Le gris des filets ne vient que de la grille : il ne déborde pas dans les marges. */}
-      <div className="site-container">
-        <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid site-container gap-x-8 gap-y-5 py-7 sm:grid-cols-2 lg:grid-cols-4 lg:py-8">
         {items.map(({ key, icon: Icon }, index) => (
-          <li key={key} className={`animate-rise ${stagger(index + 1)} bg-canvas py-7 sm:px-6 sm:odd:pl-0 lg:py-9 lg:odd:pl-6 lg:first:pl-0`}>
-            <p className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
-              <Icon className="size-4 shrink-0 text-ink-2" aria-hidden="true" />
-              {t(`items.${key}.title`)}
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t(`items.${key}.body`)}</p>
+          <li key={key} className={`animate-fade ${stagger(index + 3)} flex gap-3`}>
+            <Icon className="mt-0.5 size-4 shrink-0 text-night-muted" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-night-ink">{t(`items.${key}.title`)}</p>
+              <p className="mt-1 text-[13px] leading-relaxed text-night-muted">{t(`items.${key}.body`)}</p>
+            </div>
           </li>
         ))}
-        </ul>
-      </div>
-    </section>
+      </ul>
+    </div>
   );
 }
 
