@@ -255,6 +255,13 @@
         "startFirst": "Start the mission to show the form.",
         "yes": "Yes",
         "choose": "Choose"
+      },
+      "progress": "Mission progress",
+      "steps": {
+        "started": "Started",
+        "submitted": "Submitted",
+        "review": "Partner validation",
+        "validated": "Validated"
       }
     },
     "history": {
@@ -331,7 +338,9 @@
         "pending": "Pending"
       },
       "availableNow": "Available balance",
-      "availableHint": "Amount you can withdraw now."
+      "availableHint": "Amount you can withdraw now.",
+      "split": "How your balance is split",
+      "totals": "{earned} earned in total · {withdrawn} already withdrawn"
     },
     "withdrawals": {
       "title": "Withdrawals",
@@ -438,7 +447,14 @@
         "eta": "Indicative delay",
         "help": "A problem with this withdrawal?",
         "ticket": "Open a request",
-        "dispute": "Contest this decision"
+        "dispute": "Contest this decision",
+        "progress": "Withdrawal progress",
+        "steps": {
+          "requested": "Requested",
+          "review": "Review",
+          "sending": "Sending",
+          "paid": "Paid"
+        }
       },
       "methodsPage": {
         "title": "Payout methods",

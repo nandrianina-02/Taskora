@@ -82,9 +82,12 @@ export function Block({
 export function Details({
   rows,
   className,
+  compact,
 }: {
   rows: { label: ReactNode; value: ReactNode; hidden?: boolean }[];
   className?: string;
+  /** Panneau étroit : libellé à gauche, valeur alignée à droite, sans colonne fixe de 200 px. */
+  compact?: boolean;
 }) {
   return (
     <dl className={cn("border-t border-line", className)}>
@@ -93,10 +96,15 @@ export function Details({
         .map((row, index) => (
           <div
             key={index}
-            className="grid gap-1 border-b border-line py-3 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:gap-4"
+            className={cn(
+              "border-b border-line py-3",
+              compact
+                ? "flex items-baseline justify-between gap-4"
+                : "grid gap-1 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)] sm:gap-4",
+            )}
           >
             <dt className="text-sm text-muted">{row.label}</dt>
-            <dd className="min-w-0 break-words text-sm text-ink">
+            <dd className={cn("min-w-0 break-words text-sm text-ink", compact && "text-right")}>
               {row.value}
             </dd>
           </div>

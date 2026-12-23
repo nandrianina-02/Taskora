@@ -9,6 +9,7 @@ import { Block, Details, PageHeader } from "@/components/app/page";
 import { ConfirmAction } from "@/components/app/confirm";
 import { ErrorState, Money, RowsSkeleton, Status } from "@/components/app/data";
 import { channelName } from "@/components/member/withdrawals";
+import { ProgressSteps } from "@/components/progress-steps";
 import { api } from "@/lib/api";
 import type { Withdrawal } from "@/lib/api-types";
 import { date } from "@/lib/format";
@@ -16,6 +17,9 @@ import { useAction, useApi } from "@/lib/hooks";
 
 const CANCELLABLE = ["REQUESTED", "IN_REVIEW"];
 const CONTESTABLE = ["REJECTED", "FAILED"];
+/** Étape du suivi atteinte par chaque statut : demandé, vérification, envoi, payé. */
+const STEP: Record<string, number> = { REQUESTED: 0, IN_REVIEW: 1, APPROVED: 2, PROCESSING: 2, PAID: 3 };
+const STOPPED = ["FAILED", "REJECTED", "CANCELLED"];
 
 export default function WithdrawalPage() {
   const t = useTranslations("member.withdrawals.detail");
@@ -85,6 +89,13 @@ export default function WithdrawalPage() {
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="flex min-w-0 flex-col gap-10">
+          {/* Un retrait arrêté s'affiche à l'étape réellement atteinte, d'après l'historique. */}
+          <ProgressSteps
+            label={t("progress")}
+            steps={[t("steps.requested"), t("steps.review"), t("steps.sending"), t("steps.paid")]}
+            current={STOPPED.includes(data.status) ? Math.max(0, ...data.events.map((event) => STEP[event.toStatus] ?? 0)) : (STEP[data.status] ?? 0)}
+            failed={STOPPED.includes(data.status)}
+          />
           <section className="animate-rise">
             <p className="text-[13px] text-muted">{t("payout")}</p>
             <p className="tabular mt-1 font-display text-4xl font-bold text-ink">{`${data.payoutAmount} ${data.payoutCurrency}`}</p>

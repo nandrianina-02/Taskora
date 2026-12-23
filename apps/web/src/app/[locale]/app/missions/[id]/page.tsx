@@ -28,6 +28,8 @@ import { useState } from "react";
 import { Block, Details, PageHeader } from "@/components/app/page";
 import { ErrorState, Money, RowsSkeleton, Status } from "@/components/app/data";
 import { launchInNewTab } from "@/components/member/launch";
+import { CategoryArt } from "@/components/art";
+import { ProgressSteps } from "@/components/progress-steps";
 import { Uploads, type UploadedFile } from "@/components/member/uploads";
 import { CATEGORY_ICONS } from "@/components/site/blocks";
 import { api } from "@/lib/api";
@@ -234,6 +236,10 @@ function TaskForm({
   );
 }
 
+/** Étape du suivi atteinte par une mission : commencée, envoyée, validation du partenaire, validée. */
+const MISSION_STEP: Record<string, number> = { STARTED: 0, SUBMITTED: 1, PENDING: 2, DISPUTED: 2, COMPLETED: 3 };
+const STOPPED_MISSION = ["REJECTED", "CANCELLED", "EXPIRED"];
+
 export default function MissionPage() {
   const t = useTranslations("member.mission");
   const tMissions = useTranslations("member.missions");
@@ -328,6 +334,22 @@ export default function MissionPage() {
 
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex min-w-0 flex-col gap-10">
+          {/* Visuel du partenaire s'il en fournit un, sinon la scène de la catégorie. */}
+          <div className="animate-rise relative h-36 overflow-hidden rounded-xl border border-line sm:h-44">
+            {data.imageUrl ? (
+              <img src={data.imageUrl} alt="" className="size-full object-cover" />
+            ) : (
+              <CategoryArt code={data.category} animated className="size-full" />
+            )}
+          </div>
+          {data.status && (data.status in MISSION_STEP || STOPPED_MISSION.includes(data.status)) ? (
+            <ProgressSteps
+              label={t("progress")}
+              steps={[t("steps.started"), t("steps.submitted"), t("steps.review"), t("steps.validated")]}
+              current={MISSION_STEP[data.status] ?? (data.status === "REJECTED" ? 2 : 0)}
+              failed={STOPPED_MISSION.includes(data.status)}
+            />
+          ) : null}
           {!data.available ? (
             <Notice tone="warning">{t("unavailable")}</Notice>
           ) : null}
@@ -473,6 +495,7 @@ export default function MissionPage() {
               </Button>
             ) : null}
             <Details
+              compact
               className="mt-6"
               rows={[
                 {

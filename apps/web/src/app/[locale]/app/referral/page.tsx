@@ -1,16 +1,17 @@
 "use client";
 
-import { Button, Card, CardHeader, Input, Notice, toast } from "@taskora/ui";
+import { Button, Card, CardHeader, Input, Notice, cn, toast } from "@taskora/ui";
 import {
   Copy,
   Gift,
   UserPlus,
+  ChevronRight,
 } from "lucide-react";
 import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { Metric, Metrics, PageHeader } from "@/components/app/page";
+import { PageHeader } from "@/components/app/page";
 import {
   DataTable,
   Empty,
@@ -96,10 +97,14 @@ export default function ReferralPage() {
         </Notice>
       ) : null}
 
-      <Card className="animate-rise grid overflow-hidden md:grid-cols-[minmax(0,1fr)_220px]">
+      {/* Le lien à partager, en tête et dans le style des autres bandeaux : c'est l'action de la page. */}
+      <section
+        className="dark animate-rise grid overflow-hidden rounded-xl bg-night text-ink md:grid-cols-[minmax(0,1fr)_220px]"
+        style={{ backgroundImage: "radial-gradient(45% 90% at 0% 0%, color-mix(in oklab, var(--highlight) 16%, transparent), transparent 70%)" }}
+      >
         <div className="flex flex-col gap-5 p-6">
           <div>
-            <h2 className="font-sans text-base font-semibold tracking-normal text-ink">
+            <h2 className="font-sans text-xl font-semibold tracking-normal text-ink">
               {t("share")}
             </h2>
           </div>
@@ -128,7 +133,7 @@ export default function ReferralPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center justify-center border-t border-line bg-surface p-6 md:border-l md:border-t-0">
+        <div className="flex items-center justify-center border-t border-line p-6 md:border-l md:border-t-0">
           {qr ? (
             // Image produite dans le navigateur à partir du lien : rien à optimiser côté serveur.
             <img
@@ -145,24 +150,25 @@ export default function ReferralPage() {
             />
           )}
         </div>
-      </Card>
+      </section>
 
-      <Metrics className="mt-6 lg:grid-cols-4">
-        <Metric label={t("stats.visits")} value={data.visits} />
-        <Metric
-          label={t("stats.referred")}
-          value={data.counts.registered}
-        />
-        <Metric
-          label={t("stats.active")}
-          value={data.counts.qualified}
-        />
-        <Metric
-          label={t("stats.validated")}
-          value={usd(data.totalMicros, locale)}
-          tone="gain"
-        />
-      </Metrics>
+      {/* Le parcours d'un filleul, de la visite à la commission : chaque étape découle de la précédente. */}
+      <ol className="animate-rise stagger-1 mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line lg:grid-cols-4">
+        {[
+          { key: "visits", value: String(data.visits) },
+          { key: "referred", value: String(data.counts.registered) },
+          { key: "active", value: String(data.counts.qualified) },
+          { key: "validated", value: usd(data.totalMicros, locale), gain: true },
+        ].map((step, index, all) => (
+          <li key={step.key} className="relative bg-card p-5">
+            <p className="text-[13px] text-muted">{t(`stats.${step.key}` as "stats.visits")}</p>
+            <p className={cn("tabular mt-2 font-display text-2xl font-bold tracking-tight", step.gain ? "text-gain" : "text-ink")}>{step.value}</p>
+            {index < all.length - 1 ? (
+              <ChevronRight className="absolute right-2 top-1/2 hidden size-4 -translate-y-1/2 text-line-strong lg:block" aria-hidden="true" />
+            ) : null}
+          </li>
+        ))}
+      </ol>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">

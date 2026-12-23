@@ -9,6 +9,7 @@ import {
   DialogContent,
   Input,
   Select,
+  Skeleton,
   cn,
 } from "@taskora/ui";
 import {
@@ -27,6 +28,7 @@ import NextLink from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Details, PageHeader } from "@/components/app/page";
+import { CountUp } from "@/components/count-up";
 import {
   DataTable,
   Empty,
@@ -397,9 +399,71 @@ function Filters() {
   );
 }
 
-export default function WalletPage() {
+/**
+ * Bandeau du portefeuille : le disponible en grand (il défile à l'arrivée),
+ * puis la répartition des trois soldes sur une barre, pour voir d'un coup
+ * d'œil ce qui est retirable, ce qui attend le partenaire et ce qui part.
+ */
+function WalletBanner({ wallet }: { wallet: WalletSummary | undefined }) {
   const t = useTranslations("member.wallet");
   const tDash = useTranslations("member.dashboard");
+  const locale = useLocale();
+  const parts = [
+    { key: "available", label: t("availableNow"), value: Number(wallet?.availableMicros ?? 0), bar: "bg-gain" },
+    { key: "pending", label: tDash("pending"), value: Number(wallet?.pendingMicros ?? 0), bar: "bg-highlight" },
+    { key: "locked", label: tDash("locked"), value: Number(wallet?.lockedMicros ?? 0), bar: "bg-violet" },
+  ];
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  return (
+    <section
+      className="dark animate-rise mb-8 overflow-hidden rounded-xl bg-night text-night-ink"
+      style={{ backgroundImage: "radial-gradient(40% 90% at 90% 0%, color-mix(in oklab, var(--gain) 18%, transparent), transparent 70%)" }}
+    >
+      <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:gap-14">
+        <div>
+          <p className="text-sm font-medium text-night-muted">{t("availableNow")}</p>
+          {wallet ? (
+            <CountUp micros={wallet.availableMicros} locale={locale} from={0} className="tabular mt-2 block font-display text-5xl font-bold tracking-tight text-night-ink" />
+          ) : (
+            <Skeleton className="mt-2 h-12 w-48 bg-night-2" />
+          )}
+          <p className="mt-2 text-[13px] text-night-muted">{t("availableHint")}</p>
+          <Button asChild size="lg" className="mt-6">
+            <NextLink href={`/${locale}/app/withdrawals/new`}>
+              {t("withdraw")}
+              <ArrowRight />
+            </NextLink>
+          </Button>
+        </div>
+        <div className="flex flex-col justify-center">
+          <p className="text-sm font-medium text-night-muted">{t("split")}</p>
+          <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-night-2" role="img" aria-label={parts.map((part) => `${part.label} ${usd(part.value, locale)}`).join(", ")}>
+            {total > 0
+              ? parts.map((part) => (part.value > 0 ? <span key={part.key} className={cn("animate-fill h-full border-r-2 border-night last:border-r-0", part.bar)} style={{ width: `${(part.value / total) * 100}%` }} /> : null))
+              : null}
+          </div>
+          <dl className="mt-5 grid grid-cols-3 gap-4">
+            {parts.map((part) => (
+              <div key={part.key} className="min-w-0">
+                <dt className="flex items-center gap-1.5 truncate text-xs text-night-muted">
+                  <span className={cn("size-2 shrink-0 rounded-full", part.bar)} aria-hidden="true" />
+                  {part.label}
+                </dt>
+                <dd className="tabular mt-1 font-display text-lg font-semibold text-night-ink">{wallet ? usd(part.value, locale) : "—"}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-5 border-t border-night-2 pt-4 text-[13px] text-night-muted">
+            {wallet ? t("totals", { earned: usd(wallet.earnedMicros, locale), withdrawn: usd(wallet.withdrawnMicros, locale) }) : null}
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function WalletPage() {
+  const t = useTranslations("member.wallet");
   const tLedger = useTranslations("ledger");
   const locale = useLocale();
   const { params, page, set } = useSearch();
@@ -433,72 +497,7 @@ export default function WalletPage() {
           className="mb-10"
         />
       ) : (
-        <Card className="animate-rise mb-8 grid overflow-hidden lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="flex flex-col justify-between gap-6 border-b border-line p-6 lg:border-b-0 lg:border-r">
-            <div>
-              <p className="text-[13px] font-medium text-muted">
-                {t("availableNow")}
-              </p>
-              <p
-                className={cn(
-                  "tabular mt-3 font-display text-[2.5rem] font-bold leading-none tracking-tight text-gain",
-                  !wallet && "text-muted",
-                )}
-              >
-                {wallet ? usd(wallet.availableMicros, locale) : "—"}
-              </p>
-              <p className="mt-2 text-[13px] text-muted">
-                {t("availableHint")}
-              </p>
-            </div>
-            <Button
-              asChild
-              size="lg"
-              className="w-full sm:w-auto sm:self-start"
-            >
-              <NextLink href={`/${locale}/app/withdrawals/new`}>
-                {t("withdraw")}
-                <ArrowRight />
-              </NextLink>
-            </Button>
-          </div>
-          <dl className="grid grid-cols-2 gap-px bg-line">
-            {(
-              [
-                {
-                  label: tDash("pending"),
-                  value: wallet?.pendingMicros,
-                  hint: tDash("pendingHint"),
-                },
-                {
-                  label: tDash("locked"),
-                  value: wallet?.lockedMicros,
-                  hint: tDash("lockedHint"),
-                },
-                {
-                  label: tDash("earned"),
-                  value: wallet?.earnedMicros,
-                },
-                {
-                  label: tDash("withdrawn"),
-                  value: wallet?.withdrawnMicros,
-                },
-              ] as const
-            ).map((item) => (
-              <div key={item.label} className="bg-card p-5">
-                <dt className="truncate text-[13px] text-muted">{item.label}</dt>
-                <dd className="tabular mt-2 font-display text-xl font-bold tracking-tight text-ink">
-                  {item.value !== undefined ? usd(item.value, locale) : "—"}
-                </dd>
-                {"hint" in item && item.hint ? (
-                  <p className="mt-1 line-clamp-2 text-xs text-muted">
-                    {item.hint}
-                  </p>
-                ) : null}
-              </div>
-            ))}
-          </dl>
-        </Card>
+        <WalletBanner wallet={wallet} />
       )}
 
       <Card className="animate-rise stagger-1">

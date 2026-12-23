@@ -255,6 +255,13 @@
         "startFirst": "Commencez la mission pour afficher le formulaire.",
         "yes": "Oui",
         "choose": "Choisir"
+      },
+      "progress": "Avancement de la mission",
+      "steps": {
+        "started": "Commencée",
+        "submitted": "Envoyée",
+        "review": "Validation du partenaire",
+        "validated": "Validée"
       }
     },
     "history": {
@@ -331,7 +338,9 @@
         "pending": "En attente"
       },
       "availableNow": "Solde disponible",
-      "availableHint": "Montant que vous pouvez retirer maintenant."
+      "availableHint": "Montant que vous pouvez retirer maintenant.",
+      "split": "Répartition de vos soldes",
+      "totals": "{earned} gagnés au total · {withdrawn} déjà retirés"
     },
     "withdrawals": {
       "title": "Retraits",
@@ -438,7 +447,14 @@
         "eta": "Délai indicatif",
         "help": "Un problème avec ce retrait ?",
         "ticket": "Ouvrir une demande",
-        "dispute": "Contester cette décision"
+        "dispute": "Contester cette décision",
+        "progress": "Avancement du retrait",
+        "steps": {
+          "requested": "Demandé",
+          "review": "Vérification",
+          "sending": "Envoi",
+          "paid": "Payé"
+        }
       },
       "methodsPage": {
         "title": "Moyens de retrait",
