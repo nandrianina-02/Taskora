@@ -4,8 +4,15 @@ import type { Response } from "express";
 import { conversions, payouts, platformAnalytics, publicContent, support, system, users, type Context, type Origin } from "@taskora/core";
 import { CONTENT_SLUGS, type Locale } from "@taskora/shared";
 import { contactSchema, z } from "@taskora/validation";
-import { CONTEXT, DuringMaintenance, From, Input, Lang, NoCsrf, Public } from "../http/decorators.js";
+import { CONTEXT, DuringMaintenance, Filters, From, Input, Lang, NoCsrf, Public } from "../http/decorators.js";
 import type { ApiRequest } from "../http/request.js";
+
+/*
+ * Plafond de l'aperçu public : sans compte, on montre de quoi choisir de
+ * s'inscrire, pas le catalogue entier, qui reste filtré par pays une fois
+ * connecté.
+ */
+const offersPreview = z.object({ limit: z.coerce.number().int().min(1).max(24).default(6) });
 
 /** Contenu du site public (CDC 3) : aucune session requise, rien de personnel. */
 @ApiTags("Public")
@@ -38,9 +45,9 @@ export class PublicController {
   }
 
   @Get("offers")
-  @ApiOperation({ summary: "Aperçu de quelques missions actives, pour la page d'accueil" })
-  offers(@Lang() locale: Locale) {
-    return publicContent.publicOffers(this.ctx, locale);
+  @ApiOperation({ summary: "Aperçu de missions actives, pour l'accueil (6) et la page Missions (jusqu'à 24)" })
+  offers(@Lang() locale: Locale, @Filters(offersPreview) query: z.output<typeof offersPreview>) {
+    return publicContent.publicOffers(this.ctx, locale, query.limit);
   }
 
   @Get("payout-channels")

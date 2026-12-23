@@ -295,7 +295,46 @@
           "3": "La récompense est créditée en dollars, puis convertie dans votre devise au moment du retrait."
         }
       },
-      "cta": "Voir les missions de mon pays"
+      "cta": "Voir les missions de mon pays",
+      "live": "{count, plural, one {# mission active en ce moment} other {# missions actives en ce moment}}",
+      "current": {
+        "title": "Missions du moment",
+        "lead": "Un aperçu des missions actives. Une fois inscrit, vous voyez toutes celles ouvertes dans votre pays, avec les filtres par durée, récompense et appareil."
+      },
+      "guide": {
+        "title": "Les types de missions",
+        "lead": "Ce que chaque type vous demande, et ce dont dépend la validation de la récompense. Lisez-le avant de commencer : la plupart des refus viennent d'une condition manquée.",
+        "active": "{count, plural, one {# mission active} other {# missions actives}}",
+        "soon": "Aucune mission active pour l'instant",
+        "asked": "Ce qui vous est demandé",
+        "validated": "Pour que la récompense soit validée",
+        "types": {
+          "SURVEY": {
+            "asked": "Répondre à un questionnaire en ligne sur vos habitudes ou vos avis. Les premières questions vérifient souvent que votre profil correspond à l'étude.",
+            "validated": "Des réponses sincères et cohérentes. Si votre profil ne correspond pas, le sondage s'arrête tôt et n'est pas récompensé : c'est le partenaire qui en décide."
+          },
+          "APP_GAME": {
+            "asked": "Installer une application ou un jeu, puis atteindre l'objectif indiqué sur la mission : un niveau, une inscription, une première utilisation.",
+            "validated": "Une première installation sur l'appareil, et l'objectif atteint dans le délai indiqué. Le partenaire confirme parfois plusieurs jours après."
+          },
+          "SPONSORED": {
+            "asked": "S'inscrire ou faire un essai chez un annonceur partenaire, selon les conditions détaillées sur la mission.",
+            "validated": "Des informations réelles et une seule participation par personne. La récompense attend la confirmation de l'annonceur."
+          },
+          "VISIT": {
+            "asked": "Consulter les pages d'un site et, le plus souvent, répondre à quelques questions sur ce que vous avez vu.",
+            "validated": "Le parcours demandé effectué en entier et des réponses qui montrent que les pages ont été lues."
+          },
+          "VIDEO": {
+            "asked": "Regarder une vidéo indiquée par la mission, parfois suivie d'une courte question.",
+            "validated": "La lecture menée jusqu'au bout, sans avance rapide, et la réponse attendue si une question est posée."
+          },
+          "MICROTASK": {
+            "asked": "Une petite tâche précise : classer des images, vérifier une information, transcrire un court texte.",
+            "validated": "Le respect des consignes de la mission. Le travail est relu avant validation, par notre équipe ou par le partenaire."
+          }
+        }
+      }
     },
     "payoutsPage": {
       "title": "Moyens de paiement",

@@ -295,7 +295,46 @@
           "3": "Rewards are credited in dollars, then converted to your currency when you withdraw."
         }
       },
-      "cta": "See the missions in my country"
+      "cta": "See the missions in my country",
+      "live": "{count, plural, one {# active mission right now} other {# active missions right now}}",
+      "current": {
+        "title": "Current missions",
+        "lead": "A preview of active missions. Once signed up, you see all those open in your country, with filters by duration, reward and device."
+      },
+      "guide": {
+        "title": "Mission types",
+        "lead": "What each type asks of you, and what reward validation depends on. Read it before you start: most rejections come from a missed condition.",
+        "active": "{count, plural, one {# active mission} other {# active missions}}",
+        "soon": "No active mission yet",
+        "asked": "What you are asked to do",
+        "validated": "For the reward to be validated",
+        "types": {
+          "SURVEY": {
+            "asked": "Answer an online questionnaire about your habits or opinions. The first questions often check that your profile matches the study.",
+            "validated": "Honest, consistent answers. If your profile does not match, the survey ends early and is not rewarded: the partner decides."
+          },
+          "APP_GAME": {
+            "asked": "Install an app or game, then reach the goal stated on the mission: a level, a sign-up, a first use.",
+            "validated": "A first install on the device, and the goal reached within the stated time. The partner sometimes confirms several days later."
+          },
+          "SPONSORED": {
+            "asked": "Sign up or try a service with a partner advertiser, under the conditions detailed on the mission.",
+            "validated": "Real information and a single participation per person. The reward waits for the advertiser's confirmation."
+          },
+          "VISIT": {
+            "asked": "Browse the pages of a website and, most often, answer a few questions about what you saw.",
+            "validated": "The requested path completed in full, and answers that show the pages were read."
+          },
+          "VIDEO": {
+            "asked": "Watch a video set by the mission, sometimes followed by a short question.",
+            "validated": "Playback through to the end, without skipping ahead, and the expected answer if a question is asked."
+          },
+          "MICROTASK": {
+            "asked": "A small, precise task: sort images, check a piece of information, transcribe a short text.",
+            "validated": "Following the mission's instructions. The work is reviewed before validation, by our team or by the partner."
+          }
+        }
+      }
     },
     "payoutsPage": {
       "title": "Payout methods",
