@@ -116,8 +116,6 @@
         "toGo": "Encore {amount} avant votre prochain retrait",
         "threshold": "Seuil : {amount}",
         "progressLabel": "Progression vers le seuil de retrait",
-        "withdraw": "Retirer mes gains",
-        "find": "Trouver une mission",
         "pending": "En attente",
         "month": "Ce mois-ci",
         "earned": "Gagné au total",
@@ -157,6 +155,35 @@
             "hint": "Confirmer votre numéro de téléphone"
           }
         }
+      },
+      "next": {
+        "label": "Prochaine étape",
+        "resume": "Mission commencée · {category}. Terminez-la pour que le partenaire la valide.",
+        "resumeAction": "Reprendre",
+        "withdrawTitle": "Votre retrait est prêt",
+        "withdraw": "{amount} disponibles : vous avez atteint le seuil d'au moins un moyen de retrait.",
+        "withdrawAction": "Retirer mes gains",
+        "share": "Une fois validée, elle porte votre solde à {share} % du seuil de retrait.",
+        "covers": "Une fois validée, elle suffit pour atteindre le seuil de retrait.",
+        "suggested": "Suggérée parmi les missions ouvertes pour vous · {category}",
+        "start": "Commencer",
+        "browseTitle": "Choisir une première mission",
+        "browse": "Sondages, applications, micro-tâches : la récompense et la durée sont annoncées avant de commencer.",
+        "browseAction": "Voir les missions"
+      },
+      "week": {
+        "title": "Vos 7 derniers jours",
+        "active": "{count, plural, =0 {Aucun jour actif} one {# jour actif} other {# jours actifs}}",
+        "done": "{count, plural, one {# mission} other {# missions}}",
+        "none": "aucune mission"
+      },
+      "upcoming": {
+        "title": "Gains à venir",
+        "pending": "{amount} en attente",
+        "soon": "Disponible dans la journée",
+        "when": "Disponible {when}",
+        "empty": "Aucun gain en attente. Dès qu'un partenaire valide une mission, la récompense apparaît ici avec la date où elle rejoindra votre solde.",
+        "wallet": "Voir le portefeuille"
       }
     },
     "missions": {

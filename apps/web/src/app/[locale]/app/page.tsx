@@ -29,7 +29,7 @@ import {
   EarningsChart,
   EarningsTable,
 } from "@/components/member/chart";
-import { Goals, InProgress, WalletHero } from "@/components/member/dashboard";
+import { Goals, InProgress, Upcoming, WalletHero } from "@/components/member/dashboard";
 import { OfferGrid, OfferGridSkeleton } from "@/components/member/offers";
 import { useAccount } from "@/components/member/shell";
 import { channelName } from "@/components/member/withdrawals";
@@ -351,13 +351,18 @@ export default function DashboardPage() {
 
       <WalletHero overview={data} account={account.data} monthly={monthly.data} />
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+      {/* Ce qui est en route, ce qui arrive, ce qui reste à débloquer. */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
         <InProgress />
-        {data && account.data ? (
-          <Goals overview={data} account={account.data} />
-        ) : (
-          <div className="h-[232px] animate-pulse rounded-lg border border-line bg-card" />
-        )}
+        <Upcoming overview={data} />
+        {/* Troisième bloc seul sur sa ligne entre lg et 2xl : il prend la largeur plutôt que d'y laisser un trou. */}
+        <div className="grid lg:col-span-2 2xl:col-span-1">
+          {data && account.data ? (
+            <Goals overview={data} account={account.data} />
+          ) : (
+            <div className="h-[232px] animate-pulse rounded-lg border border-line bg-card" />
+          )}
+        </div>
       </div>
 
       <section className="animate-rise stagger-3 mt-10">

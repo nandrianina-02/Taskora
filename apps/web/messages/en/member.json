@@ -116,8 +116,6 @@
         "toGo": "{amount} to go before your next withdrawal",
         "threshold": "Threshold: {amount}",
         "progressLabel": "Progress towards the payout threshold",
-        "withdraw": "Withdraw my earnings",
-        "find": "Find a mission",
         "pending": "Pending",
         "month": "This month",
         "earned": "Earned in total",
@@ -157,6 +155,35 @@
             "hint": "Confirm your phone number"
           }
         }
+      },
+      "next": {
+        "label": "Next step",
+        "resume": "Mission started · {category}. Finish it so the partner can validate it.",
+        "resumeAction": "Resume",
+        "withdrawTitle": "Your withdrawal is ready",
+        "withdraw": "{amount} available: you have reached the minimum of at least one payout method.",
+        "withdrawAction": "Withdraw my earnings",
+        "share": "Once validated, it brings your balance to {share}% of the withdrawal minimum.",
+        "covers": "Once validated, it is enough to reach the withdrawal minimum.",
+        "suggested": "Suggested among the missions open to you · {category}",
+        "start": "Start",
+        "browseTitle": "Pick a first mission",
+        "browse": "Surveys, apps, micro-tasks: the reward and duration are shown before you start.",
+        "browseAction": "See missions"
+      },
+      "week": {
+        "title": "Your last 7 days",
+        "active": "{count, plural, =0 {No active day} one {# active day} other {# active days}}",
+        "done": "{count, plural, one {# mission} other {# missions}}",
+        "none": "no mission"
+      },
+      "upcoming": {
+        "title": "Upcoming earnings",
+        "pending": "{amount} pending",
+        "soon": "Available today",
+        "when": "Available {when}",
+        "empty": "No pending earnings. As soon as a partner validates a mission, the reward shows here with the date it joins your balance.",
+        "wallet": "View wallet"
       }
     },
     "missions": {

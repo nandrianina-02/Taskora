@@ -64,12 +64,13 @@ export async function userSeries(ctx: Context, user: User, input: PeriodInput) {
 export const publicPeriod = (period: Period) => ({ from: period.from, to: period.to, step: period.step, zone: period.zone });
 
 export async function userOverview(ctx: Context, user: User, staff: boolean, locale: Locale) {
-  const [wallet, statuses, activity, notifications, recommended] = await Promise.all([
+  const [wallet, statuses, activity, notifications, recommended, upcoming] = await Promise.all([
     walletSummary(ctx, user.id),
     ctx.db.userOffer.groupBy({ by: ["status"], where: { userId: user.id }, _count: true }),
     recentActivity(ctx, user.id, 6),
     ctx.db.notification.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 5, select: { id: true, type: true, params: true, link: true, readAt: true, createdAt: true } }),
     listOffers(ctx, { user, staff }, { page: 1, perPage: 6, sort: "recommended" }, locale).catch(() => ({ items: [] })),
+    upcomingRewards(ctx, user.id),
   ]);
   const count = (...names: string[]) => statuses.filter((item) => names.includes(item.status)).reduce((sum, item) => sum + item._count, 0);
   return {
@@ -78,7 +79,23 @@ export async function userOverview(ctx: Context, user: User, staff: boolean, loc
     activity,
     notifications,
     recommended: recommended.items,
+    upcoming,
   };
+}
+
+/**
+ * Récompenses validées mais encore retenues, dans l'ordre où elles
+ * deviendront disponibles. Le membre voit ainsi quand son solde va monter :
+ * c'est la raison la plus concrète de revenir.
+ */
+export async function upcomingRewards(ctx: Context, userId: string, take = 4) {
+  const rows = await ctx.db.reward.findMany({
+    where: { userId, status: "PENDING" },
+    orderBy: [{ availableAt: "asc" }, { id: "asc" }],
+    take,
+    select: { id: true, availableAt: true, userMicros: true, bonusMicros: true, conversion: { select: { offerTitle: true } } },
+  });
+  return rows.map((row) => ({ id: row.id, title: row.conversion.offerTitle, availableAt: row.availableAt, micros: row.userMicros + row.bonusMicros }));
 }
 
 /** Activité récente (CDC 5.4) : mission, partenaire, date, récompense, statut, référence. */
