@@ -218,7 +218,22 @@
         "open": "Resume"
       },
       "emptyAllBody": "New missions arrive regularly. Keep your notifications on to hear about them as soon as they open.",
-      "emptyNotify": "Notification settings"
+      "emptyNotify": "Notification settings",
+      "rate": "{amount}/h",
+      "rails": {
+        "quick": {
+          "title": "Quick wins",
+          "hint": "Ten minutes or less, shortest first."
+        },
+        "best": {
+          "title": "Top rewards",
+          "hint": "The highest rewards right now."
+        },
+        "all": "See all",
+        "previous": "Previous",
+        "next": "Next",
+        "catalog": "All missions"
+      }
     },
     "mission": {
       "back": "All missions",

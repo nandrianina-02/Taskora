@@ -18,6 +18,7 @@ export interface MissionCardProps {
   reward: string;
   action: string;
   minutes?: string | null;
+  rate?: string | null;
   condition?: string | null;
   partner?: string | null;
   variable?: string | null;
@@ -32,7 +33,7 @@ const CHIP: Record<string, string> = {
   gain: "bg-gain-soft text-gain",
 };
 
-export function MissionCard({ href, code, category, title, reward, action, minutes, condition, partner, variable, imageUrl, className }: MissionCardProps) {
+export function MissionCard({ href, code, category, title, reward, action, minutes, rate, condition, partner, variable, imageUrl, className }: MissionCardProps) {
   const tone = CATEGORY_TONE[code] ?? "accent";
   return (
     <NextLink
@@ -61,11 +62,12 @@ export function MissionCard({ href, code, category, title, reward, action, minut
             <p className="tabular font-display text-2xl font-bold leading-none tracking-tight text-highlight">{reward}</p>
             <p className="mt-1.5 flex items-center gap-2 text-xs text-muted">
               {minutes ? (
-                <span className="inline-flex items-center gap-1">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
                   <Clock className="size-3.5" aria-hidden="true" />
                   {minutes}
                 </span>
               ) : null}
+              {rate ? <span className="truncate whitespace-nowrap">{rate}</span> : null}
               {variable ? <span className="truncate">{variable}</span> : null}
             </p>
           </div>

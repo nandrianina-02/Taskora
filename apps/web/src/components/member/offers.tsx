@@ -34,6 +34,9 @@ export function OfferCard({
       reward={usd(offer.rewardMicros, locale)}
       action={t("start")}
       minutes={offer.estimatedMinutes ? t("minutes", { count: offer.estimatedMinutes }) : null}
+      // Le gain horaire départage deux missions mieux qu'une récompense
+      // seule ; sans durée annoncée ou avec un montant variable, il serait faux.
+      rate={offer.estimatedMinutes && !offer.variableReward ? t("rate", { amount: usd(hourly(offer.rewardMicros, offer.estimatedMinutes), locale) }) : null}
       condition={offer.requirements || offer.description}
       partner={offer.partner.internal ? null : t("by", { partner: offer.partner.name })}
       variable={offer.variableReward ? t("variable") : null}
@@ -41,6 +44,15 @@ export function OfferCard({
       className={className}
     />
   );
+}
+
+/**
+ * Récompense ramenée à une heure, arrondie au centime : à la minute, les
+ * montants tombaient sous le centime et s'affichaient avec quatre décimales.
+ */
+function hourly(rewardMicros: string | number | bigint, minutes: number): bigint {
+  const perHour = (BigInt(rewardMicros) * 60n) / BigInt(minutes);
+  return ((perHour + 5_000n) / 10_000n) * 10_000n;
 }
 
 /** Grille de missions : une colonne sur téléphone, jusqu'à trois sur grand écran. */

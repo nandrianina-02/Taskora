@@ -218,7 +218,22 @@
         "open": "Reprendre"
       },
       "emptyAllBody": "De nouvelles missions arrivent régulièrement. Gardez vos notifications activées pour être prévenu dès leur ouverture.",
-      "emptyNotify": "Régler mes notifications"
+      "emptyNotify": "Régler mes notifications",
+      "rate": "{amount}/h",
+      "rails": {
+        "quick": {
+          "title": "Rapides",
+          "hint": "Dix minutes ou moins, les plus courtes d'abord."
+        },
+        "best": {
+          "title": "Les mieux récompensées",
+          "hint": "Les récompenses les plus élevées du moment."
+        },
+        "all": "Tout voir",
+        "previous": "Précédentes",
+        "next": "Suivantes",
+        "catalog": "Toutes les missions"
+      }
     },
     "mission": {
       "back": "Toutes les missions",

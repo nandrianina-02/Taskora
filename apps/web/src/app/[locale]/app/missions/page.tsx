@@ -17,6 +17,7 @@ import { PageHeader, TabNav } from "@/components/app/page";
 import { Empty, ErrorState, Pagination, Status } from "@/components/app/data";
 import { launchInNewTab } from "@/components/member/launch";
 import { MissionsEmpty } from "@/components/missions-empty";
+import { OfferRails } from "@/components/member/offer-rails";
 import {
   OfferCard,
   OfferGrid,
@@ -236,8 +237,13 @@ function Catalog() {
     { keep: true },
   );
   const data = offers.data;
+  // Les rangées n'ont de sens que sur le catalogue brut : dès qu'on filtre,
+  // trie ou feuillette, on cherche dans la liste et elles la repousseraient.
+  const browsing = !filtered && !params.has("sort") && page === 1 && (data?.total ?? 0) > 6;
   return (
     <>
+      {browsing ? <OfferRails onApply={(changes) => set(changes)} /> : null}
+      {browsing ? <h2 className="mb-3 text-lg font-semibold tracking-tight text-ink">{t("rails.catalog")}</h2> : null}
       <CategoryChips available={data?.categories} />
       <Filters total={data?.total} />
       {data && !data.countryOpen ? (
